@@ -204,6 +204,12 @@ def _persist(
     """
     try:
         payload = json.loads(credentials.to_json())
+        if os.getenv("GOOGLE_OAUTH_CLIENT_KEYS_PATH", "").strip():
+            # The client lives in its own (read-only) file; don't copy the
+            # client secret into the writable token file. read_credentials_info
+            # backfills both fields on the next load.
+            payload.pop("client_secret", None)
+            payload.pop("client_id", None)
         if granted:
             # Persist what the server says we hold, not what we asked for.
             payload["scopes"] = sorted(set(granted))

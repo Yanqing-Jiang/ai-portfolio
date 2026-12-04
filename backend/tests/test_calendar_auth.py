@@ -498,3 +498,27 @@ def test_an_unreadable_bookings_table_offers_nothing(monkeypatch):
     body = res.json()
     assert body["slots"] == []
     assert body["bookable"] is False
+
+
+def test_split_layout_keeps_the_client_secret_out_of_the_writable_token(monkeypatch, tmp_path):
+    """Production: token in a writable dir, client in a read-only file. A refresh
+    must persist the new token without copying the client secret next to it, and
+    the persisted file must still load (client backfilled from the keys file)."""
+    from google.oauth2.credentials import Credentials
+
+    token_dir = tmp_path / "token"; token_dir.mkdir()
+    keys = tmp_path / "ro" / "gcp-oauth.keys.json"; keys.parent.mkdir()
+    keys.write_text(json.dumps({"installed": {"client_id": "cid", "client_secret": "csec"}}))
+    token = token_dir / "credentials.json"
+    token.write_text(json.dumps({"refresh_token": "rt", "scopes": [GMAIL_MODIFY, CAL_READONLY, CAL_EVENTS]}))
+    monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_KEYS_PATH", str(keys))
+
+    def fake_refresh(self, _request):
+        self.token = "refreshed"
+
+    monkeypatch.setattr(Credentials, "refresh", fake_refresh)
+    assert go.load_user_credentials(token, [CAL_READONLY]) is not None
+    saved = json.loads(token.read_text())
+    assert saved["token"] == "refreshed" and saved["refresh_token"] == "rt"
+    assert "client_secret" not in saved and "client_id" not in saved
+    assert go.read_credentials_info(token)["client_secret"] == "csec"
