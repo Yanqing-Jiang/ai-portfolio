@@ -15,6 +15,7 @@ import {
 } from '../constants/seo';
 import { buildLandingSchemas, buildPersonSchema } from '../constants/structuredData';
 import { isFullPageLink } from '../lib/utils';
+import { ENTITY_BIO } from '../lib/bio';
 import { listedPosts, formatPostDateShort } from '../lib/blog/mdx';
 
 /*
@@ -460,6 +461,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 <p className="text-[17px] sm:text-[18px] font-bold text-[#F1EADF]">
                                     Yanqing Jiang — AI agent system builder<span className="text-[#F04A32]">.</span>
                                 </p>
+                                <p className="mt-3 max-w-[52ch] text-[15px] leading-[1.6] text-[#A8A096]">{ENTITY_BIO}</p>
                             </div>
                             <div className="space-y-2">
                                 <p className="text-[12px] uppercase tracking-[0.2em] text-[#A8A096]">Offers</p>

@@ -6,6 +6,8 @@
 
 - Name: Yanqing Jiang
 - Public positioning: AI Agent System Builder
+- Pronouns: they/them
+- Bio: Yanqing Jiang is an AI agent system builder in Seattle who designs and ships agent workflows for enterprise teams, from the database to the delivered report. They also build personal agent systems and teach hands-on Claude Code and Codex training. By day, they are a Senior Advanced Analytics Manager at P&G, where their work includes Amazon Vendor Central analytics.
 - Current title: Senior Advanced Analytics Manager, P&G (Amazon team)
 - Location: Seattle area (Newcastle, WA, USA — PST)
 - Canonical URL: https://yanqing.app

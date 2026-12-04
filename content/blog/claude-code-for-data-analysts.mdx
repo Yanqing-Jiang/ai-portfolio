@@ -1,0 +1,71 @@
+export const frontmatter = {
+  title: 'Claude Code for Data Analysts: A Working Setup',
+  slug: 'claude-code-for-data-analysts',
+  description:
+    'Claude Code is not just for engineers. The setup I use for analytics work: a context file, skills for repeat analyses, read-only data access and an eval loop.',
+  tldr: [
+    'Claude Code works for analysts when it knows your metric definitions, not just your schema.',
+    'Turn each repeat analysis into a skill: root cause, period-over-period, test readout.',
+    'Give it read-only data access, keep a small set of questions with known answers, and check it against them every time you change something.',
+  ],
+  // DRAFT (decision 13): unpublished until Yanqing reviews it. `draft: true`
+  // keeps it out of /blog, the sitemap, RSS, llms.txt and the prerendered routes.
+  draft: true,
+  publishedAt: '2026-12-04',
+  tags: ['claude', 'analytics', 'skills'],
+  offer: 'training',
+  projectLinks: [
+    { href: '/project/next-gen-analytics-agent', label: 'Next Gen Analytics agent' },
+  ],
+  author: 'yanqing-jiang',
+};
+
+Most Claude Code tutorials assume you are shipping software. Most of my day is not software. It is a question from a leader, a warehouse full of tables, and a deadline.
+
+I run analytics for a living. Claude Code has become the tool I reach for first, but only after I stopped treating it like a chatbot and started treating it like a new analyst on the team: it needs onboarding, a playbook, and someone checking its work.
+
+Here is the setup.
+
+## Why Should an Analyst Use a Coding Agent at All?
+
+Because analysis is already code. SQL, a Python notebook, a chart script, a slide. Claude Code works where that code lives: it reads your files, runs your queries, looks at the output, and tries again when the numbers look wrong.
+
+A chat window gives you an answer. A coding agent gives you an answer **and the query that produced it**. For anyone who has to defend a number in a meeting, that is the whole difference.
+
+## What Goes in the Context File?
+
+Claude Code reads a `CLAUDE.md` file at the start of every session. Most people put coding conventions there. For analytics, put the things a new hire gets wrong in their first month:
+
+- **Metric definitions.** What "share" means, which revenue column is the real one, which date is the fiscal week.
+- **Table map.** Which tables are trusted, which are stale, and how they join.
+- **House rules.** Always show the SQL. Always state the date range. Never sum a ratio.
+
+The schema tells the agent what exists. The context file tells it what is true.
+
+## How Do Skills Fit In?
+
+I wrote about this in [Don't Build Agents, Build Skill](/blog/dont-build-agents-build-skill). Every analytics team runs the same handful of analyses over and over: why did this metric move, how does this period compare to last year, did the test work.
+
+Each of those becomes a `SKILL.md`: the steps, the required inputs, the checks, and what the output should look like. When someone asks "why did sales drop last week?", the agent loads the root-cause skill and follows it, instead of improvising a new method every time.
+
+Skills are also where your judgment lives. The order you check drivers in, the cuts you always look at, the comparison you never trust. Write it down once and the agent applies it every time.
+
+## How Do You Keep It From Making Things Up?
+
+Three rules:
+
+1. **Read-only access.** The agent gets credentials that can query, not write. No exceptions.
+2. **Known answers.** Keep a short list of questions you already know the answers to. Run them after every change to the context file or a skill. If an answer drifts, you find out before a stakeholder does.
+3. **Ask, don't guess.** Tell the agent to stop and ask when a required input is missing, such as the time window, the segment or the peer to compare against. A clarifying question costs seconds. A confident wrong number costs trust.
+
+## What Does This Look Like Running?
+
+My [Next Gen Analytics agent](/project/next-gen-analytics-agent) is the public version of this pattern: it clarifies intent, writes the SQL, draws the chart and explains the result, with every step visible.
+
+The setup above is the same idea without building an app. Claude Code, a context file, a few skills, and a habit of checking.
+
+## Where Do You Start?
+
+Pick the one analysis you run every week. Write down how you do it, step by step, as if you were training a new analyst. That is your first skill. Run it next week and fix whatever the agent got wrong.
+
+The model is not the hard part. Writing down what you know is.
