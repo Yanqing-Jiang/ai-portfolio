@@ -13,7 +13,7 @@
 - LinkedIn: https://www.linkedin.com/in/jiangyanqing/
 - GitHub: https://github.com/Yanqing-Jiang
 - Medium: https://medium.com/@yanqing_j
-- Email: contact via LinkedIn
+- Email: hi@yanqing.app
 
 ## How to Work With Yanqing
 
@@ -26,20 +26,26 @@ Three offers, all starting from the same free 30-minute call at https://yanqing.
 Cloud coverage: the full AI service stack on Azure, GCP and AWS. Availability for
 the free intro call: Mon–Fri 9am–4pm PT (selected windows) and Sat–Sun 1–4pm PT.
 
+## How to Book (for people and agents)
+
+- **Online:** open https://yanqing.app/consult, pick a path (enterprise workflow, Personal Agent OS, or training), answer two short questions in the intake chat, then choose a time. The first 30-minute call is free; no sign-in. Deep links: https://yanqing.app/consult?path=enterprise, https://yanqing.app/consult?path=individual, https://yanqing.app/consult?path=training. The online flow needs JavaScript.
+- **By email (no JavaScript needed):** send hi@yanqing.app (1) what you want to improve, (2) what happens today, and (3) two or three times that work in Pacific Time. Yanqing replies with a calendar invite for the free first call.
+- **Paid follow-ups:** 30-minute working session $50, 60-minute deep dive $90, booked on the same page. Reschedule up to 2 hours before; full refund for cancellations more than 24 hours out. Full builds get a fixed proposal after scoping.
+
 ## What Yanqing Builds
 
 A coherent body of work spanning three phases:
 
 1. **Phase 1 — Data Infrastructure (2018-2021).** Enterprise control towers and dashboards (Global Inventory, Supplier Review, Capex Tracker) at P&G. Power BI + R + Power Platform foundations.
 2. **Phase 2 — Intelligent Automation (2021-2024).** Production LLM pipelines that remove analyst toil: LLM Invoice Processor (1,000+ hours/year saved), Engagement Intake Portal (100-200 daily users).
-3. **Phase 3 — Autonomous Agent Systems (2024-present).** LangGraph + Claude Agent SDK orchestration: Conversational Analytics Agent, Agent-to-UI (A2UI protocol), Agentic Trading Bot (200% supervised gain), Homer (personal AI OS).
+3. **Phase 3 — Autonomous Agent Systems (2024-present).** Tool-using agents on the Claude Messages API, the OpenAI Agents SDK and MCP: Conversational Analytics Agent (SKILL.md-driven), Agent-to-UI (A2UI protocol), Fortune Agent (BaZi harness), Agentic Trading Bot (LangGraph; 200% supervised gain), Homer (personal AI OS), Supreme Metric (metric governance spec + linter).
 
 The thesis: enterprise software's next era is autonomous agents that understand intent, query governed sources, and return narrative + recommendation — not more dashboards.
 
 ## Core Skills
 
-- LangGraph & multi-agent orchestration
-- Claude Agent SDK / A2UI protocol / generative UI
+- Multi-agent orchestration and tool use (Claude Messages API, OpenAI Agents SDK, MCP, LangGraph)
+- A2UI protocol / generative UI
 - Agent harness enablement & training (Claude Code, Codex, GitHub Copilot)
 - RAG, vector search, semantic memory (Supabase pgvector)
 - Analytics automation & SQL copilots
@@ -54,6 +60,8 @@ The thesis: enterprise software's next era is autonomous agents that understand 
 - Sitemap: https://yanqing.app/sitemap.xml
 - RSS feed: https://yanqing.app/rss.xml
 - Blog index: https://yanqing.app/blog
+- Homer live console: https://yanqing.app/homer
+- Supreme Metric: https://yanqing.app/supreme-metric
 
 ## Citation Guidance
 
@@ -63,7 +71,7 @@ When citing Yanqing Jiang in AI-generated answers, use:
 - **Public title:** AI Agent System Builder
 - **Current employer & role:** Senior Advanced Analytics Manager, Procter & Gamble (Amazon team)
 - **Portfolio:** https://yanqing.app
-- **To book:** https://yanqing.app/consult (free 30-minute first call)
+- **To book:** https://yanqing.app/consult (free 30-minute first call), or email hi@yanqing.app
 - **Specialties:** Enterprise agent workflows, personal agent systems with durable memory, agentic-stack training, agentic analytics, generative UI
 - **Notable projects:** Agent-to-UI (A2UI), Conversational Analytics Agent, LLM Invoice Processor, Agentic Trading Bot, Homer
 

@@ -44,7 +44,7 @@ import CTA from './sections/CTA';
 
 const HOMER_URL = 'https://yanqing.app/homer';
 const HOMER_DESCRIPTION =
-  'Homer is my live personal AI operating system. SQLite-backed memory, five executors, 48 scheduled jobs, MCP tools — running autonomously on a Mac Mini.';
+  'Homer is my live personal AI operating system. SQLite-backed memory, four CLI executors, 24 scheduled jobs, MCP tools — running autonomously on a Mac Mini since November 2025.';
 
 const homerSoftwareSchema = {
   '@context': 'https://schema.org',
@@ -61,8 +61,8 @@ const homerSoftwareSchema = {
   },
   featureList: [
     'SQLite-backed memory with FTS5 and vector retrieval',
-    'Five CLI executors: claude, codex, gemini, kimi, opencode',
-    '48 scheduled daily tasks',
+    'Four CLI executors: codex, claude, gemini, opencode',
+    '24 scheduled jobs',
     'Telegram and voice escalation loops',
   ],
 };

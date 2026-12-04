@@ -7,6 +7,22 @@ export const PROJECT_DATA: ProjectYear[] = [
     projects: [
       {
         id: 'supreme-metric',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
+        faq: [
+          {
+            question: 'Does Supreme Metric compute metrics?',
+            answer: 'No. It never computes a number. It decides whether a number is allowed to speak: a linter checks every number a report wants to show against the registry before it reaches the page.',
+          },
+          {
+            question: 'How is it different from a semantic layer?',
+            answer: 'The semantic layer (for example Databricks metric views) still computes the numbers. Supreme Metric governs the topology on top of it: one score metric per business question, its owner, window and benchmark, and the pairs that must never be compared.',
+          },
+          {
+            question: 'Is it open source?',
+            answer: 'Yes. The spec, linter and agent runbook are public on GitHub under the Apache-2.0 license.',
+          },
+        ],
         title: 'Supreme Metric',
         description: `Supreme Metric is a spec and a linter for governed metric topology. Every business question gets exactly one metric that carries the verdict, the score. Every other number is a companion or a diagnostic. Owners, windows, benchmarks, and the pairs that must never be compared are written once, in YAML, in git, and a linter checks every number a report wants to show before it reaches the page.
 
@@ -45,8 +61,24 @@ The landing page shows the problem and the answer as two short films. The repo i
       },
       {
         id: 'homer',
+        relatedPosts: ['i-let-ai-take-over-my-life-pt-2-my-24-7-ai-assistant', 'i-let-ai-take-over-my-life-pt-3-why-i-deleted-most-of-apps-and-kept-one', 'software-3-0-my-ai-replaced-my-wedding-planner-my-stylist-my-designer-and-my-locksmith'],
+        cta: { offer: 'individual' },
+        faq: [
+          {
+            question: 'What does Homer run on?',
+            answer: 'A Mac Mini that stays on 24/7. Memory lives in SQLite (FTS5 plus vector search), jobs run on a launchd-based scheduler, and the same MCP tools are shared across every CLI agent.',
+          },
+          {
+            question: 'Which agents does Homer orchestrate?',
+            answer: 'Codex and Claude Code are the primary executors, with Gemini and OpenCode for specific jobs. Each gets the same memory and tools through MCP.',
+          },
+          {
+            question: 'Can I see it working?',
+            answer: 'Yes. The live console at yanqing.app/homer runs a few real commands against the running system.',
+          },
+        ],
         title: 'Homer — Personal AI OS',
-        description: `Homer is my personal AI operating system. It runs autonomously on a Mac Mini, manages a SQLite-backed memory layer, orchestrates five different CLI agents (Claude, Codex, Gemini, Kimi, OpenCode), and runs a launchd-based scheduler that handles dozens of recurring jobs.
+        description: `Homer is my personal AI operating system. It runs autonomously on a Mac Mini, manages a SQLite-backed memory layer, orchestrates four CLI agents (Codex and Claude Code as the primary executors, plus Gemini and OpenCode), and runs a launchd-based scheduler that handles two dozen recurring jobs.
 
 What it does day-to-day:
 • Maintains a hybrid (FTS5 + vector) memory of decisions, facts, and lessons across every CLI session
@@ -54,7 +86,7 @@ What it does day-to-day:
 • Talks to me on the phone via ElevenLabs Managed Agent + Twilio
 • Books dinner reservations, drafts LinkedIn posts, monitors the portfolio, runs nightly research
 
-It's been live in production for 6+ months. The /homer page is the live console — you can run a few real commands.`,
+It's been live in production since November 2025, 13 months and counting. The /homer page is the live console — you can run a few real commands.`,
         cardDescription: 'A live personal AI OS — SQLite memory, multi-CLI orchestration, scheduler, MCP tools. Try it directly from the landing page.',
         technologies: ['Personal AI OS', 'Multi-CLI Orchestration', 'MCP', 'SQLite + FTS5', 'launchd Scheduler'],
         systemInstruction: '',
@@ -75,16 +107,32 @@ It's been live in production for 6+ months. The /homer page is the live console 
           'production agent system',
         ],
         datePublished: '2025-11-01',
-        dateModified: '2026-05-03',
+        dateModified: '2026-12-04',
         serviceTags: ['Agent Harness', 'Production AI', 'Memory Systems'],
         linkText: 'Open Homer console',
         statHighlights: [
-          'Live in production for 6+ months — runs 24/7 on a Mac Mini',
-          '5 CLI executors, 8 active agents, ~12k memory claims',
+          'Live in production since November 2025 — runs 24/7 on a Mac Mini',
+          '4 CLI executors (Codex and Claude Code primary), 24 scheduled jobs, 1,100+ memory claims',
         ],
       },
       {
         id: 'agent-to-ui',
+        relatedPosts: ['the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026', 'death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
+        faq: [
+          {
+            question: 'What is A2UI?',
+            answer: 'A2UI is a protocol for agent-generated interfaces: instead of returning text, the agent streams UI messages (surfaceUpdate and dataModelUpdate) that a client renders as real components such as charts, KPI cards, tables and news timelines.',
+          },
+          {
+            question: 'What can I ask the demo?',
+            answer: 'Finance questions about semiconductor stocks, for example “Why did NVDA drop recently?” or “Compare AMD vs INTC quarterly revenue”. The agent picks the widgets and binds them to data.',
+          },
+          {
+            question: 'Do I need an account?',
+            answer: 'No. Guests get a small daily number of dashboard generations; signing in unlocks more usage.',
+          },
+        ],
         title: 'Agent to UI',
         description: `AI-powered dashboard generation using the A2UI v0.8 protocol.
 
@@ -150,6 +198,7 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
       },
       {
         id: 'fortune-agent',
+        cta: { offer: 'enterprise' },
         title: 'Fortune Agent',
         description: `Multi-agent BaZi fortune reading system using OpenAI Agents SDK.
 
@@ -188,12 +237,28 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
     projects: [
       {
         id: 'linkedin-photo',
+        relatedPosts: ['i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
+        cta: { offer: 'individual' },
+        faq: [
+          {
+            question: 'Is the readiness check free?',
+            answer: 'Yes. Uploading a photo and getting the quality feedback is free. Generating a headshot requires signing in.',
+          },
+          {
+            question: 'What photos can I upload?',
+            answer: 'A JPEG or PNG portrait up to 8 MB.',
+          },
+          {
+            question: 'Can I see the prompt that was used?',
+            answer: 'Yes. The expanded prompt is shown next to the generated headshot, so you can see exactly what the image model was asked to do.',
+          },
+        ],
         title: 'The Headshot Studio',
 
         description: `Three-step UX flow that turns a casual portrait into a LinkedIn-ready headshot.
-Step 1 ?" Upload: validate JPEG or PNG up to 8 MB, show an inline preview, and prep metadata.
-Step 2 ?" Describe: capture a single style sentence and expand it with Gemini into a photography-grade brief (lighting, background, wardrobe) that preserves identity.
-Step 3 ?" Generate: FastAPI validates the file, expands the prompt, calls Gemini Nano Banana image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
+Step 1 — Upload: validate JPEG or PNG up to 8 MB, show an inline preview, and prep metadata.
+Step 2 — Describe: capture a single style sentence and expand it with Gemini into a photography-grade brief (lighting, background, wardrobe) that preserves identity.
+Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini Nano Banana image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
         cardDescription:
           'Upload any photo, get instant AI quality feedback, choose an Executive Suite style, and generate a premium professional headshot.',
         technologies: [
@@ -207,9 +272,9 @@ Step 3 ?" Generate: FastAPI validates the file, expands the prompt, calls Gemini
 
 +--------------------
 FEATURE OVERVIEW
-Step 1 ?" Upload: drag-and-drop interface, JPEG/PNG up to 8 MB, EXIF stripped, portrait preview.
-Step 2 ?" Style Prompt: single control, hints for wardrobe/background, Gemini text model expands into full photography instructions.
-Step 3 ?" Generate: FastAPI validates the file, expands the prompt, calls Gemini image model with reference photo, returns headshot and displays the prompt for transparency.
+Step 1 — Upload: drag-and-drop interface, JPEG/PNG up to 8 MB, EXIF stripped, portrait preview.
+Step 2 — Style Prompt: single control, hints for wardrobe/background, Gemini text model expands into full photography instructions.
+Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini image model with reference photo, returns headshot and displays the prompt for transparency.
 
 SECURITY & TRUST
 - Pillow ensures the upload is truly an image and enforces size/type limits.
@@ -251,6 +316,8 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
       },
       {
         id: 'next-gen-analytics-agent',
+        relatedPosts: ['dont-build-agents-build-skill', 'death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'Next Gen Analytics (Agents)',
         description: `Three Agentic Workflows:\nDirect (fixed path): deterministic tool orchestration for rapid answers\nSingle-Agent (multi-tool use): adaptive Claude tool-use agent that rewrites SQL, charts, and commentary\nMulti-Agent (supervisor + specialists): orchestrated analytics swarm with explainable task graph\nHuman-in-the-loop: Inline clarifications tuned for metrics, peers, and guardrail ranges\nExplainable thinking process panel: plan graph + per-step trace for analyst-grade transparency.\nLive semiconductor coverage: AMD, AVGO, INTC, MU, NVDA, QCOM, TXN.\nMemory optimization: RAG tuned recall, cached SQL, vector prompts, and stateful agents`,
         cardDescription: 'Agentic analytics without dashboards—AI agents write SQL, generate charts, generate actionable insights with context, and provide next steps in real time.',
@@ -293,6 +360,8 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
       },
       {
         id: 'agentic-trade-bot',
+        relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag'],
+        cta: { offer: 'enterprise' },
         title: 'Agentic Trading Bot',
         // Medium link first line so it appears on top of detail page
         description: `I built an ambitious AI trading bot using LangGraph agents. In one trade, it achieved a jaw-dropping profit of 200%. But just as quickly, I had to pull the plug.\n\nFeel free to ask how I built it, why it worked so well, and the hard lessons that forced me to shut it down.\n\nhttps://medium.com/@yanqing_j/i-built-an-agentic-trading-bot-that-made-200-in-days-heres-why-i-shut-it-down-f9acae222ee5`,
@@ -341,6 +410,8 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
     projects: [
       {
         id: 'next-gen-analytics-sql',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi', 'dont-build-agents-build-skill'],
+        cta: { offer: 'enterprise' },
         title: 'Next Gen Analytics (SQL)',
         description: `Real-time financial data analysis with direct SQL generation and execution.
 Streamlined workflow covering query analysis, SQL generation, chart creation, and insight delivery.
@@ -418,6 +489,8 @@ Time Series: Quarterly financial data
       },
       {
         id: 'llm-invoice-processor',
+        relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag'],
+        cta: { offer: 'enterprise' },
         title: 'LLM Invoice Processor',
         description: `• Accounting team struggled to validate invoices with complex parent-child item numbers.\n• Millions of dollars in invoices were delayed or unpaid due to mismatches.\n\nResult:\n\n• Automates 1,000+ hours of manual work every year.\n• Dramatically reduces late payment rate by 90%.`,
         cardDescription: 'Automates 1,000 analyst hours and slashes late payments 90% with PDF-to-ledger reconciliation.',
@@ -491,6 +564,8 @@ This production-grade web application automates the invoice validation and match
     projects: [
       {
         id: 'ask-my-resume',
+        relatedPosts: ['i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
+        cta: { offer: 'individual' },
         title: 'Ask My Resume',
         description: `• AI HR Agent powered by my full resume & project history that anyone can chat with freely.\n• Uses LangChain to embed every resume section & work sample into a vector store.\n• When a question arrives, the agent performs similarity search → retrieves the most relevant chunks → crafts a concise, evidence-based answer that advocates for my candidacy.\n• Result: interviewers get instant, accurate insights about my career and projects.`,
         cardDescription: '95% resume coverage answers recruiter questions with citations in seconds.',
@@ -529,6 +604,8 @@ This production-grade web application automates the invoice validation and match
       },
       {
         id: 'goggins-gpt',
+        relatedPosts: ['i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
+        cta: { offer: 'individual' },
         title: 'Goggins GPT',
         description: `Inspired by David Goggins and the surge of “AI companion” apps (Character AI).\n• Purpose: create a personal drill-sergeant that shouts no-excuse motivation on demand.\n• Voice: ElevenLabs multilingual-v2 model streams real-time TTS.\n• Click "Unleash Goggins Mode" to try it out!`,
         cardDescription: 'Hear Goggins motivate you in real time! Activate Goggins Mode to try!',
@@ -573,6 +650,8 @@ This production-grade web application automates the invoice validation and match
     projects: [
       {
         id: 'research-gpt',
+        relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag', 'i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
+        cta: { offer: 'training' },
         title: 'Research GPT',
         description: `Equip GPT 3.5 (2022) with web browsing capabilities (before Perplexity)\n  • Search Tool: Sends the query to Serper API to retrieve current links & articles.\n  • Scraping Tool: Fetches and parses content from URLs using Browserless.\n  • Summary Loop: LangChainAgent agent & memoery chain`,
         cardDescription: 'Pre-Perplexity (2022) web research agent pairing Serper search with Browserless scraping for live briefs.',
@@ -618,6 +697,8 @@ This production-grade web application automates the invoice validation and match
     projects: [
       {
         id: 'global-inventory-dashboard',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'Global Inventory Dashboard',
         description: 'Power BI control tower that consolidates 20+ regional inventory reports with action cards and a Dataflow pipeline so leaders resolve stock risks in minutes.',
         technologies: ['Power BI', 'Supply Chain Analytics', 'Data Automation'],
@@ -629,7 +710,7 @@ This production-grade web application automates the invoice validation and match
         ],
         coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png',
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png',
-        link: 'https://www.jiangyanqing.com/portfolio/global-inventory-dashboard/',
+        link: '/project/global-inventory-dashboard',
         contentHtml: `<div class="inventory-content">
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
           <img class="inventory-main" src="https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png" alt="Global Inventory Dashboard overview" loading="lazy" />
@@ -674,6 +755,8 @@ This production-grade web application automates the invoice validation and match
       },
       {
         id: 'time-series-forecasting-pre',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'R Time Series Forecasting',
         description: 'Automated R scripts embedded in Power BI compare seven forecasting models, benchmark accuracy, and publish demand outlooks straight to stakeholders.',
         technologies: ['Power BI', 'R', 'Forecasting'],
@@ -687,7 +770,7 @@ This production-grade web application automates the invoice validation and match
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.gif',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1-poster.jpg',
-        link: 'https://www.jiangyanqing.com/portfolio/machine-learning-forecasting-visual/',
+        link: '/project/time-series-forecasting-pre',
         contentHtml: `<div class='legacy-content'>
           <img class='legacy-hero' src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-dashboard.png' alt='R Time Series dashboard overview' loading='lazy' />
           <p><em>*Real project, hence sensitive data is removed.</em></p>
@@ -730,6 +813,8 @@ This production-grade web application automates the invoice validation and match
       },
       {
         id: 'supplier-review-system',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'All-in-One Supplier Review System',
         description: 'Interactive Power BI workspace for conducting supplier scorecards, capturing review notes, and sharing results with stakeholders in real time.',
         technologies: ['Power BI', 'Supplier Management', 'Automation'],
@@ -743,7 +828,7 @@ This production-grade web application automates the invoice validation and match
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.gif',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi-poster.jpg',
-        link: 'https://www.jiangyanqing.com/portfolio/all-in-one-supplier-review-system/',
+        link: '/project/supplier-review-system',
         contentHtml: `<div class="legacy-content">
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
           <h3>Technology Stack</h3>
@@ -781,6 +866,8 @@ This production-grade web application automates the invoice validation and match
       },
       {
         id: 'capex-project-tracker',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'Capex Project Application',
         description: 'One-stop Power Apps style tracker that manages project headers and line items with a shopping-cart approval flow for capital investments.',
         technologies: ['Power Apps', 'Project Management', 'Process Automation'],
@@ -794,7 +881,7 @@ This production-grade web application automates the invoice validation and match
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.gif',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project-poster.jpg',
-        link: 'https://www.jiangyanqing.com/portfolio/capex-project-tracker/',
+        link: '/project/capex-project-tracker',
         contentHtml: `<div class="legacy-content">
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
           <h3>Capex Project Application Highlights</h3>
@@ -833,6 +920,8 @@ This production-grade web application automates the invoice validation and match
       },
       {
         id: 'engagement-intake-pre',
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
+        cta: { offer: 'enterprise' },
         title: 'All-in-One Engagement Intake',
         description: 'Complex Power Platform intake portal with thousands of business rules that orchestrates procurement engagement requests end to end.',
         technologies: ['Power Platform', 'Workflow Automation', 'Procurement'],
@@ -846,7 +935,7 @@ This production-grade web application automates the invoice validation and match
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.gif',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake-poster.jpg',
-        link: 'https://www.jiangyanqing.com/portfolio/all-in-one-engagement-intake/',
+        link: '/project/engagement-intake-pre',
         contentHtml: `<div class="legacy-content">
           <p>All-in-one Engagement Intake orchestrates procurement submissions with thousands of embedded business rules.</p>
           <ul>

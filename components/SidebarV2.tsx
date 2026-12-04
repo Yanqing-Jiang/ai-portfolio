@@ -112,16 +112,44 @@ const SidebarV2: React.FC<SidebarV2Props> = ({
                 the drawer repeats the wordmark at the same spot, and clicking it
                 there (menu expanded) returns to the landing page. */}
             <header className="z-50 shrink-0 border-b border-[#37332E] bg-[#12110F]" style={{ colorScheme: 'dark' }}>
-                <nav className="mx-auto flex h-16 max-w-[1280px] items-center justify-start px-6 lg:px-10">
+                <nav className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-3 px-4 min-[390px]:px-6 lg:px-10" aria-label="Primary">
                     <button
                         type="button"
                         onClick={() => setOpen(true)}
                         aria-label="Open menu"
                         aria-expanded={open}
-                        className="group flex min-h-[44px] items-center text-[16px] font-black tracking-[-0.03em] text-[#F1EADF] transition-colors hover:text-white"
+                        className="group flex min-h-[44px] shrink-0 items-center text-[16px] font-black tracking-[-0.03em] text-[#F1EADF] transition-colors hover:text-white"
                     >
                         Yanqing Jiang<span className="text-[#F04A32] transition-transform duration-200 group-hover:scale-125">.</span>
                     </button>
+                    {/* Crawlable primary links (real <a href>) — the drawer above is
+                        JS-only, so these are what crawlers and no-JS agents follow. */}
+                    <div className="flex items-center gap-1 sm:gap-2">
+                        <a
+                            href="/#work"
+                            className="hidden md:inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium text-[#A8A096] transition-colors hover:text-[#F1EADF]"
+                        >
+                            Work
+                        </a>
+                        <Link
+                            to="/homer"
+                            className={`hidden sm:inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium transition-colors hover:text-[#F1EADF] ${location.pathname === '/homer' ? 'text-[#F1EADF]' : 'text-[#A8A096]'}`}
+                        >
+                            Homer
+                        </Link>
+                        <Link
+                            to="/blog"
+                            className={`inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium transition-colors hover:text-[#F1EADF] ${location.pathname.startsWith('/blog') ? 'text-[#F1EADF]' : 'text-[#A8A096]'}`}
+                        >
+                            Writing
+                        </Link>
+                        <Link
+                            to="/consult"
+                            className="ml-1 inline-flex min-h-[40px] items-center rounded-[4px] bg-[#F04A32] px-3 sm:px-4 text-[14px] font-semibold text-[#12110F] transition-colors hover:bg-[#D63B27] whitespace-nowrap"
+                        >
+                            Book a call
+                        </Link>
+                    </div>
                 </nav>
             </header>
 

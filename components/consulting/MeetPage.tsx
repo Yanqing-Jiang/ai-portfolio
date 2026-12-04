@@ -8,6 +8,7 @@ import { Clock, Loader2, CheckCircle2 } from 'lucide-react';
 import { CalendarPicker } from './CalendarPicker';
 import { useAvailableSlots } from './useAvailableSlots';
 import { configService } from '@/services/config';
+import { getAttribution } from '@/lib/attribution';
 
 /*
  * /meet — unlisted direct-scheduling page for recruiters, HR, and personal
@@ -96,6 +97,7 @@ export const MeetPage: React.FC = () => {
                     name: name.trim(),
                     email: email.trim(),
                     notes: buildNotes(),
+                    ...getAttribution(),
                 }),
             });
             if (!res.ok) {

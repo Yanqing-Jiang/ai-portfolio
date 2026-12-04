@@ -1,7 +1,8 @@
 /**
  * File: generate-llms.mjs
  * Called from: scripts/prerender.mjs (after sitemap, before IndexNow)
- * Purpose: Build-time generation of dist/llms.txt + dist/llms-full.txt from
+ * Purpose: Build-time generation of dist/llms.txt + dist/llms-full.txt +
+ *          dist/ai-projects.json from
  *          the single source of truth (PROJECT_DATA + allPosts via the SSR
  *          bundle export getLlmsCorpus). Replaces the previously hand-
  *          maintained public/llms.txt + public/llms-full.txt — those drifted
@@ -95,7 +96,28 @@ function formatPostSection(post, full) {
 }
 
 /**
- * Write dist/llms.txt (summary) + dist/llms-full.txt (long form).
+ * Machine-readable project catalog served at /ai-projects.json (advertised in
+ * llms.txt). Generated from the same corpus so it can no longer drift from
+ * PROJECT_DATA (the old static public/ai-projects.json listed 14 of 17).
+ */
+export function buildAiProjectsJson(corpus) {
+  return corpus.projects.map((p) => ({
+    id: p.id,
+    title: p.title,
+    description: p.description,
+    url: p.url,
+    technologies: p.technologies ?? [],
+    serviceTags: p.serviceTags ?? [],
+    statHighlights: p.statHighlights ?? [],
+    ...(p.primaryMetric ? { primaryMetric: p.primaryMetric } : {}),
+    ...(p.datePublished ? { datePublished: p.datePublished } : {}),
+    ...(p.dateModified ? { dateModified: p.dateModified } : {}),
+  }));
+}
+
+/**
+ * Write dist/llms.txt (summary) + dist/llms-full.txt (long form) +
+ * dist/ai-projects.json (project catalog).
  *
  * @param {object} corpus    From entry-server.tsx getLlmsCorpus()
  * @param {string} preludeMd Static identity prelude (from data/llms-prelude.md)
@@ -134,7 +156,15 @@ export async function writeLlmsArtifacts(corpus, preludeMd, distDir) {
   const fullDoc = fullParts.join('\n') + footer;
   await writeFile(path.join(distDir, 'llms-full.txt'), fullDoc, 'utf-8');
 
-  return { shortBytes: Buffer.byteLength(shortDoc), fullBytes: Buffer.byteLength(fullDoc) };
+  // ---- ai-projects.json (project catalog) ----
+  const projectsJson = JSON.stringify(buildAiProjectsJson(corpus), null, 2) + '\n';
+  await writeFile(path.join(distDir, 'ai-projects.json'), projectsJson, 'utf-8');
+
+  return {
+    shortBytes: Buffer.byteLength(shortDoc),
+    fullBytes: Buffer.byteLength(fullDoc),
+    projectsBytes: Buffer.byteLength(projectsJson),
+  };
 }
 
 // CLI mode: read prelude + load SSR corpus + write to ./dist
@@ -148,6 +178,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const preludeMd = await readFile(preludePath, 'utf-8');
   const mod = await import(pathToFileURL(ssrEntry).href);
   const corpus = mod.getLlmsCorpus();
-  const { shortBytes, fullBytes } = await writeLlmsArtifacts(corpus, preludeMd, distDir);
-  console.log(`Generated llms.txt (${shortBytes}b) + llms-full.txt (${fullBytes}b)`);
+  const { shortBytes, fullBytes, projectsBytes } = await writeLlmsArtifacts(corpus, preludeMd, distDir);
+  console.log(`Generated llms.txt (${shortBytes}b) + llms-full.txt (${fullBytes}b) + ai-projects.json (${projectsBytes}b)`);
 }

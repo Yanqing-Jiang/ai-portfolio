@@ -10,6 +10,7 @@ import {
 } from '../../lib/blog/mdx';
 import type { BlogPost } from '../../lib/blog/mdx';
 import BlogHelmet from './BlogHelmet';
+import { CONTACT_EMAIL, OFFERS, offerForPost } from '../../lib/offers';
 
 // Inline LinkedIn SVG (lucide's `Linkedin` brand icon is deprecated)
 const LinkedinIcon: React.FC<{ className?: string }> = ({ className }) => (
@@ -55,6 +56,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post }) => {
   const publishedYear = new Date(frontmatter.publishedAt).getFullYear();
   const yearAccent = getYearAccent(publishedYear);
   const url = `https://yanqing.app/blog/${post.slug}`;
+  const offer = OFFERS[offerForPost(frontmatter)];
 
   // ------- Reading-progress bar -------
   const [progress, setProgress] = useState(0);
@@ -210,6 +212,36 @@ const ArticleShell: React.FC<ShellProps> = ({ post }) => {
               </button>
             </div>
 
+            {/* === Summary (tldr) + live-project links — crawlable, above the body === */}
+            {(frontmatter.tldr?.length || frontmatter.projectLinks?.length) ? (
+              <div className="mb-12 space-y-6">
+                {frontmatter.tldr && frontmatter.tldr.length > 0 && (
+                  <section aria-label="Summary" className="rounded-xl border border-white/10 bg-white/[0.03] px-6 py-5">
+                    <p className="text-sky-500 font-mono text-xs tracking-[0.3em] uppercase mb-3">Summary</p>
+                    <ul className="list-disc pl-5 space-y-2 text-[16px] leading-relaxed text-slate-200">
+                      {frontmatter.tldr.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {frontmatter.projectLinks && frontmatter.projectLinks.length > 0 && (
+                  <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                    <span className="font-mono text-xs uppercase tracking-[0.25em] text-slate-500">See it running</span>
+                    {frontmatter.projectLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        to={link.href}
+                        className="font-semibold text-sky-400 hover:text-sky-300 underline-offset-4 hover:underline"
+                      >
+                        {link.label} →
+                      </Link>
+                    ))}
+                  </p>
+                )}
+              </div>
+            ) : null}
+
             {/*
               Hero image is intentionally NOT rendered here.
               For mirrored Medium posts, the article body's first <img> already
@@ -256,13 +288,13 @@ const ArticleShell: React.FC<ShellProps> = ({ post }) => {
                 ))}
               </div>
 
-              {/* Originally on Medium — UX courtesy for readers who prefer
-                  Medium's reader. Does NOT change SEO: canonical stays local,
-                  and the link uses default rel (no nofollow) since this is a
-                  syndication relationship we want crawlers to understand. */}
+              {/* Also on Medium — courtesy link for readers who prefer Medium's
+                  reader. Worded as a syndicated copy (not "originally published
+                  on") so it does not hand origin authority to Medium; canonical
+                  stays on yanqing.app and the link keeps default rel. */}
               {frontmatter.mediumUrl && (
                 <p className="text-xs font-mono uppercase tracking-widest text-slate-500">
-                  Originally published on{' '}
+                  Also on{' '}
                   <a
                     href={frontmatter.mediumUrl}
                     target="_blank"
@@ -271,24 +303,28 @@ const ArticleShell: React.FC<ShellProps> = ({ post }) => {
                   >
                     Medium
                   </a>
-                  . This copy is canonical.
                 </p>
               )}
             </footer>
 
-            {/* === Consulting CTA (booking-glow keyframe defined in globals.css) === */}
+            {/* === Offer-matched consulting CTA (booking-glow keyframe defined in globals.css) === */}
             <div className="mt-16 p-8 bg-sky-500/10 backdrop-blur-xl border border-sky-500/40 rounded-2xl animate-booking-glow text-center">
-              <h3 className="text-xl font-bold text-white mb-3">Scaling agentic workflows in production?</h3>
-              <p className="text-slate-300 mb-6 max-w-md mx-auto">
-                I help enterprise teams design and deploy multi-agent systems that actually work in production.
-              </p>
+              <p className="font-mono text-xs uppercase tracking-[0.3em] text-sky-400 mb-3">{offer.name}</p>
+              <h3 className="text-xl font-bold text-white mb-3">{offer.heading}</h3>
+              <p className="text-slate-300 mb-6 max-w-md mx-auto">{offer.body}</p>
               <Link
-                to="/consult"
+                to={offer.href}
                 className="inline-flex items-center gap-2 px-6 py-2.5 bg-sky-500/20 border border-sky-400 rounded-full text-white font-semibold hover:bg-sky-500/40 transition"
               >
                 <Calendar className="w-4 h-4" />
-                Book a Consulting Session
+                Book a free 30-min call
               </Link>
+              <p className="mt-4 text-sm text-slate-400">
+                or email{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-sky-400 hover:text-sky-300 hover:underline">
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
             </div>
           </article>
 

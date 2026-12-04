@@ -13,6 +13,8 @@ import { MyBookingsSection } from './MyBookingsSection';
 import { authService, type AuthState } from '@/services/auth';
 import { configService } from '@/services/config';
 import { DEFAULT_OG_IMAGE } from '@/constants/seo';
+import { getAttribution } from '@/lib/attribution';
+import { CONTACT_EMAIL } from '@/lib/offers';
 
 /*
  * /consult — Phase 1 "Prices on the door" booking.
@@ -324,6 +326,7 @@ export const ConsultingPage: React.FC = () => {
                     email: email.trim() || null,
                     recommended_next_step: selected === 'fit' || selected === '30' || selected === '60' ? selected : null,
                     booking_id: bookingId || null,
+                    ...getAttribution(),
                 }),
             });
             if (!res.ok) return null;
@@ -350,7 +353,7 @@ export const ConsultingPage: React.FC = () => {
                 const res = await fetch(`${backendUrl}/api/booking/free`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId }),
+                    body: JSON.stringify({ slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId, ...getAttribution() }),
                 });
                 if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
@@ -369,7 +372,7 @@ export const ConsultingPage: React.FC = () => {
                 const res = await fetch(`${backendUrl}/api/booking/checkout`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ session_type: selected, slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId }),
+                    body: JSON.stringify({ session_type: selected, slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId, ...getAttribution() }),
                 });
                 if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
@@ -451,6 +454,16 @@ export const ConsultingPage: React.FC = () => {
                 </h1>
                 <p className="mt-6 max-w-[54ch] text-[18px] leading-[1.5] text-[#A8A096]">
                     Answer 2 quick questions to book time with me — my intake agent handles the booking.
+                </p>
+                <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.6] text-[#A8A096]">
+                    Prefer email? Write to{' '}
+                    <a
+                        href={`mailto:${CONTACT_EMAIL}?subject=Intro%20call`}
+                        className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4"
+                    >
+                        {CONTACT_EMAIL}
+                    </a>{' '}
+                    with what you want to improve, what happens today, and a few times that work (PT).
                 </p>
             </section>
 
@@ -643,10 +656,10 @@ export const ConsultingPage: React.FC = () => {
                                                 <p className="py-3 text-[14px] leading-relaxed text-[#A8A096]">
                                                     Online scheduling is temporarily unavailable. Email{' '}
                                                     <a
-                                                        href="mailto:jiangyanqing91@gmail.com?subject=Free%2030-minute%20intro%20call"
+                                                        href={`mailto:${CONTACT_EMAIL}?subject=Free%2030-minute%20intro%20call`}
                                                         className="font-semibold text-[#F04A32] underline decoration-[#F04A32]/40 hover:decoration-[#F04A32]"
                                                     >
-                                                        jiangyanqing91@gmail.com
+                                                        {CONTACT_EMAIL}
                                                     </a>{' '}
                                                     with a couple of times that work and Yanqing will send an invite directly.
                                                 </p>
@@ -731,6 +744,23 @@ export const ConsultingPage: React.FC = () => {
                     </div>
                 </section>
             )}
+
+            {/* Book by email — the no-JS / agent path. The intake chat and
+                calendar above need JavaScript; this is plain prerendered text
+                with a mailto: link, so fetch-only agents can quote it. (A
+                mailto: <form> was skipped: clients mangle GET-encoded bodies.) */}
+            <section id="book-by-email" className="mx-auto max-w-[720px] px-6 pt-16" aria-labelledby="book-by-email-title">
+                <h2 id="book-by-email-title" className="text-[24px] font-bold text-[#F1EADF]">Book by email</h2>
+                <p className="mt-3 text-[15px] leading-[1.6] text-[#A8A096]">
+                    Email{' '}
+                    <a href={`mailto:${CONTACT_EMAIL}?subject=Intro%20call`} className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4">
+                        {CONTACT_EMAIL}
+                    </a>{' '}
+                    with three things: what you want to improve (enterprise workflow, personal agent OS, or training),
+                    what happens today, and two or three times that work in Pacific Time. I reply with a calendar
+                    invite for the free 30-minute first call.
+                </p>
+            </section>
 
             {/* FAQ (trimmed) */}
             <section className="mx-auto max-w-[720px] px-6 py-20">
