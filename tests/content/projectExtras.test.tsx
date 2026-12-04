@@ -72,7 +72,7 @@ describe('ProjectExtras', () => {
 
   it('project GIFs are replaced by /media video, WebP and poster files', () => {
     for (const p of ALL) {
-      for (const url of [p.coverUrl, p.imageUrl, p.videoUrl, p.posterUrl, p.contentHtml]) {
+      for (const url of [p.coverUrl, p.imageUrl, p.videoUrl, p.posterUrl, p.ogImage, p.contentHtml]) {
         expect(url ?? '', p.id).not.toMatch(/\.gif\b/);
       }
     }

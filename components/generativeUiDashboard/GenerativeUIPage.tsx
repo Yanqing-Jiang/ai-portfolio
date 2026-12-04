@@ -28,6 +28,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
+import ProjectMedia from '../ProjectMedia';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Auth & API
@@ -1853,10 +1854,12 @@ export function GenerativeUIPage(): React.ReactElement {
                                     ))}
                                 </div>
                             </div>
-                            {a2uiProject?.ogImage && (
+                            {(a2uiProject?.videoUrl || a2uiProject?.imageUrl) && (
                                 <figure className="w-full sm:w-64 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-slate-900/60">
-                                    <img
-                                        src={a2uiProject.ogImage}
+                                    <ProjectMedia
+                                        src={a2uiProject.imageUrl ?? ''}
+                                        videoUrl={a2uiProject.videoUrl}
+                                        posterUrl={a2uiProject.posterUrl}
                                         alt="Generative financial dashboard rendered via the A2UI protocol"
                                         className="w-full h-full object-cover"
                                         loading="lazy"
