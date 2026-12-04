@@ -435,6 +435,12 @@ async def init_rate_limiter():
     if redis_pool is None:
         logger.info("Redis not available, using in-memory rate limiting for development")
         return False
+    if FastAPILimiter is None:
+        # fastapi-limiter 0.2 dropped the FastAPILimiter class. smart_rate_limit
+        # talks to redis_pool directly, so nothing depends on it; skip quietly
+        # instead of logging a misleading "Failed to initialize" warning.
+        logger.info("Rate limiter using Redis directly (fastapi-limiter class unavailable)")
+        return True
 
     try:
         await FastAPILimiter.init(redis_pool)
