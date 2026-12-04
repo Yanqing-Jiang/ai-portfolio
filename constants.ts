@@ -169,7 +169,7 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
 
         coverUrl: '/media/a2ui-hero.webp',
         imageUrl: '/media/a2ui-hero.webp',
-        ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero.gif',
+        ogImage: '/og/agent-to-ui.jpg',
         videoUrl: '/media/a2ui-hero.mp4',
         posterUrl: '/media/a2ui-hero-poster.webp',
         seoTitle: 'Agent to UI | Agentic UI UX Design | A2UI',
@@ -292,7 +292,7 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         ],
         coverUrl: '/media/3-photo-rotate.webp',
         imageUrl: '/media/3-photo-rotate.webp',
-        ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.gif',
+        ogImage: '/og/linkedin-photo.jpg',
         videoUrl: '/media/3-photo-rotate.mp4',
         posterUrl: '/media/3-photo-rotate-poster.webp',
         seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing | Yanqing Jiang',
