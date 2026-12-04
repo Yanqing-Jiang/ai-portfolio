@@ -3,6 +3,11 @@ export const frontmatter = {
   slug: 'dont-build-agents-build-skill',
   description:
     'If your "smart" agent still fails basic evals, the missing piece isn\'t intelligence. It\'s encoded domain expertise. A field report on SKILL.md.',
+  tldr: [
+    'My agent got worse every time I added prompts and code. The fix was not more intelligence; it was encoded expertise.',
+    'A SKILL.md file tells the agent exactly how to think, act and analyze for one kind of task, and the agent follows it step by step.',
+    'Models will commoditize. The scarce asset is your domain, captured as clear, transferable skills.',
+  ],
   publishedAt: '2025-12-12',
   tags: ['skills', 'claude', 'agents', 'analytics'],
   mediumUrl: 'https://medium.com/@yanqing_j/dont-build-agents-build-skill-62b97b4eae30',
@@ -40,13 +45,13 @@ You pick Barry every time, because you want someone who already knows the domain
 
 An agent without the right context might write a deck whose style, structure, and logic change completely from run to run. Ask it to analyze data and it may choose methods or metric definitions you do not accept. The missing piece is not more “intelligence”; it is stable, encoded domain expertise that the agent can reuse and follow. Until you give it that, you are just rolling the dice with a very eloquent autocomplete.
 
-## What “Skills” Actually Mean
+## What Are “Skills,” Actually?
 
 Anthropic’s answer for “Skills” is not magic, it is folders full of SKILL.md files and related assets. In each SKILL.md you define when this skill should be triggered, what techniques and processes it should use, and what guardrails the agent must respect. Think of it as a compact onboarding manual for a specific task: how to create branded documents, how to process PDFs, how to run a particular workflow in your environment.
 
 Instead of dumping everything into one giant system prompt, you factor knowledge into skills that can be discovered and loaded on demand. The agent starts as a capable generalist, but once it pulls in the relevant SKILL.md, it becomes a disciplined specialist for that task. That is the difference between “do something smart with this data” and “run this exact, battle-tested playbook every time.”
 
-## How I’m Using Skills in My “Next Gen Analytics (Agent)” Project
+## How Do Skills Work in a Real Analytics Agent?
 
 I’ve started applying this pattern directly in my own “Next Gen Analytics (Agent)” project:  
 [https://yanqing.app/project/next-gen-analytics-agent](https://yanqing.app/project/next-gen-analytics-agent)
