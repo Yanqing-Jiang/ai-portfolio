@@ -1548,7 +1548,7 @@ async def create_booking_checkout(req: BookingCheckoutRequest, request: Request)
         raise HTTPException(
             status_code=503,
             detail="Booking is temporarily unavailable. Please email "
-                   "jiangyanqing91@gmail.com and Yanqing will set up the call directly.",
+                   "hi@yanqing.app and Yanqing will set up the call directly.",
         )
     else:
         logger.warning("[BOOKING] No database — proceeding without hold (dev mode)")
@@ -1806,7 +1806,7 @@ async def create_free_consult(req: FreeConsultRequest, request: Request):
         raise HTTPException(
             status_code=503,
             detail="Booking is temporarily unavailable. Please email "
-                   "jiangyanqing91@gmail.com and Yanqing will set up the call directly.",
+                   "hi@yanqing.app and Yanqing will set up the call directly.",
         )
     else:
         logger.warning("[BOOKING] No database — proceeding without hold (dev mode)")
@@ -1899,7 +1899,7 @@ async def create_free_consult(req: FreeConsultRequest, request: Request):
             raise HTTPException(
                 status_code=503,
                 detail="We couldn't finish confirming that time — you have not been "
-                       "booked. Please try again, or email jiangyanqing91@gmail.com.",
+                       "booked. Please try again, or email hi@yanqing.app.",
             )
 
     # Link the intake brief (if any) to this booking.
