@@ -4,7 +4,6 @@
 // ProjectExtras is the crawlable lower half of every project page: facts,
 // case study, FAQ (+ FAQPage JSON-LD), related writing and the offer CTA.
 // Rendered with the SSR renderer so we assert on the prerendered HTML.
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
