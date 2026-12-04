@@ -9,7 +9,7 @@ from fortune.config import FortuneSettings
 def test_luna_max_interpreter_lane_is_bounded() -> None:
     settings = FortuneSettings()
 
-    assert settings.narrative_model == "gpt-5.6-luna"
+    assert settings.narrative_model == "gpt-6-luna"
     assert settings.interpretation_reasoning == "max"
     assert settings.interpretation_max_tokens == 20000
 

@@ -631,7 +631,7 @@
                 "agentName": "Narrative",
                 "status": "queued",
                 "statusReason": "ok",
-                "modelId": "gpt-5.6-luna",
+                "modelId": "gpt-6-luna",
                 "sequence": 4,
                 "stage": 1,
                 "elapsedMs": 0,
@@ -645,7 +645,7 @@
                 "agentName": "Guardrail",
                 "status": "queued",
                 "statusReason": "ok",
-                "modelId": "gpt-5.6-luna",
+                "modelId": "gpt-6-luna",
                 "sequence": 5,
                 "stage": 1,
                 "elapsedMs": 0,
@@ -3478,7 +3478,7 @@
               },
               {
                 "key": "modelId",
-                "valueString": "gpt-5.6-luna"
+                "valueString": "gpt-6-luna"
               },
               {
                 "key": "sequence",
@@ -4072,7 +4072,7 @@
               },
               {
                 "key": "modelId",
-                "valueString": "gpt-5.6-luna"
+                "valueString": "gpt-6-luna"
               },
               {
                 "key": "sequence",
@@ -4219,7 +4219,7 @@
               },
               {
                 "key": "modelId",
-                "valueString": "gpt-5.6-luna"
+                "valueString": "gpt-6-luna"
               },
               {
                 "key": "sequence",
@@ -4277,7 +4277,7 @@
               },
               {
                 "key": "modelId",
-                "valueString": "gpt-5.6-luna"
+                "valueString": "gpt-6-luna"
               },
               {
                 "key": "sequence",

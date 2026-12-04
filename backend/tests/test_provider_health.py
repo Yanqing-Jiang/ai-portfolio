@@ -227,9 +227,9 @@ def test_jwt_mint_is_three_part_hs256():
 
 def test_canary_models_are_pinned_cheap_constants():
     # guards against silently swapping in an expensive/thinking model
-    assert ph.OPENAI_CANARY_MODEL == "gpt-5.6-luna"
+    assert ph.OPENAI_CANARY_MODEL == "gpt-6-luna"
     assert ph.GEMINI_CANARY_MODEL == "gemini-3.5-flash-lite"
-    assert ph.ANTHROPIC_CANARY_MODEL == "claude-haiku-4-5-20251001"
+    assert ph.ANTHROPIC_CANARY_MODEL == "claude-haiku-5-5"
 
 
 def test_main_emits_json_and_exit_code(capsys, monkeypatch):

@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_010",
+  "focus": "compatibility:friend",
+  "person_a": {
+    "birth_iso": "1986-08-08T08:08:00",
+    "timezone": "Asia/Hong_Kong",
+    "gender": "male"
+  },
+  "person_b": {
+    "birth_iso": "1986-12-24T15:35:00",
+    "timezone": "Asia/Hong_Kong",
+    "gender": "male"
+  }
+}

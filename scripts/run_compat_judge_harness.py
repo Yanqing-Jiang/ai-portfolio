@@ -3,7 +3,8 @@
 
 Runs every compat fixture × every effort tier (none/low/medium by default)
 through the live compatibility narrative agent, then scores each output via
-N judge runs against gemini-3-pro-preview. Aggregates median + p25 per cell.
+N judge runs against the Gemini judge (``JUDGE_MODEL``). Aggregates median +
+p25 per cell.
 
 The result table tells us whether to ship ``low`` or ``none`` in PR-3:
     median ≥ 6.5 AND p25 ≥ 6.3 across 12/12 fixtures → ship that effort.
@@ -79,7 +80,11 @@ OUTPUT_DIR = Path.home() / "homer" / "output" / "claude"
 DEFAULT_EFFORTS = ("none", "low", "medium")
 DEFAULT_JUDGE_RUNS = 5
 DEFAULT_CONCURRENCY = 8
-JUDGE_MODEL = "gemini-3-pro-preview"
+# gemini-3-pro-preview (the original judge) returns 404 since 2026; Google names
+# gemini-3.1-pro-preview as its replacement. Scores from different judges are
+# not directly comparable: compare models within one sweep, not across sweeps.
+JUDGE_MODEL = os.getenv("COMPAT_JUDGE_MODEL", "gemini-3.1-pro-preview")
+JUDGE_ATTEMPTS = 5
 
 
 # --------------------------------------------------------------------------
@@ -91,6 +96,7 @@ JUDGE_MODEL = "gemini-3-pro-preview"
 class CellResult:
     fixture_id: str
     effort: str
+    model: str
     latency_s: float
     pair_int_count: int
     mech_count: int
@@ -144,6 +150,7 @@ async def _run_compat_narrative(
     fixture: dict[str, Any],
     effort: str,
     sem: asyncio.Semaphore,
+    model: str,
 ) -> CellResult:
     """Build a one-off compat narrative agent at the given effort and run.
 
@@ -162,8 +169,6 @@ async def _run_compat_narrative(
         _run_config,
         run_foundation,
     )
-    from fortune.config import DEFAULT_OPENAI_MODEL
-
     fixture_id = fixture["fixture_id"]
     pa = fixture["person_a"]
     pb = fixture["person_b"]
@@ -182,7 +187,7 @@ async def _run_compat_narrative(
     )
 
     cell = CellResult(
-        fixture_id=fixture_id, effort=effort,
+        fixture_id=fixture_id, effort=effort, model=model,
         latency_s=0.0, pair_int_count=0, mech_count=0,
         reasoning_tokens=None, output_tokens=None,
     )
@@ -204,7 +209,7 @@ async def _run_compat_narrative(
             prompt = _build_narrative_prompt(ctx, foundation)
             agent = Agent(
                 name=f"harness_compat_{effort}",
-                model=DEFAULT_OPENAI_MODEL,
+                model=model,
                 model_settings=ModelSettings(
                     reasoning=Reasoning(effort=effort, summary=None),
                     verbosity="low",
@@ -288,17 +293,17 @@ async def _judge_once(
 ) -> tuple[float | None, str | None]:
     """One judge call. Returns ``(score, error_text)``.
 
-    Retries up to 3 times with exponential backoff on transient gemini
+    Retries up to JUDGE_ATTEMPTS times with exponential backoff on transient gemini
     failures (429/503/504). The first sweep silently lost 31/36 cells to
     these — the harness now captures the exception text so we can see
     what's happening when scores are missing.
     """
     prompt = _JUDGE_PROMPT.format(payload=payload_json)
     last_err: str | None = None
-    for attempt in range(3):
+    for attempt in range(JUDGE_ATTEMPTS):
         try:
             async with sem:
-                # Wall-clock budget: gemini-3-pro-preview at our prompt
+                # Wall-clock budget: a Gemini Pro judge at our prompt
                 # size returns in ~3-6s healthy; 45s is a generous cap
                 # that still bounds the worst case so a hung TCP socket
                 # can't permanently consume a concurrency slot (the bug
@@ -331,9 +336,11 @@ async def _judge_once(
                              "DEADLINE_EXCEEDED", "UNAVAILABLE",
                              "TimeoutError")
             )
-            if not transient or attempt == 2:
+            if not transient or attempt == JUDGE_ATTEMPTS - 1:
                 return None, last_err
-            await asyncio.sleep(2 ** attempt + (attempt * 0.5))  # 1s, 2.5s
+            # Preview Pro models have low per-minute quotas; 429s need real
+            # backoff (5s, 10s, 20s, 40s), not the 1-2s that suits 503s.
+            await asyncio.sleep(5 * 2 ** attempt)
     return None, last_err
 
 
@@ -373,6 +380,7 @@ async def run_sweep(
     efforts: tuple[str, ...],
     judge_runs: int,
     concurrency: int,
+    models: tuple[str, ...],
 ) -> list[CellResult]:
     """Run every (fixture, effort) cell in parallel under a global semaphore."""
     from google import genai
@@ -387,11 +395,13 @@ async def run_sweep(
     sem = asyncio.Semaphore(concurrency)
 
     # Stage 1: narrative calls in parallel.
-    print(f"Running {len(fixtures)} × {len(efforts)} = "
-          f"{len(fixtures) * len(efforts)} narrative calls "
+    print(f"Running {len(models)} model(s) × {len(fixtures)} × {len(efforts)} = "
+          f"{len(models) * len(fixtures) * len(efforts)} narrative calls "
+          f"(judge={JUDGE_MODEL}) "
           f"at concurrency={concurrency}...")
     narrative_tasks = [
-        _run_compat_narrative(fx, eff, sem)
+        _run_compat_narrative(fx, eff, sem, model)
+        for model in models
         for fx in fixtures
         for eff in efforts
     ]
@@ -539,6 +549,11 @@ def main(argv: list[str] | None = None) -> int:
         help=f"Max concurrent LLM calls (default: {DEFAULT_CONCURRENCY})",
     )
     ap.add_argument(
+        "--models", type=str, default=None,
+        help="Comma-separated narrative models to compare in one sweep "
+             "(default: FortuneSettings.narrative_model, i.e. FORTUNE_NARRATIVE_MODEL)",
+    )
+    ap.add_argument(
         "--smoke", action="store_true",
         help="Cheap sanity run: 3 fixtures × 3 efforts × 1 judge (~$2)",
     )
@@ -553,6 +568,11 @@ def main(argv: list[str] | None = None) -> int:
         args.judge_runs = 1
 
     efforts = tuple(e.strip() for e in args.efforts.split(",") if e.strip())
+    if args.models:
+        models = tuple(m.strip() for m in args.models.split(",") if m.strip())
+    else:
+        from fortune.config import get_settings
+        models = (get_settings().narrative_model,)
     fixtures = load_fixtures(limit=args.fixtures)
     out_path = args.output or (
         OUTPUT_DIR / f"compat-harness-{time.strftime('%Y-%m-%d-%H%M')}.json"
@@ -573,11 +593,13 @@ def main(argv: list[str] | None = None) -> int:
 
     t0 = time.monotonic()
     cells = asyncio.run(
-        run_sweep(fixtures, efforts, args.judge_runs, args.concurrency)
+        run_sweep(fixtures, efforts, args.judge_runs, args.concurrency, models)
     )
     wall = time.monotonic() - t0
 
-    _print_summary(cells, efforts)
+    for model in models:
+        print(f"\n##### narrative model: {model}")
+        _print_summary([c for c in cells if c.model == model], efforts)
     _save_results(cells, out_path)
     print(f"Total wall time: {wall:.1f}s")
     return 0

@@ -49,9 +49,9 @@ SCHEMA_VERSION = 1
 # gemini-2.0-flash shut down 2026-06-01 (404 -> probe_contract); gpt-4o-mini is
 # not a production model. Canaries track the cheapest production model per
 # provider, with reasoning/thinking pinned to the minimum.
-OPENAI_CANARY_MODEL = "gpt-5.6-luna"
+OPENAI_CANARY_MODEL = "gpt-6-luna"
 GEMINI_CANARY_MODEL = "gemini-3.5-flash-lite"
-ANTHROPIC_CANARY_MODEL = "claude-haiku-4-5-20251001"
+ANTHROPIC_CANARY_MODEL = "claude-haiku-5-5"
 
 CONNECT_TIMEOUT = 5.0
 TOTAL_TIMEOUT = 10.0
@@ -269,6 +269,8 @@ def probe_anthropic(env: dict, client: httpx.Client) -> Probe:
     st2, code2, lat2, _ = _timed(
         client, "POST", "https://api.anthropic.com/v1/messages", "messages.canary",
         headers=h, json={"model": ANTHROPIC_CANARY_MODEL, "max_tokens": 1,
+                         # Haiku 5.x thinks adaptively when `thinking` is omitted.
+                         "thinking": {"type": "disabled"},
                          "messages": [{"role": "user", "content": "OK"}]},
     )
     return Probe("anthropic", st2, "messages.canary", code2, lat2)
