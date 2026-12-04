@@ -31,6 +31,7 @@ import {
   buildProfessionalServiceSchema,
 } from '../../constants/structuredData';
 import {
+  MERGED_POST_SLUGS,
   NON_SITEMAP_ROUTES,
   getRoutes,
   getSitemapEntries,
@@ -71,6 +72,16 @@ describe('sitemap completeness', () => {
     const { projects } = getSitemapEntries();
     const withOwnPage = PROJECT_DATA.flatMap((y) => y.projects).filter((p) => !PROJECT_CANONICAL_PATHS[p.id]);
     expect(projects.length).toBe(withOwnPage.length);
+  });
+
+  it('301s every merged post (frontmatter canonical elsewhere) in public/_redirects', () => {
+    const redirects = readFileSync(path.join(REPO_ROOT, 'public', '_redirects'), 'utf-8');
+    for (const slug of MERGED_POST_SLUGS) {
+      expect(redirects, `missing 301 for merged post ${slug}`).toMatch(
+        new RegExp(`^/blog/${slug}\\s+\\S+\\s+301$`, 'm')
+      );
+      expect(getRoutes()).not.toContain(`/blog/${slug}`);
+    }
   });
 
   it('never lists a URL twice, a trailing-slash URL, or a redirected /project/<id>', () => {

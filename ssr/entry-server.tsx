@@ -31,6 +31,14 @@ export const NON_SITEMAP_ROUTES = new Set<string>([
   ...allTags.map((tag) => `/blog/tag/${tag}`),
 ]);
 
+// A post whose frontmatter canonical points at another URL was merged into
+// it: public/_redirects 301s the old slug, so it is neither prerendered nor
+// listed in the sitemap (a prerendered file would also shadow the redirect).
+const isMergedPost = (post: (typeof allPosts)[number]) =>
+  Boolean(post.frontmatter.canonical) && post.frontmatter.canonical !== `${SITE_BASE_URL}/blog/${post.slug}`;
+const livePosts = allPosts.filter((post) => !isMergedPost(post));
+export const MERGED_POST_SLUGS = allPosts.filter(isMergedPost).map((post) => post.slug);
+
 // Every route written to dist/ as <route>.html by scripts/prerender.mjs.
 // Projects with a dedicated top-level page (PROJECT_CANONICAL_PATHS, e.g.
 // homer -> /homer) are not prerendered under /project/: _redirects 301s them.
@@ -46,7 +54,7 @@ export const getRoutes = (): string[] => [
   ...FORTUNE_PAGE_ROUTES,
   '/project/ming-engine',
   '/blog',
-  ...allPosts.map((post) => `/blog/${post.slug}`),
+  ...livePosts.map((post) => `/blog/${post.slug}`),
   ...allTags.map((tag) => `/blog/tag/${tag}`),
 ];
 
@@ -68,7 +76,7 @@ const toIsoDate = (value?: string) => {
 };
 
 const newestPostDate = () =>
-  allPosts
+  livePosts
     .map((post) => toIsoDate(post.frontmatter.updatedAt ?? post.frontmatter.publishedAt))
     .filter((value): value is string => Boolean(value))
     .sort()
@@ -115,7 +123,7 @@ export const getSitemapEntries = (): { pages: SitemapUrl[]; projects: SitemapUrl
     },
   ];
 
-  const blogPosts: SitemapUrl[] = allPosts.map((post) => ({
+  const blogPosts: SitemapUrl[] = livePosts.map((post) => ({
     loc: `${SITE_BASE_URL}/blog/${post.slug}`,
     lastModified: toIsoDate(post.frontmatter.updatedAt ?? post.frontmatter.publishedAt),
     changefreq: 'monthly',
@@ -148,7 +156,7 @@ export interface RssEntry {
 }
 
 export const getRssEntries = (): RssEntry[] => {
-  return allPosts.map((post) => {
+  return livePosts.map((post) => {
     const { Component, frontmatter } = post;
     let contentHtml = '';
     try {
@@ -249,7 +257,7 @@ export const getLlmsCorpus = (): LlmsCorpus => {
     }))
   );
 
-  const posts: LlmsCorpusPost[] = allPosts.map((post) => {
+  const posts: LlmsCorpusPost[] = livePosts.map((post) => {
     const { Component, frontmatter } = post;
     let bodyHtml = '';
     try {

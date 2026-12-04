@@ -332,47 +332,6 @@
 <p><strong>Setting up your own? Follow me for the technical deep-dives on infrastructure, prompting patterns, and what actually works after the hype dies down.</strong></p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[The End of Static Dashboards: Agents Will Generate Your UI]]></title>
-      <link>https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026</link>
-      <guid isPermaLink="true">https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026</guid>
-      <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
-      <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Agent-to-UI (A2UI): instead of navigating static dashboards, users get an interface the agent generates to match their intent. The architecture and trade-offs.]]></description>
-      <category>a2ui</category>
-      <category>agents</category>
-      <category>analytics</category>
-      <category>llm-eng</category>
-      <enclosure url="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-01.png" type="image/png" length="0" />
-      <content:encoded><![CDATA[<link rel="preload" as="image" href="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-01.png" fetchPriority="high"/><img src="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-01.png" alt="" width="1020" height="555" loading="eager" fetchPriority="high" decoding="async"/>
-<h2 id="the-defaultanswer"><a class="heading-anchor" href="#the-defaultanswer"><strong>The default answer</strong></a></h2>
-<p>Picture your typical Monday morning. You have coffee in one hand and a mouse in the other. Sales are down last week and you’d like to know why: you open a dashboard. Then a CRM. Then a spreadsheet. Then another dashboard.</p>
-<p>You find a number you don’t have an answer. What do you do? Let’s build a dashboard. Or worse, multiple dashboards for the same question because another team leader saw this too. Next thing you know, the same KPI will be defined in 3 different ways, and people spending more time hunting the “right” page than acting on insights — because every new angle becomes a new report, a new semantic model, or a new workbook.</p>
-<h2 id="the-problem"><a class="heading-anchor" href="#the-problem"><strong>The Problem</strong></a></h2>
-<img src="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-02.png" alt="" width="405" height="246" loading="lazy" decoding="async"/>
-<p>The problem with current analytics is that dashboards are “artifacts.” Questions are living things. The business shifts, definitions drift, new data arrives, and suddenly your “single source of truth” becomes five sources of truth — each still refreshing dutifully, each still confident-looking, and none aligned to what people actually need <em>today</em></p>
-<p>If you ask, <em>“Why did our sales are down last week?”</em> a dashboard gives you a filter. You have to hunt for the specific drivers. In an <strong>Agentic</strong> world, the software shouldn’t just dump a table on you. It should understand your intent and <strong>draw the interface you need to solve the problem, and the time is right now.</strong></p>
-<p>This is the concept of <strong>Generative UI</strong>. Instead of navigating to a “Settings” page or a “Reports” page, the AI generates a bespoke interface — a chart, a form, a map — specifically for that moment in your conversation.</p>
-<h2 id="the-solution"><a class="heading-anchor" href="#the-solution">The Solution</a></h2>
-<img src="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-03.png" alt="" width="576" height="234" loading="lazy" decoding="async"/>
-<p>Google’s A2UI (Agent-to-UI) is a open-source project for “agent-driven interfaces,” designed for interoperable, cross-platform, updateable UIs that agents can generate or populate.</p>
-<p>Here is the difference between the old way and the “Agent to UI” way:</p>
-<p>• <strong>The Old Way:</strong> You ask a chatbot, “Why did Nvidia price went down?” It replies with a wall of text analyzing 10 different timeframe. You have to type back, “No, I mean last week” It asks, “What date?” This back-and-forth is exhausting.</p>
-<p>• <strong>The “Agent to UI” Way:</strong> You ask the same question. AI agent <strong>instantly generates a graphical interactive card</strong> with a date picker, a time selector, and a full-on dashboard base on your question.</p>
-<p>It is suppose to be that simple, the agent should be “speaking” in user interface elements.</p>
-<h2 id="how-itworks"><a class="heading-anchor" href="#how-itworks"><strong>How It Works</strong></a></h2>
-<p><strong>A2UI Makes “Let Users Build It” Real — Without Making Users Learn BI</strong></p>
-<p>The old self-service promise demanded users learn the tool. The A2UI-style promise is different: the agent chooses from a <strong>prebuilt catalog</strong> (like Power BI’s drag-and-drop visuals), binds it to data, and renders a decent dashboard fast — because the hard part (UI engineering) is already packaged into trusted components.</p>
-<p><strong>Human-in-the-Loop — It’s the Missing Requirement Workshop</strong></p>
-<img src="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-04.png" alt="" width="480" height="328" loading="lazy" decoding="async"/>
-<p>The underrated unlock is interaction: instead of guessing requirements, the agent can present UI it designs to ask targeted questions (filters, definitions, time windows, segment choices), then instantly adjust the dashboard when you correct it — compressing the classic stakeholder workshop into a tight feedback loop you can audit.</p>
-<p><strong>Project: Agent to UI</strong></p>
-<p>My project <a href="https://yanqing.app/project/agent-to-ui">https://yanqing.app/project/agent-to-ui</a> implements the practical version of this idea: agent-driven UI composition using A2UI-style components, rapid dashboard generation, and iterative refinement — so the “dashboard backlog” stops being a queue and starts being a conversation that produces a saved, reusable interface.</p>
-<img src="https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026/img-05.png" alt="" width="550" height="865" loading="lazy" decoding="async"/>
-<h2 id="2026-prediction"><a class="heading-anchor" href="#2026-prediction"><strong>2026 Prediction</strong></a></h2>
-<p><strong>Standardize Agentic UI as a Platform Capability</strong></p>
-<p>Early 2026 is when this stops being a demo and becomes infrastructure: governed component catalogs, declarative UI protocols, streaming renderers, Human-in-the-loop checkpoints, and reusable “dashboard recipes” will turn into an internal platform — because the alternative is another year of dashboard sprawl, KPI drift, and confident-looking pages that keep refreshing while decisions rot.</p>]]></content:encoded>
-    </item>
-    <item>
       <title><![CDATA[Death by 1000 Dashboards: Why Agents Will Replace BI]]></title>
       <link>https://yanqing.app/blog/death-by-1000-dashboards-why-agents-will-replace-bi</link>
       <guid isPermaLink="true">https://yanqing.app/blog/death-by-1000-dashboards-why-agents-will-replace-bi</guid>
