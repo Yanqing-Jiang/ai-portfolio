@@ -117,7 +117,7 @@ It's been live in production since November 2025, 13 months and counting. The /h
       },
       {
         id: 'agent-to-ui',
-        relatedPosts: ['the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026', 'death-by-1000-dashboards-why-agents-will-replace-bi'],
+        relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi', 'dont-build-agents-build-skill'],
         cta: { offer: 'enterprise' },
         faq: [
           {
@@ -167,11 +167,11 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
           'QCOM vs AVGO profit margin trends',
         ],
 
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero.gif',
+        coverUrl: '/media/a2ui-hero.webp',
+        imageUrl: '/media/a2ui-hero.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero-poster.jpg',
+        videoUrl: '/media/a2ui-hero.mp4',
+        posterUrl: '/media/a2ui-hero-poster.webp',
         seoTitle: 'Agent to UI | Agentic UI UX Design | A2UI',
         seoDescription:
           'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.',
@@ -212,11 +212,11 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
         technologies: ['Harness Engineering', 'Context Caching', 'OpenAI Agents SDK', 'SSE Streaming', 'cnlunar'],
         systemInstruction: '',
         defaultPrompts: [],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai.gif',
+        coverUrl: '/media/fortune-teller-discovers-ai.webp',
+        imageUrl: '/media/fortune-teller-discovers-ai.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai-og.jpg',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai-poster.jpg',
+        videoUrl: '/media/fortune-teller-discovers-ai.mp4',
+        posterUrl: '/media/fortune-teller-discovers-ai-poster.webp',
         seoTitle: 'Fortune Agent — BaZi Fortune Reading Agent System',
         seoDescription: 'Tell your fortune with an agent wrapping traditional Chinese fortune books as harness and the OpenAI Agents SDK as agent runtime.',
         seoKeywords: ['BaZi', 'Four Pillars', 'fortune telling', 'AI agents', 'OpenAI Agents SDK'],
@@ -290,11 +290,11 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
           'How does the FastAPI backend validate uploads before calling Gemini Nano Banana?',
           'What transparency do users get after generation finishes?',
         ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.gif',
+        coverUrl: '/media/3-photo-rotate.webp',
+        imageUrl: '/media/3-photo-rotate.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate-poster.jpg',
+        videoUrl: '/media/3-photo-rotate.mp4',
+        posterUrl: '/media/3-photo-rotate-poster.webp',
         seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing | Yanqing Jiang',
         seoDescription:
           'Upload a portrait, choose an executive style, and generate a LinkedIn-ready headshot with FastAPI + Gemini image editing and transparent prompts.',
@@ -715,7 +715,7 @@ This production-grade web application automates the invoice validation and match
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
           <img class="inventory-main" src="https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png" alt="Global Inventory Dashboard overview" loading="lazy" />
           <div class="inventory-row">
-            <img class="inventory-sidebar" src="https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/side%20bar.gif" alt="Inventory navigation sidebar animation" loading="lazy" />
+            <video class="inventory-sidebar" autoplay muted loop playsinline preload="metadata" poster="/media/side-bar-poster.webp" aria-label="Inventory navigation sidebar animation"><source src="/media/side-bar.mp4" type="video/mp4" /></video>
             <div class="inventory-text">
               <h3>Global Inventory Dashboard Power BI report</h3>
               <h4>Features</h4>
@@ -766,10 +766,10 @@ This production-grade web application automates the invoice validation and match
           'How are the R scripts operationalized inside Power BI?',
           'What decisions do merchandisers make with the forecasts?'
         ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1-poster.jpg',
+        coverUrl: '/media/R-Script-1.webp',
+        imageUrl: '/media/R-Script-1.webp',
+        videoUrl: '/media/R-Script-1.mp4',
+        posterUrl: '/media/R-Script-1-poster.webp',
         link: '/project/time-series-forecasting-pre',
         contentHtml: `<div class='legacy-content'>
           <img class='legacy-hero' src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-dashboard.png' alt='R Time Series dashboard overview' loading='lazy' />
@@ -781,7 +781,7 @@ This production-grade web application automates the invoice validation and match
           </ul>
           <h3>Time Series Forecasting</h3>
           <p>The solution benchmarks seven models (Naive, SES, Holt&apos;s, Auto ARIMA, TBATS, Prophet, Neural Network) on 90-day holdout data and promotes the best performer before forecasting the next 90 days.</p>
-          <img class='legacy-hero' src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-Script-1.gif' alt='R Time Series Forecasting' loading='lazy' />
+          <video class='legacy-hero' autoplay muted loop playsinline preload='metadata' poster='/media/R-Script-1-poster.webp' aria-label='R Time Series Forecasting'><source src='/media/R-Script-1.mp4' type='video/mp4' /></video>
           <p>Additional Power BI reports reuse the same R pipeline for broader analytics.</p>
           <div class='legacy-gallery'>
             <img src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/PBI%20advance%20forecasting.png' alt='Power BI advanced forecasting report' loading='lazy' />
@@ -824,10 +824,10 @@ This production-grade web application automates the invoice validation and match
           'How does the system collect qualitative feedback?',
           'What automation keeps data current for stakeholders?'
         ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi-poster.jpg',
+        coverUrl: '/media/Email-PDF-Blurred-pbi.webp',
+        imageUrl: '/media/Email-PDF-Blurred-pbi.webp',
+        videoUrl: '/media/Email-PDF-Blurred-pbi.mp4',
+        posterUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         link: '/project/supplier-review-system',
         contentHtml: `<div class="legacy-content">
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
@@ -839,7 +839,7 @@ This production-grade web application automates the invoice validation and match
             <li>Supplier reviews, notes, and PDF scorecards generated from one screen.</li>
             <li>Periodic business review and email automation functions built in.</li>
           </ul>
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/supplier-review-system/Email-PDF-Blurred-pbi.gif" alt="Supplier review automation workflow" loading="lazy" />        </div>`,
+          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Email-PDF-Blurred-pbi-poster.webp" aria-label="Supplier review automation workflow"><source src="/media/Email-PDF-Blurred-pbi.mp4" type="video/mp4" /></video>        </div>`,
         seoTitle: 'Supplier Review System | Power BI + Power Platform Workflow',
         seoDescription:
           'Supplier review cockpit combining Power BI, Automate, and Apps for live scorecards, qualitative notes, and automated PDF/email distribution.',
@@ -877,10 +877,10 @@ This production-grade web application automates the invoice validation and match
           'Which teams rely on the tracker day to day?',
           'Describe the data captured for each Capex line item.'
         ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project-poster.jpg',
+        coverUrl: '/media/Capex-Project.webp',
+        imageUrl: '/media/Capex-Project.webp',
+        videoUrl: '/media/Capex-Project.mp4',
+        posterUrl: '/media/Capex-Project-poster.webp',
         link: '/project/capex-project-tracker',
         contentHtml: `<div class="legacy-content">
           <p><em>*Real project, hence sensitive data is blurred.</em></p>
@@ -890,7 +890,7 @@ This production-grade web application automates the invoice validation and match
             <li>Shopping-cart intake pattern streamlines approvals for capital requests.</li>
             <li>Full data pipeline ends in Power BI reporting for finance and procurement.</li>
           </ul>
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Capex-Project.gif" alt="Capex request intake workflow" loading="lazy" />
+          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Capex-Project-poster.webp" aria-label="Capex request intake workflow"><source src="/media/Capex-Project.mp4" type="video/mp4" /></video>
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/BC-Approval-Flow2.png" alt="Business case approval flow" loading="lazy" />
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Power%20Automate.png" alt="Power Automate automation overview" loading="lazy" />
         </div>`,
@@ -931,10 +931,10 @@ This production-grade web application automates the invoice validation and match
           'What kinds of rules govern an intake submission?',
           'Explain how approvals and downstream reporting are automated.'
         ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.gif',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.gif',
-        videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake-poster.jpg',
+        coverUrl: '/media/Engagement-Intake.webp',
+        imageUrl: '/media/Engagement-Intake.webp',
+        videoUrl: '/media/Engagement-Intake.mp4',
+        posterUrl: '/media/Engagement-Intake-poster.webp',
         link: '/project/engagement-intake-pre',
         contentHtml: `<div class="legacy-content">
           <p>All-in-one Engagement Intake orchestrates procurement submissions with thousands of embedded business rules.</p>
@@ -943,7 +943,7 @@ This production-grade web application automates the invoice validation and match
             <li>Automates approvals and notifications-no more hand-typed emails.</li>
             <li>Feeds Power BI Dataflows so downstream stakeholders can monitor progress.</li>
           </ul>
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Engagement-Intake.gif" alt="Engagement intake workflow overview" loading="lazy" />
+          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Engagement-Intake-poster.webp" aria-label="Engagement intake workflow overview"><source src="/media/Engagement-Intake.mp4" type="video/mp4" /></video>
           <p>The original portfolio showcases process screenshots covering intake states, approvals, and reporting.</p>
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Business%20Case%20Approval%20Flow%20Chart.png" alt="Business case approval flow" loading="lazy" />
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/after-reject.png" alt="Post-rejection automation workflow" loading="lazy" />

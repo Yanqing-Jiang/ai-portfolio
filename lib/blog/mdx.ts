@@ -72,6 +72,18 @@ export const allPosts: BlogPost[] = Object.entries(modules)
     (a, b) => new Date(b.frontmatter.publishedAt).getTime() - new Date(a.frontmatter.publishedAt).getTime()
   );
 
+/**
+ * A post whose frontmatter canonical points somewhere other than itself was
+ * merged into that URL; public/_redirects 301s its slug (see MERGED_POST_SLUGS
+ * in ssr/entry-server.tsx, which uses the same rule). It stays in `allPosts`
+ * so the SSR layer can see it, but must not be listed or linked anywhere.
+ */
+export const isMergedPost = (post: BlogPost): boolean =>
+  Boolean(post.frontmatter.canonical) && !post.frontmatter.canonical!.replace(/\/$/, '').endsWith(`/blog/${post.slug}`);
+
+/** Posts that may be listed and linked: published and not merged/redirected. */
+export const listedPosts: BlogPost[] = allPosts.filter((p) => !isMergedPost(p));
+
 /** Find a post by slug. */
 export function getPostBySlug(slug: string): BlogPost | undefined {
   return allPosts.find((p) => p.slug === slug);
@@ -80,9 +92,9 @@ export function getPostBySlug(slug: string): BlogPost | undefined {
 /** Up to N related posts, ranked by tag overlap, excluding the current slug. */
 export function getRelatedPosts(currentSlug: string, limit = 3): BlogPost[] {
   const current = getPostBySlug(currentSlug);
-  if (!current) return allPosts.slice(0, limit);
+  if (!current) return listedPosts.slice(0, limit);
   const currentTags = new Set(current.frontmatter.tags);
-  return allPosts
+  return listedPosts
     .filter((p) => p.slug !== currentSlug)
     .map((p) => ({
       post: p,
@@ -95,7 +107,7 @@ export function getRelatedPosts(currentSlug: string, limit = 3): BlogPost[] {
 
 /** All unique tags in use, sorted alphabetically. */
 export const allTags: BlogTag[] = Array.from(
-  new Set(allPosts.flatMap((p) => p.frontmatter.tags))
+  new Set(listedPosts.flatMap((p) => p.frontmatter.tags))
 ).sort() as BlogTag[];
 
 /** Year theme accent (matches LandingPageFlow.tsx YEAR_THEMES). */

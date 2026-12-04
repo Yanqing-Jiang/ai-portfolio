@@ -215,10 +215,10 @@ export const MeetPage: React.FC = () => {
                                                 <p className="py-3 text-[14px] leading-relaxed text-[#A8A096]">
                                                     Online scheduling is temporarily unavailable. Email{' '}
                                                     <a
-                                                        href="mailto:jiangyanqing91@gmail.com?subject=Booking%20a%2030-minute%20call"
+                                                        href="mailto:hi@yanqing.app?subject=Booking%20a%2030-minute%20call"
                                                         className="font-semibold text-[#F04A32] underline decoration-[#F04A32]/40 hover:decoration-[#F04A32]"
                                                     >
-                                                        jiangyanqing91@gmail.com
+                                                        hi@yanqing.app
                                                     </a>{' '}
                                                     with a couple of times that work and Yanqing will send an invite directly.
                                                 </p>

@@ -7,7 +7,7 @@ import { SignInIcon } from './icons/SignInIcon';
 import { ChevronDown } from 'lucide-react';
 import { authService, type AuthState } from '../services/auth';
 import { AuthModal } from './AuthModal';
-import { allPosts, formatPostDateShort } from '../lib/blog/mdx';
+import { listedPosts, formatPostDateShort } from '../lib/blog/mdx';
 import type { BlogPost } from '../lib/blog/mdx';
 import { isFullPageLink } from '../lib/utils';
 
@@ -44,7 +44,7 @@ const SidebarV2: React.FC<SidebarV2Props> = ({
     // Group blog posts by year for the Blog-tab tree.
     const postsByYear = useMemo(() => {
         const grouped: Record<number, BlogPost[]> = {};
-        for (const post of allPosts) {
+        for (const post of listedPosts) {
             const year = new Date(post.frontmatter.publishedAt).getFullYear();
             if (!grouped[year]) grouped[year] = [];
             grouped[year].push(post);

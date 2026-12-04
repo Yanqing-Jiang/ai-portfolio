@@ -317,10 +317,10 @@ const UnbookableNotice: React.FC = () => (
         <p className="text-[13px] leading-relaxed text-[#F1EADF]">
             Online scheduling is temporarily unavailable. Email{' '}
             <a
-                href="mailto:jiangyanqing91@gmail.com?subject=Free%2030-minute%20intro%20call"
+                href="mailto:hi@yanqing.app?subject=Free%2030-minute%20intro%20call"
                 className="font-semibold text-[#F04A32] underline decoration-[#F04A32]/40 hover:decoration-[#F04A32]"
             >
-                jiangyanqing91@gmail.com
+                hi@yanqing.app
             </a>{' '}
             with a couple of times that work and Yanqing will send an invite directly.
         </p>

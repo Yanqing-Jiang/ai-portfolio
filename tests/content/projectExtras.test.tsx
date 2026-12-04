@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 
 import ProjectExtras from '@/components/ProjectExtras';
 import { PROJECT_DATA } from '@/constants';
-import { allPosts } from '@/lib/blog/mdx';
+import { allPosts, listedPosts } from '@/lib/blog/mdx';
 import { offerForPost, OFFERS } from '@/lib/offers';
 import type { Project } from '@/types';
 
@@ -57,11 +57,24 @@ describe('ProjectExtras', () => {
     for (const slug of p.relatedPosts ?? []) expect(html).toContain(`href="/blog/${slug}"`);
   });
 
-  it('every project has a CTA and every relatedPosts slug exists', () => {
-    const slugs = new Set(allPosts.map((p) => p.slug));
+  it('every project has a CTA and every relatedPosts slug is a listed (non-redirected) post', () => {
+    const slugs = new Set(listedPosts.map((p) => p.slug));
     for (const p of ALL) {
       expect(p.cta, p.id).toBeDefined();
       for (const s of p.relatedPosts ?? []) expect(slugs.has(s), `${p.id} → ${s}`).toBe(true);
+    }
+  });
+
+  it('merged posts (301 to another post) are never listed', () => {
+    expect(allPosts.some((p) => p.slug === 'the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026')).toBe(true);
+    expect(listedPosts.some((p) => p.slug === 'the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026')).toBe(false);
+  });
+
+  it('project GIFs are replaced by /media video, WebP and poster files', () => {
+    for (const p of ALL) {
+      for (const url of [p.coverUrl, p.imageUrl, p.videoUrl, p.posterUrl, p.contentHtml]) {
+        expect(url ?? '', p.id).not.toMatch(/\.gif\b/);
+      }
     }
   });
 

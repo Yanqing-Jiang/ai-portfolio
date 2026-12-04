@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react';
 // @ts-ignore — react-helmet-async types not bundled cleanly with ESM
 import { Helmet } from 'react-helmet-async';
 import {
-  allPosts,
+  listedPosts,
   formatPostDate,
   formatPostDateShort,
   getYearAccent,
@@ -33,7 +33,7 @@ import type { BlogTag } from '../../content/blog/_schema';
 const BlogIndexPage: React.FC = () => {
   const { tag } = useParams<{ tag?: BlogTag }>();
   const filtered = useMemo<BlogPost[]>(
-    () => (tag ? allPosts.filter((p) => p.frontmatter.tags.includes(tag)) : allPosts),
+    () => (tag ? listedPosts.filter((p) => p.frontmatter.tags.includes(tag)) : listedPosts),
     [tag]
   );
 

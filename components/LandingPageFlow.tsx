@@ -15,7 +15,7 @@ import {
 } from '../constants/seo';
 import { buildLandingSchemas, buildPersonSchema } from '../constants/structuredData';
 import { isFullPageLink } from '../lib/utils';
-import { allPosts, formatPostDateShort } from '../lib/blog/mdx';
+import { listedPosts, formatPostDateShort } from '../lib/blog/mdx';
 
 /*
  * Landing refactor Phase 1 — the commercial front door.
@@ -500,7 +500,10 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 // --- Cover media with CSS-drawn fallback ----------------------------------
 // Renders the project cover; when no source exists, draws a flat placeholder
 // (surface bg + hairline + mono label) rather than a broken image.
-const CoverMedia: React.FC<{ src?: string; alt: string; className: string }> = ({ src, alt, className }) => {
+// Covers that were GIFs now ship as /media/<name>.mp4 + -poster.webp (see the
+// SEO agent's media conversion); play those as muted looping video instead of
+// downloading a multi-MB animated image. Other covers stay plain images.
+const CoverMedia: React.FC<{ src?: string; alt: string; className: string; videoUrl?: string; posterUrl?: string }> = ({ src, alt, className, videoUrl, posterUrl }) => {
     if (!src) {
         return (
             <div className={`${className} flex items-center justify-center bg-[#191816]`}>
@@ -508,7 +511,17 @@ const CoverMedia: React.FC<{ src?: string; alt: string; className: string }> = (
             </div>
         );
     }
-    return <ProjectMedia src={src} alt={alt} className={className} loading="lazy" />;
+    const localVideo = videoUrl?.startsWith('/media/') ? videoUrl : undefined;
+    return (
+        <ProjectMedia
+            src={src}
+            alt={alt}
+            className={className}
+            loading="lazy"
+            videoUrl={localVideo}
+            posterUrl={localVideo ? posterUrl : undefined}
+        />
+    );
 };
 
 // --- Horizontal scroll track (dependency-light; snap + hidden scrollbar) ---
@@ -603,6 +616,8 @@ const ProjectCard: React.FC<{
             >
                 <CoverMedia
                     src={project.coverUrl ?? project.imageUrl}
+                    videoUrl={project.videoUrl}
+                    posterUrl={project.posterUrl}
                     alt={project.title}
                     className={`aspect-[16/10] w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0 ${litCover}`}
                 />
@@ -703,6 +718,8 @@ const WorkRow: React.FC<{
                 >
                     <CoverMedia
                         src={project.coverUrl ?? project.imageUrl}
+                        videoUrl={project.videoUrl}
+                        posterUrl={project.posterUrl}
                         alt={project.title}
                         className={`aspect-[2/1] w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0 ${litCover}`}
                     />
@@ -737,7 +754,7 @@ const WorkRow: React.FC<{
 // The four most recent posts as real links, so the prerendered home page
 // links into /blog (it previously had no path there without JS).
 const WritingSection: React.FC = () => {
-    const recent = allPosts.slice(0, 4);
+    const recent = listedPosts.slice(0, 4);
     if (recent.length === 0) return null;
     return (
         <section id="writing" className="border-t border-[#37332E]">
