@@ -632,7 +632,8 @@ const API_CHECKS = [
   { path: "/api/analytics/canonical", expect: [200], severity: "low" },
   { path: "/api/ai-facts.json", expect: [200], severity: "medium" },
   { path: "/api/conv-analytics/health", expect: [200], severity: "medium" },
-  { path: "/api/conv-analytics/skills", expect: [200], severity: "low" },
+  // Quota-gated: anonymous callers get 401 "Sign-in required after free quota" once the free quota is spent.
+  { path: "/api/conv-analytics/skills", expect: [200, 401], severity: "low" },
   { path: "/api/dash/catalog", expect: [200], severity: "medium" },
   { path: "/api/dash/showcase", expect: [200], severity: "medium" },
   { path: "/api/headshot-studio/prompts", expect: [200], severity: "low" },
