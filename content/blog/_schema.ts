@@ -70,6 +70,12 @@ export interface BlogFrontmatter {
   faqItems?: Array<{ question: string; answer: string }>;
   /** Explicit opt-in for FAQPage schema emission. */
   emitFaqSchema?: boolean;
+  /** 2–4 bullet summary rendered as a labeled "Summary" block above the body. */
+  tldr?: string[];
+  /** Which consulting offer the end-of-post CTA points at. Defaults from tags. */
+  offer?: 'enterprise' | 'individual' | 'training';
+  /** Live projects/demos this post is about, rendered as links above the body. */
+  projectLinks?: Array<{ href: string; label: string }>;
 }
 
 /** Cheap runtime guard for posts loaded from import.meta.glob. */

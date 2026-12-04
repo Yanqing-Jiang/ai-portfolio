@@ -15,12 +15,12 @@
     <generator>scripts/generate-rss.mjs</generator>
     <atom:link href="https://yanqing.app/rss.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title><![CDATA[Software 3.0: My AI Replaced My Wedding Planner, My Stylist, My Designer, and My Locksmith]]></title>
+      <title><![CDATA[Software 3.0: My AI Replaced My Wedding Planner and More]]></title>
       <link>https://yanqing.app/blog/software-3-0-my-ai-replaced-my-wedding-planner-my-stylist-my-designer-and-my-locksmith</link>
       <guid isPermaLink="true">https://yanqing.app/blog/software-3-0-my-ai-replaced-my-wedding-planner-my-stylist-my-designer-and-my-locksmith</guid>
       <pubDate>Thu, 30 Apr 2026 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Software 3.0: my AI replaced my wedding planner, stylist, designer, and locksmith. The shift from software-as-product to software-as-process — and what it means for careers.]]></description>
+      <description><![CDATA[My AI replaced my wedding planner, stylist, designer, and locksmith. The shift from software-as-product to software-as-process, and what it means for careers.]]></description>
       <category>career</category>
       <category>agents</category>
       <category>personal-ai</category>
@@ -94,7 +94,7 @@
       <guid isPermaLink="true">https://yanqing.app/blog/the-gap-is-you-why-most-people-will-never-get-good-at-ai</guid>
       <pubDate>Sun, 29 Mar 2026 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Same model, same tools, wildly different results. AI is an amplifier, not an equalizer — it reveals the reasoning gap, it doesn't close it. Why most people will plateau.]]></description>
+      <description><![CDATA[Same model, same tools, wildly different results. AI is an amplifier, not an equalizer: it reveals the reasoning gap instead of closing it.]]></description>
       <category>career</category>
       <category>philosophy</category>
       <category>llm-eng</category>
@@ -190,7 +190,7 @@
 <p><em>Follow me for more field reports from someone who builds AI systems for a living — and lets them build things back.</em></p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[I Let AI Take Over My Life Pt.3: Why I Deleted 47 Apps, and Kept one]]></title>
+      <title><![CDATA[I Let AI Take Over My Life Pt.3: I Deleted 47 Apps, Kept One]]></title>
       <link>https://yanqing.app/blog/i-let-ai-take-over-my-life-pt-3-why-i-deleted-most-of-apps-and-kept-one</link>
       <guid isPermaLink="true">https://yanqing.app/blog/i-let-ai-take-over-my-life-pt-3-why-i-deleted-most-of-apps-and-kept-one</guid>
       <pubDate>Wed, 18 Feb 2026 00:00:00 GMT</pubDate>
@@ -332,12 +332,12 @@
 <p><strong>Setting up your own? Follow me for the technical deep-dives on infrastructure, prompting patterns, and what actually works after the hype dies down.</strong></p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[The End of Static Dashboards: Agents Will Generate Your UI in 2026]]></title>
+      <title><![CDATA[The End of Static Dashboards: Agents Will Generate Your UI]]></title>
       <link>https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026</link>
       <guid isPermaLink="true">https://yanqing.app/blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026</guid>
       <pubDate>Thu, 15 Jan 2026 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Agent-to-UI (A2UI): instead of users navigating static dashboards, agents generate the interface that matches the intent. The architecture, the trade-offs, the 2026 outlook.]]></description>
+      <description><![CDATA[Agent-to-UI (A2UI): instead of navigating static dashboards, users get an interface the agent generates to match their intent. The architecture and trade-offs.]]></description>
       <category>a2ui</category>
       <category>agents</category>
       <category>analytics</category>
@@ -378,7 +378,7 @@
       <guid isPermaLink="true">https://yanqing.app/blog/death-by-1000-dashboards-why-agents-will-replace-bi</guid>
       <pubDate>Mon, 05 Jan 2026 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Dashboards are artifacts. Questions are living things. Why agentic analytics — narrative answers with rationale and recommended actions — beats five sources of truth.]]></description>
+      <description><![CDATA[Dashboards are artifacts. Questions are living things. Why agentic analytics (narrative answers with rationale and next actions) beats five sources of truth.]]></description>
       <category>analytics</category>
       <category>agents</category>
       <category>a2ui</category>
@@ -423,7 +423,7 @@
 <p>In this world, a Monday login greets you with:<br/>
 <em>“</em><strong><em>Share fell −0.6 pp YoY</em></strong> <em>despite</em> <strong><em>sales +2.1%</em></strong><em>;</em> <strong><em>Competitor B</em></strong> <em>cut price −5% on 7 hero ASINs, pulling basket share in</em> <strong><em>Household Paper</em></strong><em>. To stabilize:</em> <strong><em>(1)</em></strong> <em>targeted coupon in the Midwest DMAs,</em> <strong><em>(2)</em></strong> <em>match price only on 3 overlap SKUs with highest elasticity,</em> <strong><em>(3)</em></strong> <em>shift spend to high-ROAS keywords. SQL for overlap SKUs + elasticity table, plus PRD snippet for coupon rules attached.”</em></p>
 <p>Don’t believe me? Check out my Next Gen Analytics project, you’ll see how agent answer your stock ticker question base on a custom SQL server in seconds:</p>
-<p><a href="https://yanqing.app/project/next-gen-analytics-agent">Next Gen Analytics Agent | SKILL.MD driven Analytics | Claude Agent SDK</a></p>]]></content:encoded>
+<p><a href="https://yanqing.app/project/next-gen-analytics-agent">Next Gen Analytics Agent: SKILL.md-driven analytics</a></p>]]></content:encoded>
     </item>
     <item>
       <title><![CDATA[Don’t Build Agents, Build Skill]]></title>
@@ -431,7 +431,7 @@
       <guid isPermaLink="true">https://yanqing.app/blog/dont-build-agents-build-skill</guid>
       <pubDate>Fri, 12 Dec 2025 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[If your "smart" agent still fails basic evals, the missing piece isn't intelligence — it's encoded domain expertise. A field report on Anthropic Skills (SKILL.md).]]></description>
+      <description><![CDATA[If your "smart" agent still fails basic evals, the missing piece isn't intelligence. It's encoded domain expertise. A field report on SKILL.md.]]></description>
       <category>skills</category>
       <category>claude</category>
       <category>agents</category>
@@ -468,12 +468,12 @@
 <a href="https://www.linkedin.com/in/jiangyanqing/">https://www.linkedin.com/in/jiangyanqing/</a></p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[The Illusion of Knowing: Everyone Claims to Understand Agents & RAG]]></title>
+      <title><![CDATA[The Illusion of Knowing Agents & RAG]]></title>
       <link>https://yanqing.app/blog/the-illusion-of-knowing-everyone-claims-to-understand-agents-rag</link>
       <guid isPermaLink="true">https://yanqing.app/blog/the-illusion-of-knowing-everyone-claims-to-understand-agents-rag</guid>
       <pubDate>Sun, 03 Aug 2025 00:00:00 GMT</pubDate>
       <dc:creator><![CDATA[Yanqing Jiang]]></dc:creator>
-      <description><![CDATA[Eight technical dimensions that separate genuine AI engineers from hype adopters. The illusion of knowing — and what production-grade agents and RAG actually require.]]></description>
+      <description><![CDATA[Eight technical dimensions that separate real AI engineers from hype adopters, and what production-grade agents and RAG actually require.]]></description>
       <category>agents</category>
       <category>rag</category>
       <category>evals</category>
@@ -570,7 +570,7 @@
 <p>And of course, feel free to ask ChatGPT.</p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[I Vibe Coded an AI Website in a Weekend — Did I Just Create a Monster?]]></title>
+      <title><![CDATA[I Vibe Coded a Website in a Weekend: Did I Create a Monster?]]></title>
       <link>https://yanqing.app/blog/i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster</link>
       <guid isPermaLink="true">https://yanqing.app/blog/i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster</guid>
       <pubDate>Sat, 02 Aug 2025 00:00:00 GMT</pubDate>
@@ -588,9 +588,9 @@
 <p>“Vibe coding” is a term coined by AI pioneer Andrej Karpathy, describing a style of AI-assisted coding where you “forget that the code even exists.” You simply state your intent in natural language, and powerful tools like Cursor, Claude Code to generate functional code on demand.</p>
 <a href="https://medium.com/media/06036727978af6a2ca6b2de416bbfd0f/href"><a href="https://medium.com/media/06036727978af6a2ca6b2de416bbfd0f/href">https://medium.com/media/06036727978af6a2ca6b2de416bbfd0f/href</a></a>
 <p><strong>How I Vibe Coded a Full-Stack AI Portfolio in a Weekend</strong></p>
-<p>In a single weekend, I launched <a href="https://ai.jiangyanqing.com">my AI portfolio website</a> using AWS Kiro’s SPEC mode. This wasn’t just a landing page — it was a full-stack application that integrated 6 of my past AI projects, involving 20+ frameworks, including FastAPI, React, Langchain, Elevenlabs API, Gemini API, OpenAI API. Included all the LLM related techniques such as agentic workflow, memory chain, vector search…I can keep going, but you get the level of difficulty now.</p>
+<p>In a single weekend, I launched <a href="https://yanqing.app">my AI portfolio website</a> using AWS Kiro’s SPEC mode. This wasn’t just a landing page — it was a full-stack application that integrated 6 of my past AI projects, involving 20+ frameworks, including FastAPI, React, Langchain, Elevenlabs API, Gemini API, OpenAI API. Included all the LLM related techniques such as agentic workflow, memory chain, vector search…I can keep going, but you get the level of difficulty now.</p>
 <p>Does it work? Hell yeah, I’d seen it from a blank page to gradually become a fully functional site with polished UI design, responsive layout, built-in SEO, and even a full login page. What used to take weeks now took hours — all powered by my prompts.</p>
-<p><a href="https://ai.jiangyanqing.com">Yanqing Jiang | AI ML Portfolio &amp; Data Projects</a></p>
+<p><a href="https://yanqing.app">Yanqing Jiang | AI ML Portfolio &amp; Data Projects</a></p>
 <p><strong>But at What Cost? The Dark Side of Vibe Coding</strong></p>
 <p>Despite its allure, vibe coding isn’t all glory. The best analogy about vibe coding I’ve seen:</p>
 <blockquote>
@@ -606,7 +606,7 @@
 <p>Ready to vibe?</p>]]></content:encoded>
     </item>
     <item>
-      <title><![CDATA[The Code of Consciousness: What LLMs, Panpsychism, and Daoism Reveal About Reality (And Why It…]]></title>
+      <title><![CDATA[The Code of Consciousness: LLMs, Panpsychism and Daoism]]></title>
       <link>https://yanqing.app/blog/the-code-of-consciousness-what-llms-panpsychism-and-daoism-reveal-about-reality-and-why-it</link>
       <guid isPermaLink="true">https://yanqing.app/blog/the-code-of-consciousness-what-llms-panpsychism-and-daoism-reveal-about-reality-and-why-it</guid>
       <pubDate>Mon, 26 May 2025 00:00:00 GMT</pubDate>
