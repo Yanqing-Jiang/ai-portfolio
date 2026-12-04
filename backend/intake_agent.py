@@ -42,7 +42,7 @@ INTAKE_MAX_TOKENS = int(os.getenv("INTAKE_MAX_TOKENS", "1024"))
 # brief-extraction path — Haiku is cheaper/faster and the components are strictly
 # server-validated, so a weaker model is safe here. If this call fails, the turn
 # degrades to no-ui (chat still works) — UI generation NEVER fails the turn.
-INTAKE_UI_MODEL = os.getenv("INTAKE_UI_MODEL", "claude-haiku-4-5")
+INTAKE_UI_MODEL = os.getenv("INTAKE_UI_MODEL", "claude-haiku-5-5")
 INTAKE_UI_MAX_TOKENS = int(os.getenv("INTAKE_UI_MAX_TOKENS", "512"))
 
 # Server-authoritative bounds.

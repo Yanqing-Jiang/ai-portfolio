@@ -32,7 +32,7 @@ class GenerativeUISettings(BaseSettings):
         os.getenv("CLAUDE_API_KEY") or   # Main application convention
         os.getenv("ANTHROPIC_API_KEY")   # Fallback for other platforms
     )
-    claude_model: str = os.getenv("GENUI_CLAUDE_MODEL", "claude-haiku-4-5-20251001")
+    claude_model: str = os.getenv("GENUI_CLAUDE_MODEL", "claude-haiku-5-5")
     
     # Database (reuse from main app)
     database_url: Optional[str] = None

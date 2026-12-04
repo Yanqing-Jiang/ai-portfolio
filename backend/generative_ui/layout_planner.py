@@ -42,6 +42,7 @@ except ImportError:
 
 from .skills import A2UISkillMeta
 from .config import get_settings
+from shared.anthropic_compat import adapt_request
 
 logger = logging.getLogger(__name__)
 
@@ -347,12 +348,12 @@ class LayoutPlanner:
             # Initialize Anthropic client and make direct API call
             client = anthropic.Anthropic(api_key=settings.claude_api_key)
             
-            response = client.messages.create(
-                model=settings.claude_model or "claude-haiku-4-5-20251001",
+            response = client.messages.create(**adapt_request(dict(
+                model=settings.claude_model or "claude-haiku-5-5",
                 max_tokens=512,
                 system=system_prompt,
                 messages=[{"role": "user", "content": user_prompt}],
-            )
+            )))
             
             # Extract text content from response
             response_text = ""

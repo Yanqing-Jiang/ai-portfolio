@@ -22,6 +22,7 @@ except Exception:  # pragma: no cover - SDK may be unavailable
     ClaudeAgentOptions = None  # type: ignore
 
 from .config import settings
+from shared.anthropic_compat import adapt_request
 from .memory import session_store
 from .tools import ALL_TOOLS, TOOL_EXECUTORS, is_web_search_tool, format_web_search_results
 from .skills import (
@@ -456,13 +457,13 @@ class ConversationalAnalyticsAgent:
                         })
                 else:
                     # Standard Messages API (legacy skill detection from [SKILL:] markers)
-                    stream_context = self.client.messages.stream(
+                    stream_context = self.client.messages.stream(**adapt_request(dict(
                         model=self.model,
                         max_tokens=4096,
                         system=system_blocks,
                         tools=tools_to_use,
-                        messages=messages
-                    )
+                        messages=messages,
+                    )))
                 
                 with stream_context as stream:
                     for event in stream:
