@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 
 import { FortuneResultShell } from '../../components/generativeUiDashboard/FortuneResultShell';
 import { GuardrailBanner } from '../../components/generativeUiDashboard/fortune/shared/GuardrailBanner';
@@ -61,20 +62,23 @@ function LocationProbe() {
 }
 
 function renderResult(initialEntry = '/project/fortune-agent/custom-wish/fortune-1') {
+  // FortuneResultShell mounts FortuneHelmet, which needs a HelmetProvider (the app root supplies one).
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <LocationProbe />
-      <Routes>
-        <Route
-          path="/project/fortune-agent/custom-wish/:fortuneId"
-          element={<FortuneResultShell functionId="wish" />}
-        />
-        <Route
-          path="/project/fortune-agent/custom-wish"
-          element={<div>Custom wish intake</div>}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <HelmetProvider>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <LocationProbe />
+        <Routes>
+          <Route
+            path="/project/fortune-agent/custom-wish/:fortuneId"
+            element={<FortuneResultShell functionId="wish" />}
+          />
+          <Route
+            path="/project/fortune-agent/custom-wish"
+            element={<div>Custom wish intake</div>}
+          />
+        </Routes>
+      </MemoryRouter>
+    </HelmetProvider>,
   );
 }
 

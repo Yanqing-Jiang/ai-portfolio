@@ -5,6 +5,7 @@ import {
     isProfileComplete,
 } from './fortune/intake';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Types & Constants
 // ---------------------------------------------------------------------------
@@ -135,6 +136,8 @@ export function FortuneAgentCustomWish({ onBack, onComplete }: Props) {
   };
 
   return (
+    <>
+    <FortuneHelmet />
     <div
       className="min-h-screen pb-20 select-none"
       style={{
@@ -402,6 +405,7 @@ export function FortuneAgentCustomWish({ onBack, onComplete }: Props) {
       {/* Fade gradients to focus on center */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-gradient-to-b from-transparent via-transparent to-black/40" />
     </div>
+    </>
   );
 }
 

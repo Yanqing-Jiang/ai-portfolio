@@ -14,6 +14,7 @@ import {
   type Variants,
 } from 'framer-motion';
 
+import { ChineseSerifFont } from './FortuneHelmet';
 export interface FortuneAgentIntroProps {
   onFinish?: () => void;
   onSkip?: () => void;
@@ -292,6 +293,8 @@ export function FortuneAgentIntro({
   const words = currentText.split(' ');
 
   return (
+    <>
+    <ChineseSerifFont />
     <div
       ref={rootRef}
       tabIndex={0}
@@ -580,6 +583,7 @@ export function FortuneAgentIntro({
         }`}
       </div>
     </div>
+    </>
   );
 }
 

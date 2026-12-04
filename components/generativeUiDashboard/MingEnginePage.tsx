@@ -26,6 +26,7 @@ import type { FortuneFunctionId } from './lib/fortuneTypes';
 import { ActivityRail, type ActivityRailStep, type ActivityRailSummary } from './ActivityRail';
 import { GlassBoxDrawer } from './GlassBoxDrawer';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -632,6 +633,8 @@ export function MingEnginePage(): React.ReactElement {
     const [inspectorMode, setInspectorMode] = useState(false);
 
     return (
+      <>
+      <FortuneHelmet />
         <div
             className={`min-h-screen ${inspectorMode ? 'ming-inspector-mode' : 'ming-reading-mode'}`}
             style={{ background: 'var(--ming-bg, #0c0a14)', overscrollBehavior: 'none' }}
@@ -690,5 +693,6 @@ export function MingEnginePage(): React.ReactElement {
                 }
             `}</style>
         </div>
+      </>
     );
 }

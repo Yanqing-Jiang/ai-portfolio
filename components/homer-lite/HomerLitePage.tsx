@@ -9,6 +9,8 @@ import Architecture from './sections/Architecture';
 import Lessons from './sections/Lessons';
 import Roadmap from './sections/Roadmap';
 import CTA from './sections/CTA';
+import { buildPersonSchema } from '../../constants/structuredData';
+import { DEFAULT_TWITTER_HANDLE, PERSON_REF, projectOgImage } from '../../constants/seo';
 
 // Function: HomerLitePage — entry point for the /homer route.
 // Section flow (live-product framing, not case study):
@@ -54,11 +56,9 @@ const homerSoftwareSchema = {
   operatingSystem: 'macOS',
   url: HOMER_URL,
   description: HOMER_DESCRIPTION,
-  creator: {
-    '@type': 'Person',
-    name: 'Yanqing Jiang',
-    url: 'https://yanqing.app',
-  },
+  image: projectOgImage('homer'),
+  creator: PERSON_REF,
+  author: PERSON_REF,
   featureList: [
     'SQLite-backed memory with FTS5 and vector retrieval',
     'Four CLI executors: codex, claude, gemini, opencode',
@@ -67,17 +67,9 @@ const homerSoftwareSchema = {
   ],
 };
 
-const homerPersonSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Yanqing Jiang',
-  url: 'https://yanqing.app',
-  sameAs: [
-    'https://www.linkedin.com/in/yanqing-jiang/',
-    'https://github.com/Yanqing-Jiang',
-    'https://medium.com/@yanqing_j',
-  ],
-};
+// The site-wide Person node (same @id and sameAs as home), not a second
+// "Yanqing Jiang" entity with a different LinkedIn slug.
+const homerPersonSchema = buildPersonSchema();
 
 const homerBreadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -154,7 +146,14 @@ const HomerLitePage: React.FC = () => {
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={HOMER_URL} />
+        <meta property="og:image" content={projectOgImage('homer')} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content={DEFAULT_TWITTER_HANDLE} />
+        <meta name="twitter:title" content="Homer — Personal AI Operating System" />
+        <meta name="twitter:description" content={HOMER_DESCRIPTION} />
+        <meta name="twitter:image" content={projectOgImage('homer')} />
         <meta name="theme-color" content={HOMER_THEME.bg} />
         <link rel="canonical" href={HOMER_URL} />
         <script type="application/ld+json">{JSON.stringify(homerSoftwareSchema)}</script>

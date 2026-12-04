@@ -110,3 +110,6 @@ opencode-antigravity-auth
 
 # Agent scratch output
 output/
+
+# Wrangler local state (wrangler pages dev)
+.wrangler/

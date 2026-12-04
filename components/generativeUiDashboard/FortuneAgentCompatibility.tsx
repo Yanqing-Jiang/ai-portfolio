@@ -23,6 +23,7 @@ import {
     type IntakeProfile,
 } from './fortune/intake';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -359,6 +360,8 @@ export function FortuneAgentCompatibility({ onBack, onComplete }: Props) {
     );
 
     return (
+      <>
+      <FortuneHelmet />
         <div
             className="min-h-screen w-full text-slate-100"
             style={{
@@ -635,6 +638,7 @@ export function FortuneAgentCompatibility({ onBack, onComplete }: Props) {
                 )}
             </main>
         </div>
+      </>
     );
 }
 

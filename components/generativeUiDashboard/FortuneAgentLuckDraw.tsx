@@ -28,6 +28,7 @@ import {
     type IntakeProfile,
 } from './fortune/intake';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -525,6 +526,8 @@ export function FortuneAgentLuckDraw({
     const progressDots = [1, 2, 3, 4] as const;
 
     return (
+      <>
+      <FortuneHelmet />
         <div
             style={{
                 minHeight: '100vh',
@@ -742,6 +745,7 @@ export function FortuneAgentLuckDraw({
                 </AnimatePresence>
             </div>
         </div>
+      </>
     );
 }
 

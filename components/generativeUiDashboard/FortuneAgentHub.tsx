@@ -20,6 +20,7 @@ import React, {
 } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -1039,6 +1040,8 @@ export const FortuneAgentHub: React.FC<FortuneAgentHubProps> = ({
     );
 
     return (
+      <>
+      <FortuneHelmet />
         <div className="relative w-full" style={{ background: TOKEN.bg, color: '#fff' }}>
             <ProgressRail activeIndex={activeIndex} onJump={jumpTo} />
 
@@ -1114,6 +1117,7 @@ export const FortuneAgentHub: React.FC<FortuneAgentHubProps> = ({
                 <ClosingSection sectionRef={closingRef} onBackToTop={() => jumpTo(0)} />
             </div>
         </div>
+      </>
     );
 };
 

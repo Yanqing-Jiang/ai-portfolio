@@ -1,0 +1,22 @@
+# Cloudflare Pages response headers.
+
+# Vite emits content-hashed filenames under /assets/: cache forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Converted GIF media and share cards: stable names, long-lived but revalidatable.
+/media/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+/og/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+/og-default.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+# Static Supreme Metric film framed by /supreme-metric. The product's canonical
+# page is /project/supreme-metric; keep the raw embed files out of the index.
+/embed/*
+  X-Robots-Tag: noindex, indexifembedded
+
+# Thin tag facet listings: crawl through, do not index.
+/blog/tag/*
+  X-Robots-Tag: noindex, follow

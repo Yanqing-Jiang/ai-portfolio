@@ -64,7 +64,12 @@ const BlogIndexPage: React.FC = () => {
         <meta name="twitter:site" content="@yanqing_j" />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        {/* Tag pages are thin facet listings: keep them out of the index but
+            let crawlers follow through to the posts. */}
+        <meta
+          name="robots"
+          content={tag ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+        />
         {/* Blog (CollectionPage) JSON-LD: declares this URL as the index for
             field notes, and lists each post with title, url, and date so
             crawlers don't have to re-fetch every post to index the set. */}
@@ -78,8 +83,9 @@ const BlogIndexPage: React.FC = () => {
           inLanguage: 'en',
           author: {
             '@type': 'Person',
+            '@id': 'https://yanqing.app/#person',
             name: 'Yanqing Jiang',
-            url: 'https://yanqing.app',
+            url: 'https://yanqing.app/',
           },
           blogPost: filtered.slice(0, 25).map((p) => ({
             '@type': 'BlogPosting',

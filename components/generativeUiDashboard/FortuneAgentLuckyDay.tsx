@@ -14,6 +14,7 @@ import {
     type IntakeProfile,
 } from './fortune/intake';
 
+import { FortuneHelmet } from './FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
@@ -343,6 +344,8 @@ export function FortuneAgentLuckyDay({ onBack, onComplete }: FortuneAgentLuckyDa
     );
 
     return (
+      <>
+      <FortuneHelmet />
         <div
             className="min-h-screen w-full"
             style={{
@@ -566,6 +569,7 @@ export function FortuneAgentLuckyDay({ onBack, onComplete }: FortuneAgentLuckyDa
                 )}
             </div>
         </div>
+      </>
     );
 }
 
