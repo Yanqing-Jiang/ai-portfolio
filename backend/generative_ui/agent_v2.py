@@ -185,7 +185,7 @@ logger = logging.getLogger(__name__)
 ALLOWED_TIME_RANGES = {"1M", "3M", "6M", "1Y", "3Y"}
 DEFAULT_TIME_RANGE = "3M"
 DEFAULT_METRIC = "Revenue"
-DEFAULT_MODEL = "claude-haiku-4-5-20251001"
+DEFAULT_MODEL = "claude-haiku-5-5"
 
 
 class A2UIAgentError(Exception):

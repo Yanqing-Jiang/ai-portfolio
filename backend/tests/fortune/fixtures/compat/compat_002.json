@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_002",
+  "focus": "compatibility:romantic",
+  "person_a": {
+    "birth_iso": "1985-07-22T05:45:00",
+    "timezone": "Asia/Shanghai",
+    "gender": "male"
+  },
+  "person_b": {
+    "birth_iso": "1987-01-09T13:20:00",
+    "timezone": "Asia/Shanghai",
+    "gender": "female"
+  }
+}

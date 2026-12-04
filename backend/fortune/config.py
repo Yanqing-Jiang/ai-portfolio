@@ -13,7 +13,10 @@ _MODULE_DIR = Path(__file__).resolve().parent
 load_dotenv(dotenv_path=_MODULE_DIR.parent / ".env", override=False)
 load_dotenv(dotenv_path=_MODULE_DIR / ".env", override=False)
 
-DEFAULT_OPENAI_MODEL = "gpt-5.6-luna"
+# GPT-6 Luna since 2026-12-03 (half GPT-5.6 Luna's price, ~20% lower compat
+# latency; compat judge scores slightly lower, see the PR). Roll back with
+# FORTUNE_NARRATIVE_MODEL / FORTUNE_GUARDRAIL_MODEL=gpt-5.6-luna.
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 HEAVY_REASONING_MODEL = os.getenv(
     "FORTUNE_HEAVY_REASONING_MODEL",
     "gpt-5.6-terra",
@@ -52,8 +55,9 @@ class FortuneSettings(BaseSettings):
     guardrail_model: str = DEFAULT_OPENAI_MODEL
     heavy_reasoning_model: str = HEAVY_REASONING_MODEL
 
-    # Reasoning effort ("none" | "minimal" | "low" | "medium" | "high" |
-    # "xhigh" | "max"). GPT-5.6 Luna supports all seven levels. Existing
+    # Reasoning effort ("none" | "low" | "medium" | "high" | "xhigh" | "max").
+    # GPT-6 Luna rejects "minimal" (400 unsupported_value); GPT-5.6 Luna also
+    # accepted it. Existing
     # production lanes keep their established values below; the new technical
     # interpretation stage is the explicit Luna/max lane.
     # Default = medium for narrative quality. Override per-stage via

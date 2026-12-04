@@ -78,6 +78,19 @@ def missing_scopes(creds_info: dict, required: Sequence[str]) -> list[str]:
     ]
 
 
+def client_keys_path(creds_path: Path) -> Path:
+    """Where the OAuth client (id/secret) lives.
+
+    Defaults to gcp-oauth.keys.json beside the token file. Production sets
+    GOOGLE_OAUTH_CLIENT_KEYS_PATH so the token can sit in a writable directory
+    (refreshes persist) while the client secret stays on a read-only mount.
+    """
+    configured = os.getenv("GOOGLE_OAUTH_CLIENT_KEYS_PATH", "").strip()
+    if configured:
+        return Path(configured).expanduser()
+    return creds_path.parent / "gcp-oauth.keys.json"
+
+
 def read_credentials_info(creds_path: Path) -> dict:
     """Load the token file, backfilling the OAuth client from its sibling.
 
@@ -88,7 +101,7 @@ def read_credentials_info(creds_path: Path) -> dict:
         creds_info = json.load(fh)
 
     if "client_id" not in creds_info or "client_secret" not in creds_info:
-        keys_path = creds_path.parent / "gcp-oauth.keys.json"
+        keys_path = client_keys_path(creds_path)
         if keys_path.exists():
             with open(keys_path, "r", encoding="utf-8") as fh:
                 keys_info = json.load(fh)
@@ -186,7 +199,8 @@ def _persist(
 ) -> None:
     """Save the refreshed token so the next process start does not re-refresh.
 
-    A read-only mount is fine — it just costs one refresh per boot.
+    A read-only token path still works (one refresh per process start), but
+    production mounts the token directory writable; see client_keys_path().
     """
     try:
         payload = json.loads(credentials.to_json())

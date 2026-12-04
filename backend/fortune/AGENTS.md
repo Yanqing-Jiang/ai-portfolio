@@ -10,7 +10,7 @@ OpenAI model/Agents SDK surfaces.
 | OpenAI SDK   | `openai==3.8.0`                  |
 | Agents SDK   | `openai-agents[sqlalchemy]==0.22.0` |
 | Bazi engine  | `cnlunar>=0.2.4` (deterministic) |
-| Default model| `gpt-5.6-luna`                   |
+| Default model| `gpt-6-luna` (since 2026-12-03; rollback `FORTUNE_NARRATIVE_MODEL`/`FORTUNE_GUARDRAIL_MODEL=gpt-5.6-luna`) |
 | Reasoning    | `max` for the technical interpretation brief; `low` for compatibility, occasion, luck_cycle, wish, Ask, and guardrail; `medium` for the legacy `general` fallback. Foundation is deterministic. |
 | Verbosity    | `low`                            |
 | Max tokens   | interpretation=20000, compat=10000, occasion=9000, wish=6000, luck_cycle=4500, Ask=6000, guardrail=1200 |
@@ -129,7 +129,7 @@ uses). This checkout does not contain the former `tests/fortune` browser e2e
 suite, so production browser validation remains a separate headed check. At
 minimum assert:
 
-* narrative model = `gpt-5.6-luna`; established per-mode effort remains low,
+* narrative model = `gpt-6-luna`; established per-mode effort remains low,
   while the technical interpreter uses `max`
 * the right specialized block populated (e.g. `out.compatibility` for
   compat focus, `out.occasion` for occasion focus)
@@ -196,7 +196,8 @@ Full report: `~/homer/output/gemini/bazi-authenticity-2026-05-03-1530.md`.
 
 ## Cost / perf notes
 
-`gpt-5.6-luna` is the cost-sensitive model used by the Fortune stages. The
+`gpt-6-luna` is the cost-sensitive model used by the Fortune stages ($0.10/$0.50
+per M tokens, half of GPT-5.6 Luna). It rejects `minimal` effort. The
 technical interpretation stage intentionally runs it at `max` effort with a
 20,000-token ceiling; this is the explicit deep-reasoning lane requested for
 the grounded brief.
@@ -214,7 +215,7 @@ part of the Luna/max interpreter rollout.
 
 ## Current references
 
-* [GPT-5.6 Luna model reference](https://developers.openai.com/api/docs/models/gpt-5.6-luna)
+* [GPT-6 Luna model reference](https://developers.openai.com/api/docs/models/gpt-6-luna)
   — supported reasoning levels, Responses/streaming, and Structured Outputs.
 * [Agents SDK model guidance](https://openai.github.io/openai-agents-python/models/)
   — Responses-only reasoning controls and encrypted reasoning continuity.

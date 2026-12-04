@@ -52,6 +52,7 @@ except ImportError:
     anthropic = None  # type: ignore
 
 from .config import get_settings
+from shared.anthropic_compat import adapt_request
 
 # Import SkillManager for Native Skills API support
 try:
@@ -441,7 +442,7 @@ class A2UISDKWrapper:
         """
         self.cwd = cwd or Path(__file__).parent.parent
         self.settings = get_settings()
-        self.model = model or self.settings.claude_model or "claude-haiku-4-5-20251001"
+        self.model = model or self.settings.claude_model or "claude-haiku-5-5"
         self.api_key = api_key or self.settings.claude_api_key
 
         self._client: Optional[Any] = None
@@ -710,7 +711,7 @@ class A2UISDKWrapper:
                 logger.debug("API call with %d tools", len(tools))
             
             # Make the API call with raw response to access rate limit headers
-            raw_response = self._client.messages.with_raw_response.create(**request_kwargs)
+            raw_response = self._client.messages.with_raw_response.create(**adapt_request(request_kwargs))
             response = raw_response.parse()
 
             # Monitor rate limit headers (proactive warning before hitting limits)
@@ -839,7 +840,7 @@ class A2UISDKWrapper:
             # Use streaming with fine-grained tool streaming beta
             # Beta header enables input_json_delta events for partial JSON
             with self._client.messages.stream(
-                **request_kwargs,
+                **adapt_request(request_kwargs),
                 extra_headers={"anthropic-beta": "fine-grained-tool-streaming-2025-05-14"},
             ) as stream:
                 for event in stream:

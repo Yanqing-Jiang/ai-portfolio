@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_011",
+  "focus": "compatibility:friend",
+  "person_a": {
+    "birth_iso": "1992-05-01T04:15:00",
+    "timezone": "Europe/Berlin",
+    "gender": "female"
+  },
+  "person_b": {
+    "birth_iso": "1995-07-07T18:40:00",
+    "timezone": "America/Toronto",
+    "gender": "female"
+  }
+}

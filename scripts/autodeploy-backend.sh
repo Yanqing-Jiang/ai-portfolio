@@ -16,6 +16,12 @@
 #     --build keeps the live container if the new image fails to build).
 #     We log loudly; no auto-rollback per matched-frontend-posture decision.
 #
+#   - Remote mode deploys an export of origin/main (git archive), never the
+#     working tree, so uncommitted or untracked files in the checkout (e.g.
+#     backend/.env.production.bak*) are never shipped, and a checkout parked
+#     on another branch is never merged into. The checkout itself is only
+#     fast-forwarded when it is on main with no tracked modifications.
+#
 # Disable: launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.portfolio.autodeploy.plist
 # Logs:    /Users/yj/scripts/portfolio-autodeploy.log
 
@@ -64,7 +70,25 @@ remote_run() {
     "$REMOTE_HOST" "cd $(printf '%q' "$REMOTE_DIR") && $1"
 }
 
+# Populated by export_revision: a clean tree of the revision being deployed.
+EXPORT_DIR=""
+
+export_revision() {  # $1 = commit
+  EXPORT_DIR=$(mktemp -d /tmp/portfolio-autodeploy-export.XXXXXX) || return 1
+  if ! git -C "$REPO_DIR" archive --format=tar "$1" backend public .claude/skills \
+      | tar -x -C "$EXPORT_DIR"; then
+    log "FATAL: git archive of ${1:0:7} failed"
+    return 1
+  fi
+}
+
+cleanup() {
+  [ -n "$EXPORT_DIR" ] && rm -rf "$EXPORT_DIR"
+  rmdir "$LOCK_DIR" 2>/dev/null || true
+}
+
 sync_remote_backend() {
+  local src="$EXPORT_DIR"
   log "syncing backend source, public assets, and skills to $REMOTE_HOST"
   if ! remote_run "mkdir -p backend public .claude/skills" >>"$LOG_FILE" 2>&1; then
     log "FATAL: cannot prepare remote project directory"
@@ -80,19 +104,19 @@ sync_remote_backend() {
     --exclude='.pytest_cache/' --exclude='.mypy_cache/' --exclude='.ruff_cache/' \
     --exclude='.venv/' --exclude='venv/' \
     -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
-    "$REPO_DIR/backend/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/backend/")" >>"$LOG_FILE" 2>&1; then
+    "$src/backend/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/backend/")" >>"$LOG_FILE" 2>&1; then
     log "FATAL: backend rsync failed"
     return 1
   fi
   if ! rsync -az \
     -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
-    "$REPO_DIR/public/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/public/")" >>"$LOG_FILE" 2>&1; then
+    "$src/public/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/public/")" >>"$LOG_FILE" 2>&1; then
     log "FATAL: public asset rsync failed"
     return 1
   fi
   if ! rsync -az \
     -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
-    "$REPO_DIR/.claude/skills/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/.claude/skills/")" >>"$LOG_FILE" 2>&1; then
+    "$src/.claude/skills/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/.claude/skills/")" >>"$LOG_FILE" 2>&1; then
     log "FATAL: skill rsync failed"
     return 1
   fi
@@ -130,7 +154,7 @@ backend_healthy() {
 if ! mkdir "$LOCK_DIR" 2>/dev/null; then
   exit 0
 fi
-trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+trap cleanup EXIT
 
 # Rotate log if >5MB so the daemon doesn't fill the disk over months.
 if [ -f "$LOG_FILE" ] && [ "$(stat -f%z "$LOG_FILE" 2>/dev/null || echo 0)" -gt 5242880 ]; then
@@ -186,10 +210,19 @@ for path in "${WATCH_PATHS[@]}"; do
   fi
 done
 
+# Keep the checkout current when that is safe. In remote mode the deployment
+# comes from the origin/main export, so a skipped fast-forward only means the
+# local checkout lags; it never blocks or contaminates the deploy.
+BRANCH=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || echo "")
 if [ "$LOCAL" != "$REMOTE" ]; then
-  if ! git pull --ff-only origin main >>"$LOG_FILE" 2>&1; then
-    log "FATAL: git pull --ff-only failed (non-fast-forward divergence); aborting"
-    exit 1
+  if [ "$BRANCH" = "main" ] && git diff --quiet HEAD -- 2>/dev/null; then
+    if ! git merge --ff-only origin/main >>"$LOG_FILE" 2>&1; then
+      log "WARNING: checkout could not fast-forward to ${REMOTE:0:7}"
+      [ "$REMOTE_MODE" = true ] || { log "FATAL: local mode needs a fast-forwarded checkout"; exit 1; }
+    fi
+  else
+    log "checkout is on '${BRANCH:-detached}' or has tracked edits; leaving it untouched"
+    [ "$REMOTE_MODE" = true ] || { log "FATAL: local mode builds the checkout; refusing to deploy"; exit 1; }
   fi
 fi
 
@@ -203,6 +236,7 @@ fi
 # .claude/skills from its own checkout. Sync before migrations so their SQL
 # and migration runner are the revision being deployed.
 if [ "$REMOTE_MODE" = true ]; then
+  export_revision "$REMOTE" || exit 1
   sync_remote_backend || exit 1
 fi
 

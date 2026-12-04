@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_004",
+  "focus": "compatibility:cofounder",
+  "person_a": {
+    "birth_iso": "1979-09-05T14:00:00",
+    "timezone": "America/New_York",
+    "gender": "male"
+  },
+  "person_b": {
+    "birth_iso": "1982-04-27T07:40:00",
+    "timezone": "America/Chicago",
+    "gender": "female"
+  }
+}

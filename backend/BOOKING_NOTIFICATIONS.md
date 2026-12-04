@@ -88,6 +88,7 @@ setup rather than restoring a branch that was never once executed.
 | `GMAIL_FROM_EMAIL` | both emails | Set |
 | `GMAIL_CREDENTIALS_PATH` | both emails + calendar | Set. Must be readable by the backend process — mount it into the container |
 | `GOOGLE_OAUTH_CREDENTIALS_PATH` | calendar | Optional; defaults to `GMAIL_CREDENTIALS_PATH` so one token serves both |
+| `GOOGLE_OAUTH_CLIENT_KEYS_PATH` | token refresh | Optional; defaults to `gcp-oauth.keys.json` beside the token file. On Omarchy the token lives in the writable `./secrets/google-token` mount (`/secrets/google-token/credentials.json`, so refreshed tokens persist) and this points at the read-only client file `/secrets/gmail/gcp-oauth.keys.json`. Both paths are set in Omarchy's `docker-compose.yml`, not `.env.production` |
 | `GOOGLE_CALENDAR_ID` | — | Optional; defaults to `primary` (the authorized account's own calendar). Set it to book onto a different calendar on that account |
 | `ADMIN_ALERT_EMAIL` | owner alert | Optional; defaults to `yanqing.app@gmail.com,jiangyanqing91@gmail.com` |
 | `BOOKING_TIMEZONE` | slot math, email times | Optional; defaults to `America/Los_Angeles` |

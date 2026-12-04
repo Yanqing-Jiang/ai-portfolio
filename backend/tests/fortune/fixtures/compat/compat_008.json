@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_008",
+  "focus": "compatibility:family",
+  "person_a": {
+    "birth_iso": "1958-06-03T09:00:00",
+    "timezone": "Asia/Shanghai",
+    "gender": "male"
+  },
+  "person_b": {
+    "birth_iso": "1984-03-21T00:30:00",
+    "timezone": "America/Los_Angeles",
+    "gender": "female"
+  }
+}

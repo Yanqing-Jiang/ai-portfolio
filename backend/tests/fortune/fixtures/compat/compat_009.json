@@ -1,0 +1,14 @@
+{
+  "fixture_id": "compat_009",
+  "focus": "compatibility:family",
+  "person_a": {
+    "birth_iso": "1999-11-17T12:50:00",
+    "timezone": "Australia/Sydney",
+    "gender": "female"
+  },
+  "person_b": {
+    "birth_iso": "2002-02-28T22:05:00",
+    "timezone": "Australia/Sydney",
+    "gender": "male"
+  }
+}
