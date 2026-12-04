@@ -112,6 +112,7 @@ from intake_agent import (
     MAX_SESSION_TOKEN_CHARS,
 )
 from rate_limiter import parse_user_id, ParsedToken
+from attribution import AttributionFields
 
 # Booking DB pool (shares SUPABASE_DB_URL with token_store)
 # Statuses whose rows OCCUPY their slot. Anything here must be excluded from
@@ -588,7 +589,7 @@ class TokenSpendRequest(BaseModel):
 
 
 # Booking / consulting models
-class BookingCheckoutRequest(BaseModel):
+class BookingCheckoutRequest(AttributionFields):
     session_type: Literal["30", "60"]
     slot_start: str  # ISO 8601 with timezone
     name: str = Field(..., min_length=1, max_length=100)
@@ -607,7 +608,7 @@ class IntakeMessageRequest(BaseModel):
     message: str = Field("", max_length=2000)
 
 
-class IntakeBriefRequest(BaseModel):
+class IntakeBriefRequest(AttributionFields):
     # Persisting a brief requires a valid signed intake session (proves a real
     # interview happened). The brief is the client-reviewed/edited version; it is
     # re-validated + clamped server-side before the write.
@@ -619,7 +620,7 @@ class IntakeBriefRequest(BaseModel):
     booking_id: Optional[str] = Field(None, max_length=64)
 
 
-class FreeConsultRequest(BaseModel):
+class FreeConsultRequest(AttributionFields):
     """Free first-call booking (no payment). Mirrors the paid checkout
     request but skips Stripe — the 30-minute slot is confirmed directly."""
     slot_start: str  # ISO 8601 with timezone
@@ -1495,9 +1496,12 @@ async def create_booking_checkout(req: BookingCheckoutRequest, request: Request)
                         INSERT INTO bookings (
                             id, stripe_session_id, session_type,
                             slot_start, slot_end, client_name, client_email,
-                            notes, status, amount_cents
+                            notes, status, amount_cents,
+                            referrer, utm_source, utm_medium, utm_campaign,
+                            utm_term, utm_content, landing_path
                         )
-                        SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'hold', $9
+                        SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'hold', $9,
+                               $11, $12, $13, $14, $15, $16, $17
                         WHERE NOT EXISTS (
                             SELECT 1 FROM bookings
                             WHERE status = ANY($10::text[])
@@ -1515,6 +1519,7 @@ async def create_booking_checkout(req: BookingCheckoutRequest, request: Request)
                         req.notes,
                         amount_cents,
                         list(BLOCKING_STATUSES),
+                        *req.attribution_values(),
                     )
                 except Exception as db_exc:
                     logger.warning("[BOOKING] Slot conflict: %s", db_exc)
@@ -1750,9 +1755,12 @@ async def create_free_consult(req: FreeConsultRequest, request: Request):
                         INSERT INTO bookings (
                             id, stripe_session_id, session_type,
                             slot_start, slot_end, client_name, client_email,
-                            notes, status, amount_cents
+                            notes, status, amount_cents,
+                            referrer, utm_source, utm_medium, utm_campaign,
+                            utm_term, utm_content, landing_path
                         )
-                        SELECT $1, $2, '30', $3, $4, $5, $6, $7, 'hold', 0
+                        SELECT $1, $2, '30', $3, $4, $5, $6, $7, 'hold', 0,
+                               $9, $10, $11, $12, $13, $14, $15
                         WHERE NOT EXISTS (
                             SELECT 1 FROM bookings
                             WHERE status = ANY($8::text[])
@@ -1768,6 +1776,7 @@ async def create_free_consult(req: FreeConsultRequest, request: Request):
                         req.email,
                         req.notes,
                         list(BLOCKING_STATUSES),
+                        *req.attribution_values(),
                     )
                 except Exception as db_exc:
                     # Lost a genuine race: the exclusion constraint refused it.
@@ -2158,8 +2167,13 @@ async def intake_store_brief(req: IntakeBriefRequest, request: Request):
         async with pool.acquire() as conn:
             row = await conn.fetchrow(
                 """
-                INSERT INTO intake_briefs (path, brief, client_name, client_email, recommended_next_step, booking_id, source_ip_hash)
-                VALUES ($1, $2, $3, $4, $5, $6, $7)
+                INSERT INTO intake_briefs (
+                    path, brief, client_name, client_email, recommended_next_step,
+                    booking_id, source_ip_hash,
+                    referrer, utm_source, utm_medium, utm_campaign,
+                    utm_term, utm_content, landing_path
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                 RETURNING id
                 """,
                 path,
@@ -2169,6 +2183,7 @@ async def intake_store_brief(req: IntakeBriefRequest, request: Request):
                 step,
                 booking_uuid,
                 ip_hash,
+                *req.attribution_values(),
             )
         return JSONResponse(content={"brief_id": str(row["id"]), "stored": True})
     except Exception as exc:
