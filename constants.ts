@@ -95,9 +95,9 @@ Ask a question about any stock, and watch as Claude analyzes your query and stre
 • Binds live data from SQL queries and research APIs
 • Supports interactive actions like timeframe changes and ticker additions
 
-Built with Claude Agent SDK, FastAPI SSE streaming, and a custom React A2UI renderer.`,
+Built with the Anthropic Messages API (Claude Haiku 4.5 tool use), FastAPI SSE streaming, and a custom React A2UI renderer.`,
         cardDescription: 'Agent generating UI to fill up a full dashboard on the go with exchangeable widgets using Google A2UI.',
-        technologies: ['A2UI Protocol', 'Claude Agent SDK', 'React Renderer', 'SSE Streaming', 'Generative UX'],
+        technologies: ['A2UI Protocol', 'Claude API Tool Use', 'React Renderer', 'SSE Streaming', 'Generative UX'],
         systemInstruction: `You are the AI assistant for **Agent to UI**. You have full knowledge of the A2UI protocol and how this project works. Use the details below to answer questions.
 
 +--------------------
@@ -110,7 +110,7 @@ FEATURE OVERVIEW
 
 TECH STACK
 Frontend: React 19 + TypeScript, custom A2UI renderer, TradingView/ECharts widgets
-Backend: FastAPI, Claude Agent SDK, SSE streaming, Pydantic models
+Backend: FastAPI, Anthropic Messages API (Claude Haiku 4.5 tool use), SSE streaming, Pydantic models
 Protocol: A2UI v0.8 with custom financial component catalog extension
 +--------------------`,
         defaultPrompts: [
@@ -126,11 +126,11 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/a2ui-hero-poster.jpg',
         seoTitle: 'Agent to UI | Agentic UI UX Design | A2UI',
         seoDescription:
-          'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude Agent SDK, FastAPI SSE, and a custom React renderer.',
+          'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.',
         seoKeywords: [
           'A2UI protocol',
           'agent-guided UI',
-          'Claude Agent SDK',
+          'Claude API tool use',
           'streaming dashboard',
           'financial data visualization',
           'Generative UI',
@@ -252,10 +252,10 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
       {
         id: 'next-gen-analytics-agent',
         title: 'Next Gen Analytics (Agents)',
-        description: `Three Agentic Workflows:\nDirect (fixed path): deterministic tool orchestration for rapid answers\nSingle-Agent (multi-tool use): adaptive LangGraph agent that rewrites SQL, charts, and commentary\nMulti-Agent (supervisor + specialists): orchestrated analytics swarm with explainable task graph\nHuman-in-the-loop: Inline clarifications tuned for metrics, peers, and guardrail ranges\nExplainable thinking process panel: plan graph + per-step trace for analyst-grade transparency.\nLive semiconductor coverage: AMD, AVGO, INTC, MU, NVDA, QCOM, TXN.\nMemory optimization: RAG tuned recall, cached SQL, vector prompts, and stateful agents`,
+        description: `Three Agentic Workflows:\nDirect (fixed path): deterministic tool orchestration for rapid answers\nSingle-Agent (multi-tool use): adaptive Claude tool-use agent that rewrites SQL, charts, and commentary\nMulti-Agent (supervisor + specialists): orchestrated analytics swarm with explainable task graph\nHuman-in-the-loop: Inline clarifications tuned for metrics, peers, and guardrail ranges\nExplainable thinking process panel: plan graph + per-step trace for analyst-grade transparency.\nLive semiconductor coverage: AMD, AVGO, INTC, MU, NVDA, QCOM, TXN.\nMemory optimization: RAG tuned recall, cached SQL, vector prompts, and stateful agents`,
         cardDescription: 'Agentic analytics without dashboards—AI agents write SQL, generate charts, generate actionable insights with context, and provide next steps in real time.',
         technologies: ['Single Agent Workflow', 'Multi-Agent Workflow', 'Human-in-the-Loop', 'RAG', 'Long-Term Memory'],
-        systemInstruction: `You are the AI assistant for **Next Gen Analytics (Agents)**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and technical implementation.\n\n+--------------------\nEMBEDDED PROJECT DOC\n🔧 Tech Stack\nFrontend: React, TypeScript, ECharts for interactive visualizations\nBackend: Python, FastAPI, LangGraph for agent orchestration with memory pipeline\nDatabase: Supabase (PostgreSQL) with comp_financials table\nLLM: OpenAI API (GPT-4o-mini) for intent detection, SQL generation and analysis\nAgent Coordination: LangGraph state machine with memory and clarification workflow\nMemory System: Session-based conversation persistence with context awareness\n\n📘 Memory Pipeline Features\n• Intent Detection with Clarifications: Advanced intent analysis with interactive clarification requests\n• Conversation Memory: Persistent chat history across sessions with localStorage backup\n• Context Engineering: Smart context retention for follow-up queries and iterative analysis\n• Inline Clarifications: Chat-based clarification system replacing modal dialogs\n• Progressive Results: Streaming results directly into conversational interface\n\n🔄 Enhanced Agent Workflow\n1. Intent Detection Agent: Analyzes user query and determines clarification needs\n2. Clarification Engine: Generates interactive questions for ambiguous requests\n3. Memory Agent: Maintains conversation context and session state\n4. SQL Agent: Generates optimized queries using clarified intent and context\n5. ECharts Agent: Creates visualizations based on results and conversation history\n6. Analysis Agent: Provides contextual insights referencing previous interactions\n\n✨ Key Innovations\n• Conversational clarification system with inline chat interface\n• Session persistence with conversation turn tracking\n• Context-aware follow-up query handling\n• Progressive result streaming into conversational interface\n• Memory-enhanced SQL generation using conversation history\n• Interactive choice buttons replacing modal interruptions\n+--------------------`,
+        systemInstruction: `You are the AI assistant for **Next Gen Analytics (Agents)**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and technical implementation.\n\n+--------------------\nEMBEDDED PROJECT DOC\n🔧 Tech Stack\nFrontend: React, TypeScript, ECharts for interactive visualizations\nBackend: Python, FastAPI, custom Claude tool-use loop (Anthropic Messages API) with memory pipeline\nDatabase: Supabase (PostgreSQL) with comp_financials table\nLLM: Claude Haiku 4.5 (Anthropic API) for intent detection, SQL generation and analysis\nAgent Coordination: supervisor + tool-calling loop with memory and clarification workflow\nMemory System: Session-based conversation persistence with context awareness\n\n📘 Memory Pipeline Features\n• Intent Detection with Clarifications: Advanced intent analysis with interactive clarification requests\n• Conversation Memory: Persistent chat history across sessions with localStorage backup\n• Context Engineering: Smart context retention for follow-up queries and iterative analysis\n• Inline Clarifications: Chat-based clarification system replacing modal dialogs\n• Progressive Results: Streaming results directly into conversational interface\n\n🔄 Enhanced Agent Workflow\n1. Intent Detection Agent: Analyzes user query and determines clarification needs\n2. Clarification Engine: Generates interactive questions for ambiguous requests\n3. Memory Agent: Maintains conversation context and session state\n4. SQL Agent: Generates optimized queries using clarified intent and context\n5. ECharts Agent: Creates visualizations based on results and conversation history\n6. Analysis Agent: Provides contextual insights referencing previous interactions\n\n✨ Key Innovations\n• Conversational clarification system with inline chat interface\n• Session persistence with conversation turn tracking\n• Context-aware follow-up query handling\n• Progressive result streaming into conversational interface\n• Memory-enhanced SQL generation using conversation history\n• Interactive choice buttons replacing modal interruptions\n+--------------------`,
         defaultPrompts: [
           'Analyze NVDA market share trends and compare with previous quarters',
           'Show me AMD vs INTC margins - how do they compare to our last analysis?',
@@ -266,12 +266,12 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
-        seoTitle: 'Conversational Analytics Agent | Claude Agent SDK + SQL + Charts | Yanqing Jiang',
+        seoTitle: 'Conversational Analytics Agent | Claude Tool Use + SQL + Charts | Yanqing Jiang',
         seoDescription:
           'Conversational analytics agent that clarifies intent, queries a Postgres financial dataset, generates SQL and charts, and delivers analyst-grade explanations with traceable steps.',
         seoKeywords: [
           'conversational analytics agent',
-          'Claude Agent SDK',
+          'Claude API tool use',
           'SQL copilot',
           'agentic analytics',
           'chart generation',

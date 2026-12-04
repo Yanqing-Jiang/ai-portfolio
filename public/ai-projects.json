@@ -2,11 +2,11 @@
   {
     "id": "agent-to-ui",
     "title": "Agent to UI | Agentic UI UX Design | A2UI",
-    "description": "Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude Agent SDK, FastAPI SSE, and a custom React renderer.",
+    "description": "Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.",
     "url": "https://yanqing.app/project/agent-to-ui",
     "technologies": [
       "A2UI Protocol",
-      "Claude Agent SDK",
+      "Claude API Tool Use",
       "React Renderer",
       "SSE Streaming",
       "Generative UI"
@@ -55,7 +55,7 @@
   },
   {
     "id": "next-gen-analytics-agent",
-    "title": "Conversational Analytics Agent | Claude Agent SDK + SQL + Charts | Yanqing Jiang",
+    "title": "Conversational Analytics Agent | Claude Tool Use + SQL + Charts | Yanqing Jiang",
     "description": "Conversational analytics agent that clarifies intent, queries a Postgres financial dataset, generates SQL and charts, and delivers analyst-grade explanations with traceable steps.",
     "url": "https://yanqing.app/project/next-gen-analytics-agent",
     "technologies": [
