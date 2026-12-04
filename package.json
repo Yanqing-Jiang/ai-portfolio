@@ -10,7 +10,8 @@
     "build:ssr": "vite build --ssr ssr/entry-server.tsx --outDir dist-ssr",
     "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "site-watch": "node scripts/site-watch.mjs"
   },
   "dependencies": {
     "@mdx-js/react": "^3.1.1",
