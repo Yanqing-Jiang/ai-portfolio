@@ -28,8 +28,8 @@ import { isFullPageLink } from '../lib/utils';
 // muted #A8A096 · hairline #37332E · vermilion #F04A32 (hover #D63B27).
 
 // --- Motion primitive ------------------------------------------------------
-// Fade-up entrance, once, that respects prefers-reduced-motion by rendering
-// the final layout immediately (and stays crawlable/visible without JS).
+// Keep content visible in the prerendered page and during hydration.
+// Existing project hover and in-view accents provide the motion treatment.
 const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({
     children,
     className,
@@ -40,9 +40,9 @@ const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: 
     return (
         <motion.div
             className={className}
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
+            viewport={{ once: true, margin: '-20px' }}
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
         >
             {children}
@@ -80,14 +80,19 @@ const useInViewOnce = <T extends HTMLElement>(threshold = 0.35): [React.RefObjec
 };
 
 // --- Small building blocks -------------------------------------------------
-const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: () => void }> = ({ to, children, onClick }) => (
+const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: () => void; className?: string }> = ({
+    to,
+    children,
+    onClick,
+    className = '',
+}) => (
     <Link
         to={to}
         onClick={onClick}
-        className="group inline-flex items-center gap-2 rounded-[4px] bg-[#F04A32] px-6 py-3.5 text-[15px] font-semibold text-[#12110F] transition-colors duration-200 hover:bg-[#D63B27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F04A32]"
+        className={`group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[#F04A32] px-6 py-3 text-[15px] font-semibold text-[#12110F] transition-colors duration-200 hover:bg-[#D63B27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${className}`}
     >
-        {children}
-        <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+        <span>{children}</span>
+        <span className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
     </Link>
 );
 
@@ -98,9 +103,14 @@ const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: ()
 // echoing the hero period. Clicking replays the count. Reduced motion: static.
 const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
-const AnimatedStat: React.FC<{ n: string; l: string; index: number }> = ({ n, l, index }) => {
+const AnimatedStat: React.FC<{ n: string; l: string; index: number; className?: string }> = ({
+    n,
+    l,
+    index,
+    className = '',
+}) => {
     const reduce = useReducedMotion();
-    const [ref, inView] = useInViewOnce<HTMLDivElement>(0.5);
+    const [ref, inView] = useInViewOnce<HTMLDivElement>(0.3);
     // '4,000+' → ['', '4,000', '+'] · '$150M' → ['$', '150', 'M']
     const [, prefix = '', digits = '0', suffix = ''] = n.match(/^([^\d]*)([\d,]+)([^\d]*)$/) ?? [];
     const target = parseInt(digits.replace(/,/g, ''), 10);
@@ -137,8 +147,21 @@ const AnimatedStat: React.FC<{ n: string; l: string; index: number }> = ({ n, l,
     }, [reduce, inView, index, play]);
 
     return (
-        <div ref={ref} onClick={() => !reduce && play(0)} className={reduce ? undefined : 'cursor-pointer select-none'}>
-            <dt className="text-[40px] font-black tracking-[-0.03em] text-[#F1EADF] sm:text-[48px]">
+        <div
+            ref={ref}
+            onClick={() => !reduce && play(0)}
+            onKeyDown={(e) => {
+                if (!reduce && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    play(0);
+                }
+            }}
+            tabIndex={reduce ? undefined : 0}
+            role={reduce ? undefined : 'button'}
+            aria-label={reduce ? undefined : `Replay stat: ${n} ${l}`}
+            className={`min-h-[44px] py-1 ${reduce ? '' : 'cursor-pointer select-none rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F04A32]'} ${className}`}
+        >
+            <dt className="text-[34px] min-[390px]:text-[38px] font-black tracking-[-0.03em] text-[#F1EADF] sm:text-[48px] leading-none">
                 {prefix}
                 {value.toLocaleString('en-US')}
                 {suffix && (
@@ -150,7 +173,7 @@ const AnimatedStat: React.FC<{ n: string; l: string; index: number }> = ({ n, l,
                     </span>
                 )}
             </dt>
-            <dd className="mt-1 text-[15px] text-[#A8A096]">{l}</dd>
+            <dd className="mt-2 text-[14px] sm:text-[15px] leading-snug text-[#A8A096] break-words">{l}</dd>
         </div>
     );
 };
@@ -223,14 +246,19 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 visible); the animation only runs when motion is allowed. */}
             <style>{`
                 .hero-h1 .hero-line { display: block; }
+                .hero-h1 .hero-line-inner { display: inline-block; max-width: 100%; }
                 @media (prefers-reduced-motion: no-preference) {
-                    /* Clip box needs vertical breathing room: the reveal wants overflow
-                       hidden, but line-height 0.86 crops ascenders (top) and descenders
-                       (g/y, bottom). Pad both edges and cancel the padding with negative
-                       margins so leading stays identically tight. */
-                    .hero-h1 .hero-line { overflow: hidden; padding-top: 0.15em; padding-bottom: 0.22em; margin-top: -0.15em; margin-bottom: -0.22em; }
+                    /* Clip box vertical padding ensures descenders (g, y, p)
+                       and ascenders stay fully visible without cropping across
+                       responsive line heights. */
+                    .hero-h1 .hero-line {
+                        overflow: hidden;
+                        padding-top: 0.16em;
+                        padding-bottom: 0.24em;
+                        margin-top: -0.16em;
+                        margin-bottom: -0.24em;
+                    }
                     .hero-h1 .hero-line-inner {
-                        display: inline-block;
                         animation: heroClipReveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
                     }
                     .hero-h1 .hero-line:nth-child(2) .hero-line-inner { animation-delay: 120ms; }
@@ -256,42 +284,106 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 
             {/* Nav lives in the shared top header (SidebarV2 in App.tsx Layout):
                 "Yanqing Jiang" returns home, "Menu" opens the Projects/Blog drawer. */}
-            <main id="top">
+            <div id="top">
                 {/* ── Section 1 — Hero + proof rail ───────────────────── */}
-                <section className="mx-auto max-w-[1280px] px-6 pt-16 pb-24 sm:pt-20 lg:px-10 lg:pt-24 lg:pb-32">
-                    <h1 className="hero-h1 font-black leading-[0.86] tracking-[-0.06em] text-[#F1EADF]" style={{ fontSize: 'clamp(52px, 12vw, 190px)' }}>
-                        <span className="hero-line"><span className="hero-line-inner">AI agent</span></span>
-                        <span className="hero-line"><span className="hero-line-inner">system builder<span className="hero-period text-[#F04A32]">.</span></span></span>
+                <section className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-8 pb-16 sm:pt-16 sm:pb-24 lg:px-10 lg:pt-24 lg:pb-32">
+                    <h1
+                        className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] lg:text-[clamp(92px,12vw,190px)]"
+                    >
+                        <span className="hero-line">
+                            <span className="hero-line-inner">AI agent</span>
+                        </span>
+                        <span className="hero-line">
+                            <span className="hero-line-inner">
+                                <span className="inline-block">system</span>{' '}
+                                <span className="inline-block">
+                                    builder<span className="hero-period text-[#F04A32]">.</span>
+                                </span>
+                            </span>
+                        </span>
                     </h1>
-                    <div className="mt-10">
+
+                    {/* Short factual value proposition */}
+                    <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.6] text-[#A8A096] sm:mt-6 sm:text-[17px] sm:leading-[1.5]">
+                        I build AI agent systems for enterprise workflows and personal productivity.
+                    </p>
+
+                    {/* Quick actions ahead of long offers — directly in first phone screen */}
+                    <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
+                        <PrimaryCTA to="/consult">Start a booking</PrimaryCTA>
+                        <a
+                            href="#work"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-[#37332E] bg-[#191816] px-5 py-2.5 text-[15px] font-semibold text-[#F1EADF] transition-colors duration-200 hover:border-[#A8A096] hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                        >
+                            See the work ↓
+                        </a>
+                        <a
+                            href="mailto:hi@yanqing.app"
+                            className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[#37332E] bg-[#191816] px-5 py-2.5 text-[15px] font-semibold text-[#A8A096] transition-colors duration-200 hover:border-[#A8A096] hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                        >
+                            <span>Email me</span>
+                            <span className="font-mono text-[13px] text-[#A8A096]/70 transition-colors group-hover:text-[#F1EADF]">
+                                hi@yanqing.app
+                            </span>
+                        </a>
+                    </div>
+
+                    {/* Three offers — directly linked to consultation paths */}
+                    <div className="mt-10 sm:mt-14">
                         <div className="grid gap-4 sm:grid-cols-3">
                             {[
-                                { t: 'Enterprise workflow', d: 'Cut 90% of the work time with an AI agent workflow — from the database to the delivered PowerPoint or dashboard.' },
-                                { t: 'Personal Agent OS', d: 'A personal agent that remembers how you work, or an agent-managed personal website.' },
-                                { t: 'Hands on training', d: 'Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes.' },
+                                {
+                                    t: 'Enterprise workflow',
+                                    d: 'Cut 90% of the work time with an AI agent workflow — from the database to the delivered PowerPoint or dashboard.',
+                                    to: '/consult?path=enterprise',
+                                },
+                                {
+                                    t: 'Personal Agent OS',
+                                    d: 'A personal agent that remembers how you work, or an agent-managed personal website.',
+                                    to: '/consult?path=individual',
+                                },
+                                {
+                                    t: 'Hands on training',
+                                    d: 'Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes.',
+                                    to: '/consult?path=training',
+                                },
                             ].map((o) => (
-                                <div key={o.t} className="rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5">
-                                    <h2 className="text-[17px] font-bold leading-snug text-[#F1EADF]">{o.t}</h2>
+                                <Link
+                                    key={o.t}
+                                    to={o.to}
+                                    className="group block rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F04A32]/60 hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                                >
+                                    <div className="flex items-start justify-between gap-2">
+                                        <h2 className="text-[17px] font-bold leading-snug text-[#F1EADF]">
+                                            {o.t}
+                                        </h2>
+                                        <span className="text-[15px] font-semibold text-[#A8A096] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F04A32]" aria-hidden="true">
+                                            →
+                                        </span>
+                                    </div>
                                     <p className="mt-2 text-[14px] leading-[1.5] text-[#A8A096]">{o.d}</p>
-                                </div>
+                                </Link>
                             ))}
-                        </div>
-                        <div className="mt-7">
-                            <PrimaryCTA to="/consult">Start a booking</PrimaryCTA>
                         </div>
                     </div>
 
                     {/* Proof rail — numbers count up on first scroll-in; the unit
                         marks (+, M) pop in vermilion after the count, echoing the
                         hero period. Click a number to replay its count. */}
-                    <div className="mt-16 border-t border-[#37332E] pt-8">
-                        <dl className="grid grid-cols-2 gap-8 sm:grid-cols-3" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    <div className="mt-12 sm:mt-16 border-t border-[#37332E] pt-8">
+                        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-8" style={{ fontVariantNumeric: 'tabular-nums' }}>
                             {[
                                 { n: '4,000+', l: 'hours automated' },
                                 { n: '$150M', l: 'in decisions influenced' },
                                 { n: '3', l: 'cloud AI stacks — Azure, GCP, AWS' },
                             ].map((m, i) => (
-                                <AnimatedStat key={m.l} n={m.n} l={m.l} index={i} />
+                                <AnimatedStat
+                                    key={m.l}
+                                    n={m.n}
+                                    l={m.l}
+                                    index={i}
+                                    className={i === 2 ? 'col-span-2 sm:col-span-1' : ''}
+                                />
                             ))}
                         </dl>
                     </div>
@@ -303,7 +395,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 {/* ── Section 2b — Pre-AI projects ────────────────────── */}
                 {preAiProjects.length > 0 && (
                     <section id="pre-ai" className="border-t border-[#37332E]">
-                        <div className="mx-auto max-w-[1280px] px-6 py-24 lg:px-10 lg:py-32">
+                        <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-16 sm:py-24 lg:px-10 lg:py-32">
                             <h2
                                 ref={preAiRef}
                                 data-lit={preAiLit}
@@ -312,7 +404,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                             >
                                 Pre-AI projects<span className={`transition-colors duration-[600ms] ease-out ${preAiLit ? 'text-[#F04A32]' : 'text-transparent'}`}>.</span>
                             </h2>
-                            <div className="mt-12">
+                            <div className="mt-10 sm:mt-12">
                                 <CarouselTrack>
                                     {preAiProjects.map((project) => (
                                         <ProjectCard
@@ -331,23 +423,26 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 
                 {/* ── Section 7 — Final CTA ───────────────────────────── */}
                 <section className="border-t border-[#37332E] bg-[#191816]">
-                    <div className="mx-auto max-w-[1280px] px-6 py-28 text-center lg:px-10 lg:py-36">
+                    <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-16 text-center sm:py-24 lg:px-10 lg:py-36">
                         <Reveal>
-                            <h2 className="mx-auto max-w-[16ch] font-black tracking-[-0.045em] text-[#F1EADF]" style={{ fontSize: 'clamp(40px, 7vw, 96px)' }}>
+                            <h2 className="mx-auto max-w-[16ch] font-black tracking-[-0.04em] text-[#F1EADF] text-[clamp(32px,7vw,96px)] leading-[1.05]">
                                 Start with the problem<span className="text-[#F04A32]">.</span>
                             </h2>
                         </Reveal>
-                        <p className="mx-auto mt-8 max-w-[52ch] text-[18px] leading-[1.5] text-[#A8A096]">
+                        <p className="mx-auto mt-6 max-w-[52ch] text-[15px] leading-[1.6] text-[#A8A096] sm:mt-8 sm:text-[18px] sm:leading-[1.5]">
                             Tell me what is slow, manual, fragmented, or impossible today. Add the context up front
                             and the first conversation starts with your problem — not introductions.
                         </p>
-                        <div className="mt-12 flex flex-col items-center justify-center gap-5 sm:flex-row">
+                        <div className="mt-8 sm:mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5">
                             <PrimaryCTA to="/consult">Start a project</PrimaryCTA>
-                            <a href="#work" className="text-[15px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF]">
+                            <a
+                                href="#work"
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] px-4 py-2.5 text-[15px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                            >
                                 See the work
                             </a>
                         </div>
-                        <p className="mx-auto mt-10 text-[13px] text-[#A8A096]">
+                        <p className="mx-auto mt-8 sm:mt-10 text-[13px] text-[#A8A096]">
                             No sign-in. Prices and availability are visible.
                         </p>
                     </div>
@@ -355,33 +450,43 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 
                 {/* ── Section 8 — Footer ──────────────────────────────── */}
                 <footer className="border-t border-[#37332E]">
-                    <div className="mx-auto max-w-[1280px] px-6 py-16 lg:px-10">
+                    <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-12 sm:py-16 lg:px-10">
                         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
                             <div>
-                                <p className="text-[18px] font-bold text-[#F1EADF]">
+                                <p className="text-[17px] sm:text-[18px] font-bold text-[#F1EADF]">
                                     Yanqing Jiang — AI agent system builder<span className="text-[#F04A32]">.</span>
                                 </p>
                             </div>
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                                 <p className="text-[12px] uppercase tracking-[0.2em] text-[#A8A096]">Offers</p>
-                                <Link to="/consult?path=enterprise" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">Enterprise workflow</Link>
-                                <Link to="/consult?path=individual" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">Personal Agent OS</Link>
-                                <Link to="/consult?path=training" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">Hands on training</Link>
+                                <div className="flex flex-col">
+                                    <Link to="/consult?path=enterprise" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Enterprise workflow</Link>
+                                    <Link to="/consult?path=individual" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Personal Agent OS</Link>
+                                    <Link to="/consult?path=training" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Hands on training</Link>
+                                </div>
                             </div>
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                                 <p className="text-[12px] uppercase tracking-[0.2em] text-[#A8A096]">More</p>
-                                <a href="#work" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">The Work</a>
-                                <Link to="/consult" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">Start a project</Link>
-                                <a href="https://www.linkedin.com/in/jiangyanqing/" target="_blank" rel="noopener noreferrer" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">LinkedIn</a>
-                                <a href="https://github.com/Yanqing-Jiang" target="_blank" rel="noopener noreferrer" className="block text-[15px] text-[#A8A096] hover:text-[#F1EADF]">GitHub</a>
+                                <div className="flex flex-col">
+                                    <a
+                                        href="#work"
+                                        className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]"
+                                    >
+                                        The Work
+                                    </a>
+                                    <Link to="/consult" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Start a project</Link>
+                                    <a href="mailto:hi@yanqing.app" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">hi@yanqing.app</a>
+                                    <a href="https://www.linkedin.com/in/jiangyanqing/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">LinkedIn</a>
+                                    <a href="https://github.com/Yanqing-Jiang" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">GitHub</a>
+                                </div>
                             </div>
                         </div>
-                        <div className="mt-14 border-t border-[#37332E] pt-8">
+                        <div className="mt-12 sm:mt-14 border-t border-[#37332E] pt-8">
                             <p className="text-[13px] text-[#A8A096]">© 2026 Yanqing Jiang. Systems should earn their keep.</p>
                         </div>
                     </div>
                 </footer>
-            </main>
+            </div>
         </div>
     );
 };
@@ -411,7 +516,7 @@ const CarouselTrack: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     type="button"
                     aria-label="Scroll back"
                     onClick={() => scrollBy(-1)}
-                    className="flex h-10 w-10 items-center justify-center border border-[#37332E] font-mono text-[15px] text-[#A8A096] transition-colors hover:border-[#A8A096] hover:text-[#F1EADF]"
+                    className="flex h-11 w-11 items-center justify-center border border-[#37332E] font-mono text-[15px] text-[#A8A096] transition-colors hover:border-[#A8A096] hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                 >
                     ←
                 </button>
@@ -419,7 +524,7 @@ const CarouselTrack: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     type="button"
                     aria-label="Scroll forward"
                     onClick={() => scrollBy(1)}
-                    className="flex h-10 w-10 items-center justify-center border border-[#37332E] font-mono text-[15px] text-[#A8A096] transition-colors hover:border-[#A8A096] hover:text-[#F1EADF]"
+                    className="flex h-11 w-11 items-center justify-center border border-[#37332E] font-mono text-[15px] text-[#A8A096] transition-colors hover:border-[#A8A096] hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                 >
                     →
                 </button>
@@ -436,22 +541,22 @@ const CarouselTrack: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
 // --- Tag chips -------------------------------------------------------------
 // Year as a leading accent chip, then each technology as its own small mono
-// chip (1px hairline, surface fill) — old-card style recolored to new tokens.
+// chip (1px hairline, surface fill) — wrapped safely with break-words.
 const TagChips: React.FC<{ year?: number; techs: string[]; align?: 'left' | 'right' }> = ({
     year,
     techs,
     align = 'left',
 }) => (
-    <div className={`flex flex-wrap gap-1.5 ${align === 'right' ? 'lg:justify-end' : ''}`}>
+    <div className={`flex flex-wrap items-center gap-1.5 max-w-full ${align === 'right' ? 'lg:justify-end' : ''}`}>
         {year != null && (
-            <span className="rounded-[3px] border border-[#F04A32]/40 bg-[#F04A32]/10 px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-[#F04A32]">
+            <span className="inline-flex items-center rounded-[3px] border border-[#F04A32]/40 bg-[#F04A32]/10 px-2 py-1 font-mono text-[10px] uppercase leading-tight tracking-[0.12em] text-[#F04A32]">
                 {year}
             </span>
         )}
         {techs.map((t) => (
             <span
                 key={t}
-                className="rounded-[3px] border border-[#37332E] bg-[#191816] px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-[0.14em] text-[#A8A096]"
+                className="inline-flex items-center max-w-full break-words rounded-[3px] border border-[#37332E] bg-[#191816] px-2 py-1 font-mono text-[10px] uppercase leading-tight tracking-[0.12em] text-[#A8A096]"
             >
                 {t}
             </span>
@@ -488,7 +593,7 @@ const ProjectCard: React.FC<{
                 to={to}
                 onClick={() => onSelect(project)}
                 aria-label={`View ${project.title}`}
-                className={`block overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] ${litMedia}`}
+                className={`block overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${litMedia}`}
             >
                 <CoverMedia
                     src={project.coverUrl ?? project.imageUrl}
@@ -498,20 +603,20 @@ const ProjectCard: React.FC<{
             </Link>
             <div className="mt-4">
                 <TagChips year={year} techs={techs} />
-                <h3 className={`mt-3 font-black leading-[1.05] tracking-[-0.03em] text-[#F1EADF] ${isPre ? 'text-[18px]' : 'text-[20px]'}`}>
+                <h3 className={`mt-3 font-black leading-[1.1] tracking-[-0.03em] text-[#F1EADF] ${isPre ? 'text-[18px]' : 'text-[20px]'}`}>
                     {project.title}
                 </h3>
-                <p className="mt-2 line-clamp-1 text-[14px] text-[#A8A096]">
+                <p className="mt-2 text-[14px] leading-[1.5] text-[#A8A096]">
                     {project.cardDescription ?? project.description}
                 </p>
                 <Link
                     to={to}
                     reloadDocument={isFullPageLink(to)}
                     onClick={() => onSelect(project)}
-                    className={`mt-3 inline-flex items-center gap-2 text-[13px] font-semibold text-[#A8A096] transition-colors group-hover:text-[#F1EADF] ${litText}`}
+                    className={`mt-2 inline-flex min-h-[44px] items-center gap-2 text-[13px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF] group-hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${litText}`}
                 >
-                    {project.linkText ?? 'View project'}
-                    <span className="text-[#F04A32] transition-transform duration-200 group-hover:translate-x-1">→</span>
+                    <span>{project.linkText ?? 'View project'}</span>
+                    <span className="text-[#F04A32] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
                 </Link>
             </div>
         </article>
@@ -523,7 +628,7 @@ const ProjectCard: React.FC<{
 // marker's four ingredients: giant ghost numeral, glowing vermilion node,
 // faded vertical hairline, mono era label — restacked for downward reading.
 const YearMarker: React.FC<{ year: number; subtitle?: string }> = ({ year, subtitle }) => (
-    <div className="relative flex flex-col gap-2.5 pt-1">
+    <div className="relative flex flex-col gap-2.5 pt-1 overflow-hidden">
         {/* Ghost oversized numeral, bleeding behind the group (scaled down) */}
         <span
             aria-hidden
@@ -537,7 +642,7 @@ const YearMarker: React.FC<{ year: number; subtitle?: string }> = ({ year, subti
         {/* Vertical hairline dropping into the group */}
         <div className="relative z-10 h-9 w-px bg-gradient-to-b from-[#37332E] to-transparent" />
         {/* Mono era subtitle (prefixed with the readable year) */}
-        <h3 className="relative z-10 font-mono text-[12px] uppercase tracking-[0.2em] text-[#F04A32]">
+        <h3 className="relative z-10 font-mono text-[11px] sm:text-[12px] uppercase tracking-[0.12em] sm:tracking-[0.2em] text-[#F04A32] break-words">
             {year} · {subtitle?.replace(/[()]/g, '') || 'Era'}
         </h3>
     </div>
@@ -588,7 +693,7 @@ const WorkRow: React.FC<{
                     reloadDocument={isFullPageLink(to)}
                     onClick={() => onSelect(project)}
                     aria-label={`View ${project.title}`}
-                    className={`block w-full max-w-[600px] shrink-0 overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] lg:w-[44%] lg:max-w-none ${litMedia}`}
+                    className={`block w-full max-w-[600px] shrink-0 overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] lg:w-[44%] lg:max-w-none ${litMedia}`}
                 >
                     <CoverMedia
                         src={project.coverUrl ?? project.imageUrl}
@@ -599,22 +704,22 @@ const WorkRow: React.FC<{
                 {/* Content */}
                 <div className={`lg:flex-1 ${right ? 'lg:text-right' : ''}`}>
                     <TagChips year={year} techs={techs} align={right ? 'right' : 'left'} />
-                    <h3 className="mt-3 font-black leading-[1.05] tracking-[-0.03em] text-[#F1EADF] text-[22px] lg:text-[26px]">
+                    <h3 className="mt-3 font-black leading-[1.1] tracking-[-0.03em] text-[#F1EADF] text-[20px] sm:text-[22px] lg:text-[26px]">
                         {project.title}
                     </h3>
-                    <p className={`mt-2 max-w-[46ch] text-[15px] leading-[1.5] text-[#A8A096] ${right ? 'lg:ml-auto' : ''}`}>
+                    <p className={`mt-2 max-w-[46ch] text-[14px] sm:text-[15px] leading-[1.5] text-[#A8A096] ${right ? 'lg:ml-auto' : ''}`}>
                         {project.cardDescription ?? project.description}
                     </p>
                     <Link
                         to={to}
                         reloadDocument={isFullPageLink(to)}
                         onClick={() => onSelect(project)}
-                        className={`mt-3 inline-flex items-center gap-2 text-[13px] font-semibold text-[#A8A096] transition-colors group-hover:text-[#F1EADF] ${litText} ${
+                        className={`mt-2 inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF] group-hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${litText} ${
                             right ? 'lg:flex-row-reverse' : ''
                         }`}
                     >
-                        {project.linkText ?? 'View project'}
-                        <span className="text-[#F04A32] transition-transform duration-200 group-hover:translate-x-1">→</span>
+                        <span>{project.linkText ?? 'View project'}</span>
+                        <span className="text-[#F04A32] transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
                     </Link>
                 </div>
             </div>
@@ -656,13 +761,13 @@ const WorkCarousel: React.FC<{
 
     return (
         <section id="work" className="border-t border-[#37332E] bg-[#191816]">
-            <div className="mx-auto max-w-[1280px] px-6 py-24 lg:px-10 lg:py-32">
+            <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-16 sm:py-24 lg:px-10 lg:py-32">
                 <Reveal>
-                    <h2 className="font-black tracking-[-0.04em] text-[#F1EADF]" style={{ fontSize: 'clamp(40px, 7vw, 88px)' }}>
+                    <h2 className="font-black tracking-[-0.04em] text-[#F1EADF] text-[clamp(34px,7vw,88px)] leading-[1.05]">
                         The Work<span className="text-[#F04A32]">.</span>
                     </h2>
                 </Reveal>
-                <div className="mt-12 flex flex-col gap-10 lg:mt-14 lg:gap-14">
+                <div className="mt-10 sm:mt-12 flex flex-col gap-10 lg:mt-14 lg:gap-14">
                     {rows.map((row) =>
                         row.kind === 'marker' ? (
                             <YearMarker key={row.key} year={row.year} subtitle={row.subtitle} />

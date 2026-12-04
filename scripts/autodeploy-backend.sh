@@ -26,7 +26,26 @@ LOG_FILE="/Users/yj/scripts/portfolio-autodeploy.log"
 LOCK_DIR="/tmp/portfolio-autodeploy.lock"
 STATE_FILE="/Users/yj/.local/state/portfolio-autodeploy-backend.sha"
 HEALTH_URL="https://portfolio-api.yanqing.app/health"
-WATCH_PATHS=("backend/" "docker-compose.yml")
+WATCH_PATHS=("backend/" "public/" ".claude/skills/" "docker-compose.yml")
+
+# Set PORTFOLIO_REMOTE_HOST to place the backend on Omarchy.  The remaining
+# values deliberately have no defaults: an incomplete remote configuration
+# must never silently fall back to rebuilding this Mac's containers.
+REMOTE_HOST="${PORTFOLIO_REMOTE_HOST:-}"
+REMOTE_SSH_KEY="${PORTFOLIO_SSH_KEY:-}"
+REMOTE_DIR="${PORTFOLIO_REMOTE_DIR:-}"
+REMOTE_MODE=false
+if [ -n "$REMOTE_HOST" ]; then
+  REMOTE_MODE=true
+  if [ -z "$REMOTE_SSH_KEY" ] || [ -z "$REMOTE_DIR" ]; then
+    echo "PORTFOLIO_REMOTE_HOST requires PORTFOLIO_SSH_KEY and PORTFOLIO_REMOTE_DIR" >&2
+    exit 2
+  fi
+  if [ ! -f "$REMOTE_SSH_KEY" ]; then
+    echo "Omarchy SSH key not found: $REMOTE_SSH_KEY" >&2
+    exit 2
+  fi
+fi
 
 # LaunchAgent runs with a minimal PATH; docker/git/curl all live in places
 # that aren't on the default agent PATH.
@@ -35,6 +54,76 @@ export GIT_TERMINAL_PROMPT=0
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG_FILE"
+}
+
+remote_run() {
+  # Commands passed here are fixed script commands.  Keep the directory quoted
+  # so deployments also work if the remote checkout is moved beneath a path
+  # containing spaces.
+  ssh -i "$REMOTE_SSH_KEY" -o BatchMode=yes -o ConnectTimeout=15 \
+    "$REMOTE_HOST" "cd $(printf '%q' "$REMOTE_DIR") && $1"
+}
+
+sync_remote_backend() {
+  log "syncing backend source, public assets, and skills to $REMOTE_HOST"
+  if ! remote_run "mkdir -p backend public .claude/skills" >>"$LOG_FILE" 2>&1; then
+    log "FATAL: cannot prepare remote project directory"
+    return 1
+  fi
+
+  # Do not transfer production env files, local virtual environments, or caches.
+  # No --delete is intentional: the remote checkout owns its compose file and
+  # deployed-only files, while public/ and skills may contain local additions.
+  if ! rsync -az \
+    --exclude='.env' --exclude='.env.*' \
+    --exclude='__pycache__/' --exclude='*.py[cod]' \
+    --exclude='.pytest_cache/' --exclude='.mypy_cache/' --exclude='.ruff_cache/' \
+    --exclude='.venv/' --exclude='venv/' \
+    -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
+    "$REPO_DIR/backend/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/backend/")" >>"$LOG_FILE" 2>&1; then
+    log "FATAL: backend rsync failed"
+    return 1
+  fi
+  if ! rsync -az \
+    -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
+    "$REPO_DIR/public/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/public/")" >>"$LOG_FILE" 2>&1; then
+    log "FATAL: public asset rsync failed"
+    return 1
+  fi
+  if ! rsync -az \
+    -e "$(printf 'ssh -i %q -o BatchMode=yes -o ConnectTimeout=15' "$REMOTE_SSH_KEY")" \
+    "$REPO_DIR/.claude/skills/" "$REMOTE_HOST:$(printf '%q' "$REMOTE_DIR/.claude/skills/")" >>"$LOG_FILE" 2>&1; then
+    log "FATAL: skill rsync failed"
+    return 1
+  fi
+}
+
+compose_run() {
+  if [ "$REMOTE_MODE" = true ]; then
+    remote_run "docker compose $1"
+  else
+    ( cd "$REPO_DIR" && docker compose $1 )
+  fi
+}
+
+run_migration() {  # $1 = migration filename
+  local migration_path="/workspace/migrations/$1"
+  if [ "$REMOTE_MODE" = true ]; then
+    remote_run "docker compose run --rm --no-deps -T -v $(printf '%q' "$REMOTE_DIR/backend:/workspace:ro") backend python /workspace/scripts/apply_migration.py $(printf '%q' "$migration_path")"
+  else
+    ( cd "$REPO_DIR" && docker compose run --rm --no-deps -T \
+      -v "$REPO_DIR/backend:/workspace:ro" \
+      backend python /workspace/scripts/apply_migration.py "$migration_path" )
+  fi
+}
+
+backend_healthy() {
+  if [ "$REMOTE_MODE" = true ]; then
+    remote_run "docker compose exec -T backend curl -fsS http://localhost:8000/health" >/dev/null 2>&1 \
+      && curl -fsS --max-time 10 "http://127.0.0.1:18100/health" >/dev/null 2>&1
+  else
+    curl -fsS --max-time 10 "$HEALTH_URL" >/dev/null 2>&1
+  fi
 }
 
 # Single-flight: atomic mkdir is the cheapest portable lock on macOS (no flock).
@@ -110,6 +199,13 @@ if [ "$NEEDS_REBUILD" = "false" ]; then
   exit 0
 fi
 
+# The remote Compose project builds backend/ and mounts public/ plus
+# .claude/skills from its own checkout. Sync before migrations so their SQL
+# and migration runner are the revision being deployed.
+if [ "$REMOTE_MODE" = true ]; then
+  sync_remote_backend || exit 1
+fi
+
 # Database changes must land before code that requires them. Run only the SQL
 # migrations introduced/changed by this fast-forward, using the existing
 # backend image for its asyncpg dependency and production env. Any failure is a
@@ -121,10 +217,7 @@ if [ -n "$MIGRATIONS" ]; then
     log "applying migration ${migration_name} before backend restart..."
     # Detach the container command from the loop's stdin; otherwise it can
     # consume the remaining migration filenames and silently skip them.
-    if ! docker compose run --rm --no-deps -T \
-      -v "$REPO_DIR/backend:/workspace:ro" \
-      backend python /workspace/scripts/apply_migration.py \
-      "/workspace/migrations/${migration_name}" </dev/null >>"$LOG_FILE" 2>&1; then
+    if ! run_migration "$migration_name" </dev/null >>"$LOG_FILE" 2>&1; then
       log "FATAL: migration ${migration_name} failed; backend deployment blocked"
       exit 1
     fi
@@ -132,10 +225,14 @@ if [ -n "$MIGRATIONS" ]; then
   done <<< "$MIGRATIONS"
 fi
 
-log "rebuilding backend container..."
+if [ "$REMOTE_MODE" = true ]; then
+  log "rebuilding backend container on $REMOTE_HOST..."
+else
+  log "rebuilding backend container..."
+fi
 START=$(date +%s)
 
-if ! docker compose up -d --build backend >>"$LOG_FILE" 2>&1; then
+if ! compose_run "up -d --build backend" >>"$LOG_FILE" 2>&1; then
   log "FATAL: docker compose --build failed (see log above); previous container still serving"
   exit 1
 fi
@@ -149,7 +246,7 @@ log "rebuild + restart complete in ${ELAPSED}s"
 sleep 5
 HEALTHY=false
 for attempt in 1 2 3 4 5 6; do
-  if curl -fsS --max-time 10 "$HEALTH_URL" >/dev/null 2>&1; then
+  if backend_healthy; then
     HEALTHY=true
     break
   fi
