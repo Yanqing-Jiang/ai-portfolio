@@ -56,6 +56,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
   const [followMessage, setFollowMessage] = useState<string | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesScrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const isGogginsProject = projectId === 'goggins-gpt';
@@ -106,7 +107,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
         setMessages([{
           id: 'initial-message',
           role: 'model',
-          text: "⚠️ **Chat service not available**\n\nThe Gemini API key is not configured or invalid. Please:\n\n1. Check your backend `.env` file has `GEMINI_API_KEY=your_key`\n2. Verify your API key is valid\n3. Restart the backend server\n4. Check the browser console for detailed errors",
+          text: "The project chat is unavailable right now. Please try again in a few minutes, or email [hi@yanqing.app](mailto:hi@yanqing.app) with your question.",
         }]);
       });
     
@@ -118,8 +119,12 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     };
   }, [systemInstruction, projectId, isGogginsMode, isGogginsProject]);
 
+  // Scroll only the messages pane. scrollIntoView() would also scroll the
+  // window, and project pages now have content (ProjectExtras) below the chat,
+  // so the page jumped past the project header on load.
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const pane = messagesScrollRef.current;
+    if (pane) pane.scrollTo({ top: pane.scrollHeight, behavior: 'smooth' });
   };
 
   useEffect(scrollToBottom, [messages]);
@@ -316,7 +321,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
   return (
     <div className="flex flex-col h-full">
       {/* Messages area - responsive */}
-      <div className="flex-1 overflow-y-auto">
+      <div ref={messagesScrollRef} className="flex-1 overflow-y-auto">
         <div className="max-w-4xl mx-auto p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6 md:space-y-8">
             {messages.filter(msg => msg.role !== 'audio').map((message, index) => {
               const isModelGoggins = isGogginsProject && isGogginsMode && message.role === 'model';
