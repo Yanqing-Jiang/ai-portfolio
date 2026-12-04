@@ -9,8 +9,8 @@
     <description>Field notes from the neural stream — research, technical deep-dives, and lessons from shipping AI in production.</description>
     <language>en-us</language>
     <copyright>© 2026 Yanqing Jiang</copyright>
-    <managingEditor>jiangyanqing91@gmail.com (Yanqing Jiang)</managingEditor>
-    <webMaster>jiangyanqing91@gmail.com (Yanqing Jiang)</webMaster>
+    <managingEditor>hi@yanqing.app (Yanqing Jiang)</managingEditor>
+    <webMaster>hi@yanqing.app (Yanqing Jiang)</webMaster>
     <lastBuildDate>Thu, 30 Apr 2026 00:00:00 GMT</lastBuildDate>
     <generator>scripts/generate-rss.mjs</generator>
     <atom:link href="https://yanqing.app/rss.xml" rel="self" type="application/rss+xml" />

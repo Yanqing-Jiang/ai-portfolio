@@ -32,14 +32,21 @@ const ProjectMedia: React.FC<ProjectMediaProps> = ({
         muted
         loop
         playsInline
+        preload="metadata"
         poster={posterUrl}
         className={className}
         style={style}
         aria-label={alt}
         onError={() => setVideoFailed(true)}
       >
-        <source src={videoUrl} type="video/webm" />
-        <source src={videoUrl.replace(/\.webm$/, '.mp4')} type="video/mp4" />
+        {/\.mp4$/.test(videoUrl) ? (
+          <source src={videoUrl} type="video/mp4" />
+        ) : (
+          <>
+            <source src={videoUrl} type="video/webm" />
+            <source src={videoUrl.replace(/\.webm$/, '.mp4')} type="video/mp4" />
+          </>
+        )}
         <img src={imgSrc} alt={alt} className={className} style={style} loading={loading} />
       </video>
     );

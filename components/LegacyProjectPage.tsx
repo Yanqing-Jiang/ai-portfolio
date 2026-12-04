@@ -47,7 +47,9 @@ const LegacyProjectPage: React.FC<LegacyProjectPageProps> = ({ project }) => {
         .legacy-content-wrapper :where(h1,h2,h3,h4) {
           color: inherit;
         }
-        .legacy-content img {
+        .legacy-content img,
+        .legacy-content video {
+          display: block;
           max-width: 100%;
           border-radius: 0.75rem;
           margin: 1.5rem auto;

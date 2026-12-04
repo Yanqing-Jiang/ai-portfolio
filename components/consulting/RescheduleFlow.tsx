@@ -100,8 +100,8 @@ export const RescheduleFlow: React.FC<RescheduleFlowProps> = ({ booking, onConfi
                 // pick, don't show times that the reschedule call would reject.
                 <p className="text-slate-400 text-sm py-2">
                   Rescheduling is temporarily unavailable. Email{' '}
-                  <a href="mailto:jiangyanqing91@gmail.com" className="text-blue-400 underline">
-                    jiangyanqing91@gmail.com
+                  <a href="mailto:hi@yanqing.app" className="text-blue-400 underline">
+                    hi@yanqing.app
                   </a>{' '}
                   and Yanqing will move the call for you.
                 </p>

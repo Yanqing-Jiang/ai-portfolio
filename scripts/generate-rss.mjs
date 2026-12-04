@@ -24,7 +24,7 @@ const FEED_TITLE = 'Yanqing Jiang — Field Notes';
 const FEED_DESC =
   'Field notes from the neural stream — research, technical deep-dives, and lessons from shipping AI in production.';
 const FEED_URL = `${SITE}/rss.xml`;
-const AUTHOR_EMAIL = 'jiangyanqing91@gmail.com';
+const AUTHOR_EMAIL = 'hi@yanqing.app';
 
 /** Escape an XML text node. */
 function xmlEscape(s) {

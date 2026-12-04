@@ -10,7 +10,7 @@ import { HOMER_THEME } from '../theme';
 // no recruiter framing — just consulting + email + LinkedIn.
 
 const LINKS = [
-  { label: 'Email', href: 'mailto:jiangyanqing91@gmail.com' },
+  { label: 'Email', href: 'mailto:hi@yanqing.app' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jiangyanqing/' },
 ];
 
