@@ -15,7 +15,7 @@ const OG_IMAGE = projectOgImage('supreme-metric');
 const EMBED_SRC = '/embed/supreme-metric/index.html';
 const TITLE = 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang';
 const DESCRIPTION =
-  'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer; Supreme Metric governs the topology.';
+  'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer.';
 
 // Component: SupremeMetricPage - mounted at /supreme-metric inside the site shell so
 // the header and project menu stay on top. The landing page itself is a set of

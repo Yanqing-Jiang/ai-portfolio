@@ -46,7 +46,7 @@ import { DEFAULT_TWITTER_HANDLE, PERSON_REF, projectOgImage } from '../../consta
 
 const HOMER_URL = 'https://yanqing.app/homer';
 const HOMER_DESCRIPTION =
-  'Homer is my live personal AI operating system. SQLite-backed memory, four CLI executors, 24 scheduled jobs, MCP tools — running autonomously on a Mac Mini since November 2025.';
+  'Homer is my live personal AI operating system: SQLite memory, four CLI executors, 24 scheduled jobs and MCP tools, running on a Mac Mini since November 2025.';
 
 const homerSoftwareSchema = {
   '@context': 'https://schema.org',

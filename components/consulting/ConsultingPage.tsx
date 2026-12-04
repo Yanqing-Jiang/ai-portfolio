@@ -399,7 +399,7 @@ export const ConsultingPage: React.FC = () => {
     const seo = useMemo(() => ({
         title: 'Book an AI Agent System Call | Yanqing Jiang',
         description:
-            'Book a free 30-minute call with Yanqing Jiang, AI agent system builder — enterprise agent workflows, a personal agent OS, or hands-on training on the agentic stack. No sign-in required.',
+            'Book a free 30-minute call with Yanqing Jiang, AI agent system builder: enterprise agent workflows, a personal agent OS, or hands-on agentic training.',
     }), []);
 
     // Stripe redirect confirmation view

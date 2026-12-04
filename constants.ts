@@ -41,7 +41,7 @@ The landing page shows the problem and the answer as two short films. The repo i
         imageUrl: '/embed/supreme-metric/cover.png',
         ogImage: 'https://yanqing.app/embed/supreme-metric/cover.png',
         seoTitle: 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang',
-        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer; Supreme Metric governs the topology.',
+        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer.',
         seoKeywords: [
           'metric governance',
           'semantic layer',
