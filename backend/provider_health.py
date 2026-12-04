@@ -46,8 +46,11 @@ SCHEMA_VERSION = 1
 # ---- D2 canary models: cheap, NON-thinking, production-compatible -----------
 # Pinned constants, updated deliberately (covered by a test). Do NOT auto-pick
 # the newest model from a models.list — that would silently change cost.
-OPENAI_CANARY_MODEL = "gpt-4o-mini"
-GEMINI_CANARY_MODEL = "gemini-2.0-flash"
+# gemini-2.0-flash shut down 2026-06-01 (404 -> probe_contract); gpt-4o-mini is
+# not a production model. Canaries track the cheapest production model per
+# provider, with reasoning/thinking pinned to the minimum.
+OPENAI_CANARY_MODEL = "gpt-5.6-luna"
+GEMINI_CANARY_MODEL = "gemini-3.5-flash-lite"
 ANTHROPIC_CANARY_MODEL = "claude-haiku-4-5-20251001"
 
 CONNECT_TIMEOUT = 5.0
@@ -218,12 +221,15 @@ def probe_openai(env: dict, client: httpx.Client) -> Probe:
     st, code, lat, _ = _timed(client, "GET", "https://api.openai.com/v1/models", "models.list", headers=h)
     if st != OK:
         return Probe("openai", st, "models.list", code, lat)
-    # D2 capacity canary (1 output token) — proves generation billing/quota
+    # D2 capacity canary (a few output tokens) — proves generation billing/quota.
+    # GPT-5.x rejects max_tokens and 400s when max_completion_tokens=1 cannot fit
+    # a reply, so allow 16 tokens with reasoning off (~13 tokens billed).
     st2, code2, lat2, _ = _timed(
         client, "POST", "https://api.openai.com/v1/chat/completions", "chat.canary",
         headers=h, json={"model": OPENAI_CANARY_MODEL,
                           "messages": [{"role": "user", "content": "OK"}],
-                          "max_tokens": 1},
+                          "max_completion_tokens": 16,
+                          "reasoning_effort": "none"},
     )
     return Probe("openai", st2, "chat.canary", code2, lat2)
 
@@ -245,7 +251,8 @@ def probe_gemini(env: dict, client: httpx.Client) -> Probe:
         f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_CANARY_MODEL}:generateContent",
         "generate.canary", headers=h,
         json={"contents": [{"parts": [{"text": "OK"}]}],
-              "generationConfig": {"maxOutputTokens": 1}},
+              "generationConfig": {"maxOutputTokens": 1,
+                                   "thinkingConfig": {"thinkingLevel": "minimal"}}},
     )
     return Probe("gemini", st2, "generate.canary", code2, lat2)
 

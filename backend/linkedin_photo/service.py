@@ -116,7 +116,10 @@ ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png"}
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG"}
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-DEFAULT_IMAGE_MODEL = os.getenv("LINKEDIN_PHOTO_IMAGE_MODEL", "gemini-3-pro-image-preview")
+# gemini-3-pro-image-preview was scheduled for shutdown 2026-06-25; GA successor.
+DEFAULT_IMAGE_MODEL = os.getenv("LINKEDIN_PHOTO_IMAGE_MODEL", "gemini-3-pro-image")
+# Quality scorecard (vision). Rollback: LINKEDIN_PHOTO_ANALYSIS_MODEL=gemini-2.5-flash-lite
+ANALYSIS_MODEL = os.getenv("LINKEDIN_PHOTO_ANALYSIS_MODEL", "gemini-3.5-flash-lite")
 
 
 def _normalize_variation_value(value: Optional[str]) -> Optional[str]:
@@ -165,7 +168,7 @@ class LinkedInPhotoService:
         """
         Analyze a portrait photo and return quality scores for LinkedIn readiness.
         
-        Uses gemini-2.5-flash-lite multimodal model to analyze the actual uploaded image,
+        Uses the ANALYSIS_MODEL multimodal model to analyze the actual uploaded image,
         providing scores for lighting, angle, background, expression, and outfit.
         Called from: router.analyze_photo
         Invokes: _read_and_validate_image, _ensure_image_client, google.genai generate_content
@@ -240,8 +243,9 @@ Respond ONLY with valid JSON:
 {"lighting": 4, "angle": 3, "background": 2, "expression": 6, "outfit": 3, "overall": 4, "tips": ["This casual setting won't work for LinkedIn", "Book a professional headshot session", "Invest in proper studio lighting"]}"""
 
             self._logger.debug(
-                "%sSubmitting photo to gemini-2.5-flash-lite for analysis",
+                "%sSubmitting photo to %s for analysis",
                 ctx,
+                ANALYSIS_MODEL,
             )
 
             def _run_analysis():
@@ -250,15 +254,15 @@ Respond ONLY with valid JSON:
                 with PILImage.open(IOBytesIO(validated.raw_bytes)) as pil_image:
                     pil_image.load()
                     return client.models.generate_content(
-                        model="gemini-2.5-flash-lite",
+                        model=ANALYSIS_MODEL,
                         contents=[pil_image, analysis_prompt],
                     )
 
             try:
                 response = await asyncio.to_thread(_run_analysis)
-                self._logger.debug("%sPhoto analysis response received from gemini-2.5-flash-lite", ctx)
+                self._logger.debug("%sPhoto analysis response received from %s", ctx, ANALYSIS_MODEL)
             except Exception as exc:
-                self._logger.exception("%sPhoto analysis with gemini-2.5-flash-lite failed", ctx)
+                self._logger.exception("%sPhoto analysis with %s failed", ctx, ANALYSIS_MODEL)
                 raise HTTPException(
                     status_code=status.HTTP_502_BAD_GATEWAY,
                     detail="Unable to analyze photo. Try again in a moment.",

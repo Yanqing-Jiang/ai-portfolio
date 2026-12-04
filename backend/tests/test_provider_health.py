@@ -227,8 +227,8 @@ def test_jwt_mint_is_three_part_hs256():
 
 def test_canary_models_are_pinned_cheap_constants():
     # guards against silently swapping in an expensive/thinking model
-    assert ph.OPENAI_CANARY_MODEL == "gpt-4o-mini"
-    assert ph.GEMINI_CANARY_MODEL == "gemini-2.0-flash"
+    assert ph.OPENAI_CANARY_MODEL == "gpt-5.6-luna"
+    assert ph.GEMINI_CANARY_MODEL == "gemini-3.5-flash-lite"
     assert ph.ANTHROPIC_CANARY_MODEL == "claude-haiku-4-5-20251001"
 
 

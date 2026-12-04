@@ -33,7 +33,8 @@ from typing import Any, Optional
 logger = logging.getLogger(__name__)
 
 # Latest Claude Sonnet — good default for a low-latency structured interviewer.
-INTAKE_MODEL = os.getenv("INTAKE_MODEL", "claude-sonnet-5")
+# Rollback: INTAKE_MODEL=claude-sonnet-5 (request params adapt via _brief_thinking).
+INTAKE_MODEL = os.getenv("INTAKE_MODEL", "claude-sonnet-5-5")
 INTAKE_MAX_TOKENS = int(os.getenv("INTAKE_MAX_TOKENS", "1024"))
 
 # Generative-UI (A2UI) model: a SEPARATE, lightweight second call per turn that
@@ -397,12 +398,17 @@ As soon as both fields are filled, wrap up and set recommended_next_step to "fit
 _SUBMIT_TURN_TOOL = {
     "name": "submit_turn",
     "description": "Return the assistant's next reply and the updated structured brief for this turn.",
+    # strict: the API guarantees schema-valid input (forced tool_choice is
+    # rejected on Sonnet 5.5, so validity can no longer come from forcing).
+    "strict": True,
     "input_schema": {
         "type": "object",
+        "additionalProperties": False,
         "properties": {
             "reply": {"type": "string", "description": "The next message to show the user (one focused question, or the completion wrap-up)."},
             "brief": {
                 "type": "object",
+                "additionalProperties": False,
                 "description": "The structured project brief so far. Fill only known fields; leave others as empty strings.",
                 "properties": {
                     "desired_outcome": {"type": "string"},
@@ -427,6 +433,20 @@ _SUBMIT_TURN_TOOL = {
         "required": ["reply", "brief", "complete", "recommended_next_step"],
     },
 }
+
+
+# Sonnet 5.5 rejects forced tool_choice ("any"/"tool") and thinking
+# {"type": "disabled"} with a 400. The brief turn therefore uses auto + a strict
+# tool (the prompt already mandates submit_turn; a missing call hits the retry
+# below), and "between_tools" as Sonnet 5.5's thinking-off setting. Every other
+# model rejects "between_tools", so INTAKE_MODEL rollbacks keep "disabled".
+_BRIEF_TOOL_CHOICE = {"type": "auto", "disable_parallel_tool_use": True}
+
+
+def _brief_thinking(model: str) -> dict:
+    if model.startswith("claude-sonnet-5-5"):
+        return {"type": "between_tools"}
+    return {"type": "disabled"}
 
 
 def _system_prompt(path: str) -> str:
@@ -764,8 +784,8 @@ def run_turn(state: dict, user_message: str) -> dict:
             system=_system_prompt(path),
             messages=convo,
             tools=[_SUBMIT_TURN_TOOL],
-            tool_choice={"type": "tool", "name": "submit_turn"},
-            thinking={"type": "disabled"},
+            tool_choice=_BRIEF_TOOL_CHOICE,
+            thinking=_brief_thinking(INTAKE_MODEL),
         )
         payload = None
         for block in resp.content:

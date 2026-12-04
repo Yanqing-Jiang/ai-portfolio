@@ -18,7 +18,7 @@ from .models import InterpretedQuery
 from .spend import estimate_tokens
 
 
-DEFAULT_FLASH_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_FLASH_MODEL = "gemini-3.5-flash-lite"
 
 
 @dataclass(frozen=True)
@@ -103,7 +103,10 @@ def _call_gemini(message: str) -> tuple[InterpretedQuery, int, int, bool]:
         temperature=0,
         max_output_tokens=128,
         response_mime_type="application/json",
-        response_schema=InterpretedQuery,
+        # JSON Schema, not response_schema: the SDK's Schema conversion rejects
+        # the integer Literal enum on since_hours before any request is sent,
+        # which silently forced the keyword fallback on every call.
+        response_json_schema=InterpretedQuery.model_json_schema(),
     )
     # No tool configuration is supplied; this is a direct structured-output call.
     response = client.models.generate_content(model=model, contents=prompt, config=config)

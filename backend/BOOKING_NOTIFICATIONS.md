@@ -137,12 +137,12 @@ and an `ACTION NEEDED` alert instead of an event.
 
 ```bash
 # 1. Availability should be live, and bookable true.
-curl -s "http://localhost:8101/api/booking/slots?date=$(date -v+3d +%F)&session_type=30"
+curl -s "http://localhost:8100/api/booking/slots?date=$(date -v+3d +%F)&session_type=30"
 
 # 2. Book a slot to an address you control. This sends real email (and, with a
 #    calendar connected, creates a real event) — use a throwaway slot and delete
 #    the booking row afterwards.
-curl -s -X POST http://localhost:8101/api/booking/free \
+curl -s -X POST http://localhost:8100/api/booking/free \
   -H 'Content-Type: application/json' \
   -d '{"slot_start":"<an offered ISO start>","name":"Smoke Test","email":"you+test@gmail.com","notes":"smoke test"}'
 ```

@@ -955,7 +955,7 @@ export function GenerativeUIPage(): React.ReactElement {
                     <title>Agent to UI | Agentic UI UX Design | A2UI</title>
                     <meta
                         name="description"
-                        content="Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude Agent SDK, FastAPI SSE, and a custom React renderer."
+                        content="Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer."
                     />
                 </Helmet>
             )}
@@ -1002,7 +1002,7 @@ export function GenerativeUIPage(): React.ReactElement {
                                     </h1>
                                     <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                                         {a2uiProject?.seoDescription ??
-                                            'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude Agent SDK, FastAPI SSE, and a custom React renderer.'}
+                                            'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.'}
                                     </p>
                                     <div className="flex flex-wrap gap-2">
                                         {(a2uiProject?.serviceTags ?? ['Generative UI', 'Agent UX', 'Financial Analytics']).map((tag) => (
@@ -1032,7 +1032,7 @@ export function GenerativeUIPage(): React.ReactElement {
                                     <h2 className="text-sm font-semibold text-rose-200 mb-2">Agentic workflow</h2>
                                     <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
                                         <li>Clarifies finance intent, streams A2UI surfaceUpdate + dataModelUpdate phases.</li>
-                                        <li>SQL + chart toolchain via FastAPI SSE, Claude Agent SDK, and ECharts/TradingView rendering.</li>
+                                        <li>SQL + chart toolchain via FastAPI SSE, Claude tool use (Messages API), and ECharts/TradingView rendering.</li>
                                         <li>Follow-ups reuse conversation memory, audit trail, and bound values.</li>
                                     </ul>
                                 </div>
@@ -1509,12 +1509,12 @@ export function GenerativeUIPage(): React.ReactElement {
                                                         <div className="flex gap-4 animate-marquee whitespace-nowrap px-4">
                                                             {[
                                                                 { label: 'Google A2UI Framework', desc: "Open standard for agent-driven interfaces.", color: 'blue' },
-                                                                { label: 'Claude Agent SDK', desc: "The core framework driving the agent's logic and capabilities.", color: 'orange' },
+                                                                { label: 'Claude Tool Use', desc: "Anthropic Messages API tool calling drives the agent's logic and capabilities.", color: 'orange' },
                                                                 { label: 'Agent Guided UI Generation', desc: "Dynamically constructing interfaces based on user needs in real-time.", color: 'emerald' },
                                                                 { label: 'Agent Runtime Loop', desc: "Continuous cycle of reasoning, action, and observation.", color: 'rose' },
                                                                 { label: 'Agentic Analytics', desc: "Deep insights derived by autonomous agents analyzing data patterns.", color: 'cyan' },
                                                                 { label: 'Google A2UI Framework', desc: "Open standard for agent-driven interfaces.", color: 'blue' },
-                                                                { label: 'Claude Agent SDK', desc: "The core framework driving the agent's logic and capabilities.", color: 'orange' },
+                                                                { label: 'Claude Tool Use', desc: "Anthropic Messages API tool calling drives the agent's logic and capabilities.", color: 'orange' },
                                                                 { label: 'Agent Guided UI Generation', desc: "Dynamically constructing interfaces based on user needs in real-time.", color: 'emerald' },
                                                                 { label: 'Agent Runtime Loop', desc: "Continuous cycle of reasoning, action, and observation.", color: 'rose' },
                                                                 { label: 'Agentic Analytics', desc: "Deep insights derived by autonomous agents analyzing data patterns.", color: 'cyan' },

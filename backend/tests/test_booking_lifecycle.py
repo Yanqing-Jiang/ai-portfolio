@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
+import stripe as real_stripe
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -551,7 +552,9 @@ class _FakeStripe:
         class Webhook:
             @staticmethod
             def construct_event(_payload, _sig, _secret):
-                return outer.event
+                # Return a real StripeObject, not a dict: stripe-python 13+
+                # objects reject .get(), which a plain dict here hid in prod.
+                return real_stripe.Event.construct_from(outer.event, "sk_test")
 
         self.event = event
         self.Webhook = Webhook

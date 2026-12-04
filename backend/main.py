@@ -1156,7 +1156,8 @@ async def stripe_webhook(request: Request):
         raise HTTPException(status_code=400, detail="Missing Stripe-Signature header.")
 
     try:
-        event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_WEBHOOK_SECRET)
+        # stripe-python 13+ objects are not dicts; convert once so .get() works below.
+        event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_WEBHOOK_SECRET).to_dict()
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid Stripe webhook: {exc}") from exc
 
@@ -2192,7 +2193,8 @@ async def booking_webhook(request: Request):
         raise HTTPException(status_code=400, detail="Missing Stripe-Signature header.")
 
     try:
-        event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_BOOKING_WEBHOOK_SECRET)
+        # stripe-python 13+ objects are not dicts; convert once so .get() works below.
+        event = stripe.Webhook.construct_event(payload, sig_header, STRIPE_BOOKING_WEBHOOK_SECRET).to_dict()
     except Exception as exc:
         logger.error("[BOOKING] Invalid webhook signature: %s", exc)
         raise HTTPException(status_code=400, detail=f"Invalid Stripe webhook: {exc}") from exc
