@@ -15,6 +15,7 @@ import {
 } from '../constants/seo';
 import { buildLandingSchemas, buildPersonSchema } from '../constants/structuredData';
 import { isFullPageLink } from '../lib/utils';
+import { allPosts, formatPostDateShort } from '../lib/blog/mdx';
 
 /*
  * Landing refactor Phase 1 — the commercial front door.
@@ -421,6 +422,9 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                     </section>
                 )}
 
+                {/* ── Section 3 — Writing (crawlable links to recent posts) ── */}
+                <WritingSection />
+
                 {/* ── Section 7 — Final CTA ───────────────────────────── */}
                 <section className="border-t border-[#37332E] bg-[#191816]">
                     <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-16 text-center sm:py-24 lg:px-10 lg:py-36">
@@ -474,6 +478,8 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                     >
                                         The Work
                                     </a>
+                                    <Link to="/blog" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Writing</Link>
+                                    <Link to="/homer" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Homer</Link>
                                     <Link to="/consult" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Start a project</Link>
                                     <a href="mailto:hi@yanqing.app" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">hi@yanqing.app</a>
                                     <a href="https://www.linkedin.com/in/jiangyanqing/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">LinkedIn</a>
@@ -724,6 +730,54 @@ const WorkRow: React.FC<{
                 </div>
             </div>
         </Reveal>
+    );
+};
+
+// --- Writing section -------------------------------------------------------
+// The four most recent posts as real links, so the prerendered home page
+// links into /blog (it previously had no path there without JS).
+const WritingSection: React.FC = () => {
+    const recent = allPosts.slice(0, 4);
+    if (recent.length === 0) return null;
+    return (
+        <section id="writing" className="border-t border-[#37332E]">
+            <div className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 py-16 sm:py-24 lg:px-10 lg:py-28">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                    <h2 className="font-bold tracking-[-0.03em] text-[#F1EADF]" style={{ fontSize: 'clamp(28px, 4vw, 44px)' }}>
+                        Writing<span className="text-[#F04A32]">.</span>
+                    </h2>
+                    <Link
+                        to="/blog"
+                        className="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                    >
+                        <span>All posts</span>
+                        <span className="text-[#F04A32]" aria-hidden="true">→</span>
+                    </Link>
+                </div>
+                <ul className="mt-8 divide-y divide-[#37332E] border-y border-[#37332E]">
+                    {recent.map((post) => (
+                        <li key={post.slug}>
+                            <Link
+                                to={`/blog/${post.slug}`}
+                                className="group grid gap-1 py-5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                            >
+                                <span>
+                                    <span className="block text-[17px] sm:text-[19px] font-bold leading-snug tracking-[-0.01em] text-[#F1EADF] transition-colors group-hover:text-white">
+                                        {post.frontmatter.title}
+                                    </span>
+                                    <span className="mt-1 block max-w-[72ch] text-[14px] leading-[1.5] text-[#A8A096]">
+                                        {post.frontmatter.description}
+                                    </span>
+                                </span>
+                                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A096]">
+                                    {formatPostDateShort(post.frontmatter.publishedAt)} · {post.readingMinutes} min
+                                </span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        </section>
     );
 };
 

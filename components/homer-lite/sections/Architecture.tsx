@@ -299,7 +299,7 @@ const SUBSYSTEMS = [
     icon: Brain,
     headline: 'Perfect recall.',
     viz: MemoryViz,
-    receipts: ['12,481 claims stored', '90 days retention']
+    receipts: ['1,100+ memory claims', '90 days retention']
   },
   {
     id: 'scheduler',
@@ -307,7 +307,7 @@ const SUBSYSTEMS = [
     icon: Calendar,
     headline: 'Works while you sleep.',
     viz: SchedulerViz,
-    receipts: ['48 daily tasks', '46K+ traced executions']
+    receipts: ['24 scheduled jobs', '46K+ traced executions']
   },
   {
     id: 'mcp',
@@ -315,7 +315,7 @@ const SUBSYSTEMS = [
     icon: Plug,
     headline: 'One toolkit. Every agent.',
     viz: McpViz,
-    receipts: ['~40 unified tools', '100% capability parity']
+    receipts: ['28 unified tools', '100% capability parity']
   },
   {
     id: 'voice',

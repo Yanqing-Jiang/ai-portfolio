@@ -7,6 +7,7 @@ import { ConversationalAnalyticsPage } from './conversationalAnalytics';
 import LegacyProjectPage from './LegacyProjectPage';
 import ProjectHelmet from './ProjectHelmet';
 import ProjectMedia from './ProjectMedia';
+import ProjectExtras from './ProjectExtras';
 
 interface ProjectViewProps {
   project: Project;
@@ -37,6 +38,7 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
         <article className="h-full" aria-label={project.title}>
           <ConversationalAnalyticsPage />
         </article>
+        <ProjectExtras project={project} />
       </>
     );
   }
@@ -48,6 +50,7 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
         <article className="h-full" aria-label={project.title}>
           <LinkedInPhotoPage />
         </article>
+        <ProjectExtras project={project} />
       </>
     );
   }
@@ -56,10 +59,18 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
     return <LegacyProjectPage project={project} />;
   }
 
+  // Projects with no chat instructions (e.g. Homer, Supreme Metric, whose live
+  // experience is a dedicated page) render as a plain document: header + the
+  // crawlable extras, no context-free chatbot.
+  const hasChat = project.systemInstruction.trim().length > 0;
+
   return (
     <>
       <ProjectHelmet project={project} />
-      <article className="flex flex-col h-full overflow-hidden" aria-labelledby={`project-title-${project.id}`}>
+      <article
+        className={hasChat ? 'flex flex-col h-full overflow-hidden' : 'flex flex-col'}
+        aria-labelledby={`project-title-${project.id}`}
+      >
         <motion.header
           initial={false}
           animate={isHeaderCollapsed ? { height: 60 } : { height: 'auto' }}
@@ -175,6 +186,15 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
                 </div>
               )}
             </div>
+            {hasChat && project.caseStudy && (
+              <a
+                href="#case-study"
+                className="mt-4 inline-flex min-h-[44px] items-center gap-2 text-[14px] font-semibold text-[#A8A096] transition-colors hover:text-[#F1EADF]"
+              >
+                Read the case study <span className="text-[#F04A32]" aria-hidden="true">↓</span>
+              </a>
+            )}
+            {hasChat && (
             <button
               onClick={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
               className="absolute bottom-2 right-2 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[4px] transition-colors text-[#A8A096] hover:bg-[#191816] hover:text-[#F1EADF]"
@@ -186,13 +206,17 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
               </svg>
             </button>
+            )}
           </div>
         )}
       </motion.header>
-      <section className="flex-1 min-h-0 bg-gray-900" aria-label={`${project.title} interactive workspace`}>
-        <Chat project={project} onFirstMessage={handleFirstMessage} />
-      </section>
+      {hasChat && (
+        <section className="flex-1 min-h-0 bg-gray-900" aria-label={`${project.title} interactive workspace`}>
+          <Chat project={project} onFirstMessage={handleFirstMessage} />
+        </section>
+      )}
     </article>
+    <ProjectExtras project={project} />
     </>
   );
 };

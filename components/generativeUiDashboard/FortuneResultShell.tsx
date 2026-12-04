@@ -15,6 +15,7 @@ import { useConversationHydration } from './hooks/useFortuneAsk';
 import { useFortuneStore } from './stores/fortuneStore';
 import { GlassBoxPanel } from './fortune/shared/GlassBoxPanel';
 import { MemoryPanel } from './fortune/shared/MemoryPanel';
+import { ShareReadingCard } from './fortune/shared/ShareReadingCard';
 import { AskTab } from './fortune/shared/AskTab';
 import { WhyTab } from './fortune/shared/WhyTab';
 import { HarnessView } from './fortune/shared/HarnessView';
@@ -280,6 +281,7 @@ export const FortuneResultShell: React.FC<FortuneResultShellProps> = ({
         modelId={modelId}
       />
       <MemoryPanel />
+      {status === 'complete' && !failed && fortuneId && <ShareReadingCard headline={headline} />}
     </div>
   );
 

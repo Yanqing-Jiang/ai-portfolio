@@ -1,4 +1,4 @@
-﻿export interface Project {
+export interface Project {
   id: string;
   canonicalId?: string;
   noindex?: boolean;
@@ -42,6 +42,42 @@
   // Multi-modal content (text + image + video) gets +156% AI selection rate.
   videoThumbnailUrl?: string;
   videoDurationISO?: string; // ISO 8601 duration, e.g., "PT2M30S"
+  // Project template (content pass, 2026-12). All optional; ProjectExtras
+  // renders whatever is present below the demo/header on every project page.
+  /** Written case study rendered as crawlable sections (problem, approach, results, lessons...). */
+  caseStudy?: ProjectCaseStudy;
+  /** Visible FAQ; also emitted as FAQPage JSON-LD by ProjectExtras. */
+  faq?: ProjectFaqItem[];
+  /** Blog post slugs (content/blog/<slug>.mdx) to link as related reading. */
+  relatedPosts?: string[];
+  /** Offer-matched call to action shown at the end of the page. */
+  cta?: ProjectCta;
+}
+
+export type OfferPath = 'enterprise' | 'individual' | 'training';
+
+export interface ProjectCaseStudySection {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
+export interface ProjectCaseStudy {
+  /** One-paragraph lede shown above the sections. */
+  summary?: string;
+  sections: ProjectCaseStudySection[];
+}
+
+export interface ProjectFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ProjectCta {
+  offer: OfferPath;
+  /** Optional overrides; defaults come from the offer. */
+  heading?: string;
+  body?: string;
 }
 
 export interface ProjectYear {

@@ -2,6 +2,7 @@ import React from 'react';
 import type { Project } from '../types';
 import ProjectHelmet from './ProjectHelmet';
 import ProjectMedia from './ProjectMedia';
+import ProjectExtras from './ProjectExtras';
 
 interface LegacyProjectPageProps {
   project: Project;
@@ -121,6 +122,7 @@ const LegacyProjectPage: React.FC<LegacyProjectPageProps> = ({ project }) => {
           </div>
         </section>
       </article>
+      <ProjectExtras project={project} />
     </>
   );
 };

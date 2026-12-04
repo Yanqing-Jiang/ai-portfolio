@@ -1,6 +1,10 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SITE_BASE_URL } from '../constants/seo';
+import { PROJECT_DATA } from '../constants';
+import ProjectExtras from './ProjectExtras';
+
+const SUPREME_METRIC = PROJECT_DATA.flatMap((y) => y.projects).find((p) => p.id === 'supreme-metric');
 
 const PAGE_URL = `${SITE_BASE_URL}/supreme-metric`;
 const EMBED_SRC = '/embed/supreme-metric/index.html';
@@ -12,7 +16,10 @@ const DESCRIPTION =
 // the header and project menu stay on top. The landing page itself is a set of
 // static films under public/embed/supreme-metric (no build step); this route
 // frames it full-height in the main content area and owns the page's SEO tags.
+// Below the full-height frame, ProjectExtras adds the crawlable facts, FAQ,
+// related writing and the consulting CTA (the frame itself is opaque to crawlers).
 const SupremeMetricPage: React.FC = () => (
+  <>
   <div className="h-full w-full bg-black">
     <Helmet>
       <title>{TITLE}</title>
@@ -33,6 +40,8 @@ const SupremeMetricPage: React.FC = () => (
       allow="fullscreen"
     />
   </div>
+  {SUPREME_METRIC && <ProjectExtras project={SUPREME_METRIC} />}
+  </>
 );
 
 export default SupremeMetricPage;

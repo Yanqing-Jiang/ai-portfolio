@@ -664,8 +664,21 @@ const LinkedInPhotoPage: React.FC<LinkedInPhotoPageProps> = ({ apiPath = '/api/h
     const variation = variations.find((v) => v.id === variationId);
     if (!variation) return;
 
+    // Every share carries a link back to the studio, so a shared headshot
+    // brings the next visitor to yanqing.app (the share loop).
+    const studioUrl = 'https://yanqing.app/project/linkedin-photo';
+    const shareText = `Made with The Headshot Studio on yanqing.app: ${studioUrl}`;
+    const clipboard: Clipboard | undefined = navigator.clipboard;
+
     if (!('share' in navigator)) {
-      setShareStatus('Web Share is unavailable. Download the headshot to share it manually.');
+      // Desktop: no Web Share. Copy the studio link and point at download.
+      try {
+        if (!clipboard) throw new Error('no clipboard');
+        await clipboard.writeText(studioUrl);
+        setShareStatus('Studio link copied. Download the headshot to post it with the link.');
+      } catch {
+        setShareStatus(`Download the headshot to share it. Studio link: ${studioUrl}`);
+      }
       return;
     }
 
@@ -677,7 +690,8 @@ const LinkedInPhotoPage: React.FC<LinkedInPhotoPageProps> = ({ apiPath = '/api/h
       await navigator.share({
         files: [file],
         title: 'LinkedIn Headshot',
-        text: 'Generated with AI Headshot Studio.',
+        text: shareText,
+        url: studioUrl,
       });
       setShareStatus('Shared successfully.');
     } catch (err) {

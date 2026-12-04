@@ -229,7 +229,9 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     const modelMessageId = (Date.now() + 1).toString();
 
     if (!chat) {
-      setMessages((prev: ChatMessage[]) => [...prev, { id: modelMessageId, role: 'model', text: '⚠️ **Chat service not available**\n\nThe Gemini API key is not configured or invalid. Please:\n\n1. Check your backend `.env` file has `GEMINI_API_KEY=your_key`\n2. Verify your API key is valid\n3. Restart the backend server\n4. Check the browser console for detailed errors' }]);
+      setMessages((prev: ChatMessage[]) => [...prev, { id: modelMessageId, role: 'model', text: 'The project chat is unavailable right now. Please try again in a few minutes, or email [hi@yanqing.app](mailto:hi@yanqing.app) with your question.' }]);
+      // Developer detail stays in the console, not in the visitor's chat.
+      console.error('Chat session unavailable: backend chat could not be created (check GEMINI_API_KEY on the backend).');
       setIsLoading(false);
       return;
     }

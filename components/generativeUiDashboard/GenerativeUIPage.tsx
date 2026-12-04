@@ -48,6 +48,7 @@ import { ContextRibbon, type HistoryItem } from './ContextRibbon';
 import { ProcessPanel, type AuditEvent } from './ProcessPanel';
 import { DashboardWithLayout } from './DashboardWithLayout';
 import { ProjectHelmet } from '../ProjectHelmet';
+import ProjectExtras from '../ProjectExtras';
 import { PROJECT_DATA } from '../../constants';
 import type { Project } from '../../types';
 
@@ -269,7 +270,8 @@ export function GenerativeUIPage(): React.ReactElement {
         () => allProjects.find((proj) => proj.id === 'agent-to-ui'),
         [allProjects]
     );
-    const showA2UISeoSummary = false;
+    // Crawlable summary (H1, workflow, coverage, facts) below the dashboard.
+    const showA2UISeoSummary = true;
 
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 640);
@@ -993,80 +995,6 @@ export function GenerativeUIPage(): React.ReactElement {
                 {/* Main Content - Split Screen */}
 
                 <div className="relative z-10 flex flex-col min-h-[100dvh] overflow-hidden">
-                    {showA2UISeoSummary && (
-                        <section className="px-4 sm:px-8 pt-10 pb-6 max-w-6xl mx-auto space-y-4 text-slate-100">
-                            <div className="flex flex-wrap items-start gap-4 justify-between">
-                                <div className="space-y-3 max-w-3xl">
-                                    <h1 id="a2ui-project-title" className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                                        {a2uiProject?.title ?? 'Agent to UI'}
-                                    </h1>
-                                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                                        {a2uiProject?.seoDescription ??
-                                            'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.'}
-                                    </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {(a2uiProject?.serviceTags ?? ['Generative UI', 'Agent UX', 'Financial Analytics']).map((tag) => (
-                                            <span
-                                                key={tag}
-                                                className="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 border border-rose-400/30 text-rose-100"
-                                            >
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                                {a2uiProject?.ogImage && (
-                                    <figure className="w-full sm:w-64 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-slate-900/60">
-                                        <img
-                                            src={a2uiProject.ogImage}
-                                            alt="Generative financial dashboard rendered via the A2UI protocol"
-                                            className="w-full h-full object-cover"
-                                            loading="lazy"
-                                        />
-                                    </figure>
-                                )}
-                            </div>
-
-                            <div className="grid gap-4 md:grid-cols-3">
-                                <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
-                                    <h2 className="text-sm font-semibold text-rose-200 mb-2">Agentic workflow</h2>
-                                    <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
-                                        <li>Clarifies finance intent, streams A2UI surfaceUpdate + dataModelUpdate phases.</li>
-                                        <li>SQL + chart toolchain via FastAPI SSE, Claude tool use (Messages API), and ECharts/TradingView rendering.</li>
-                                        <li>Follow-ups reuse conversation memory, audit trail, and bound values.</li>
-                                    </ul>
-                                </div>
-                                <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
-                                    <h2 className="text-sm font-semibold text-rose-200 mb-2">Data coverage</h2>
-                                    <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
-                                        <li>Default prompts cover NVDA, AMD, INTC, AVGO, QCOM, MU, TXN.</li>
-                                        <li>Supports comparative KPIs, margins, cash flow, and earnings timelines.</li>
-                                        <li>Server-side summary + h1 ensure crawlers see finance context instantly.</li>
-                                    </ul>
-                                </div>
-                                <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
-                                    <h2 className="text-sm font-semibold text-rose-200 mb-2">Crawl-ready facts</h2>
-                                    <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
-                                        {(a2uiProject?.statHighlights ?? [
-                                            'Streams custom dashboards from natural language queries via A2UI protocol',
-                                            'Renders TradingView charts, ECharts visualizations, and real-time KPIs',
-                                        ]).map((fact) => (
-                                            <li key={fact}>{fact}</li>
-                                        ))}
-                                        <li>
-                                            Architecture: <a
-                                                className="text-rose-200 underline decoration-rose-400/50 hover:text-white"
-                                                href="https://github.com/Yanqing-Jiang/ai-portfolio/blob/main/docs/architecture-generative-ui.md"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >docs/architecture-generative-ui.md</a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </section>
-                    )}
-
                     {/* Dashboard Area (70%) */}
 
                     <div className="flex-1 flex flex-col min-h-0">
@@ -1901,6 +1829,73 @@ export function GenerativeUIPage(): React.ReactElement {
                     </div>
                 </div>
 
+                    {showA2UISeoSummary && (
+                    // Crawlable project summary, rendered below the full-height
+                    // dashboard so the demo keeps the first screen.
+                    <section className="relative z-10 px-4 sm:px-8 pt-10 pb-12 max-w-6xl mx-auto space-y-4 text-slate-100">
+                        <div className="flex flex-wrap items-start gap-4 justify-between">
+                            <div className="space-y-3 max-w-3xl">
+                                <h1 id="a2ui-project-title" className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                                    {a2uiProject?.title ?? 'Agent to UI'}
+                                </h1>
+                                <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                                    {a2uiProject?.seoDescription ??
+                                        'Agent-guided A2UI dashboard generation that streams widgets, KPIs, and news from finance questions using Claude tool use (Anthropic Messages API), FastAPI SSE, and a custom React renderer.'}
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                    {(a2uiProject?.serviceTags ?? ['Generative UI', 'Agent UX', 'Financial Analytics']).map((tag) => (
+                                        <span
+                                            key={tag}
+                                            className="px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 border border-rose-400/30 text-rose-100"
+                                        >
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                            {a2uiProject?.ogImage && (
+                                <figure className="w-full sm:w-64 rounded-xl overflow-hidden border border-white/10 shadow-lg bg-slate-900/60">
+                                    <img
+                                        src={a2uiProject.ogImage}
+                                        alt="Generative financial dashboard rendered via the A2UI protocol"
+                                        className="w-full h-full object-cover"
+                                        loading="lazy"
+                                    />
+                                </figure>
+                            )}
+                        </div>
+
+                        <div className="grid gap-4 md:grid-cols-3">
+                            <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
+                                <h2 className="text-sm font-semibold text-rose-200 mb-2">Agentic workflow</h2>
+                                <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
+                                    <li>Clarifies finance intent, streams A2UI surfaceUpdate + dataModelUpdate phases.</li>
+                                    <li>SQL + chart toolchain via FastAPI SSE, Claude tool use (Messages API), and ECharts/TradingView rendering.</li>
+                                    <li>Follow-ups reuse conversation memory, audit trail, and bound values.</li>
+                                </ul>
+                            </div>
+                            <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
+                                <h2 className="text-sm font-semibold text-rose-200 mb-2">Data coverage</h2>
+                                <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
+                                    <li>Default prompts cover NVDA, AMD, INTC, AVGO, QCOM, MU, TXN.</li>
+                                    <li>Supports comparative KPIs, margins, cash flow, and earnings timelines.</li>
+                                </ul>
+                            </div>
+                            <div className="p-4 rounded-xl border border-white/10 bg-slate-900/60 backdrop-blur">
+                                <h2 className="text-sm font-semibold text-rose-200 mb-2">Key facts</h2>
+                                <ul className="space-y-1 text-slate-300 text-sm leading-relaxed list-disc list-inside">
+                                    {(a2uiProject?.statHighlights ?? [
+                                        'Streams custom dashboards from natural language queries via A2UI protocol',
+                                        'Renders TradingView charts, ECharts visualizations, and real-time KPIs',
+                                    ]).map((fact) => (
+                                        <li key={fact}>{fact}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                )}
+
                 {/* Floating Tooltip Portal */}
                 {activeTooltip && (() => {
                     const colors: any = {
@@ -1935,6 +1930,10 @@ export function GenerativeUIPage(): React.ReactElement {
                 {/* Debug Panel Portal */}
                 {renderDebugPanel()}
             </article>
+
+            {/* Shared project footer: case study / FAQ / related writing / offer CTA.
+                Facts are already listed in the summary above. */}
+            {a2uiProject && <ProjectExtras project={a2uiProject} hideFacts />}
 
             {/* Clarification Overlay - OUTSIDE main container to escape stacking context */}
             <ClarificationOverlay

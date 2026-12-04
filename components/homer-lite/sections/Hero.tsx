@@ -15,32 +15,20 @@ import { HOMER_THEME } from '../theme';
 // node (the cursor) tracking ~400 char-by-char updates over ~4 seconds.
 // State-driven rendering would re-render the whole tree every char.
 //
-// Visible boot values (24.7 GB, 1.4B, 48 daily tasks, 18 tools, executors
+// Visible boot values (24.7 GB, 1.4B, 24 scheduled jobs, 28 tools, executors
 // list) are presentational and kept static here — they describe the SYSTEM,
-// not a snapshot. Only the LIVE badge's day-count is wired to metrics.json,
-// since that's the one number that actually grows over time.
+// not a snapshot. Job, tool and executor counts refreshed 2026-12-04 from
+// ~/memory/schedule.json (24 enabled jobs), the homer-memory MCP server (28
+// tools) and cli_runs (Kimi retired; Codex + Claude Code are primary).
+//
+// The LIVE badge used to show an uptime day-count from /homer/metrics.json,
+// but that file stopped refreshing in May 2026 and the badge froze at a
+// hard-coded 186 days. It now states the launch month, which is a fact.
+// DEBT: if a scheduled job starts regenerating public/homer/metrics.json
+// again, the badge can show a real day-count; until then keep it static.
 
-const DEFAULT_UPTIME_DAYS = 186;
-const EXECUTORS = ['claude', 'codex', 'gemini', 'kimi', 'opencode'];
-
-// Function: useUptimeDays — pulls uptime from /homer/metrics.json on mount.
-// Returns the default if metrics.json is missing, malformed, or hasn't loaded
-// yet. Intentionally separate from the typewriter effect so the boot anim
-// only runs once on mount (not again when metrics arrive a few hundred ms
-// later — that would restart the 7-second sequence mid-play).
-const useUptimeDays = (): number => {
-  const [days, setDays] = useState(DEFAULT_UPTIME_DAYS);
-  useEffect(() => {
-    fetch('/homer/metrics.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        const d = Number(j?.hero?.uptimeDays);
-        if (Number.isFinite(d) && d > 0) setDays(d);
-      })
-      .catch(() => {});
-  }, []);
-  return days;
-};
+const LIVE_SINCE_LABEL = 'since Nov 2025';
+const EXECUTORS = ['codex', 'claude', 'gemini', 'opencode'];
 
 interface Segment {
   t: string;
@@ -76,7 +64,7 @@ const LINES: Line[] = [
     ts: '[2026-05-13 09:42:19]',
     main: 'starting scheduler .......................',
     status: 'ok',
-    detail: [{ t: ' (' }, { t: '48', v: true }, { t: ' daily tasks)' }],
+    detail: [{ t: ' (' }, { t: '24', v: true }, { t: ' scheduled jobs)' }],
   },
   {
     ts: '[2026-05-13 09:42:19]',
@@ -93,7 +81,7 @@ const LINES: Line[] = [
     ts: '[2026-05-13 09:42:20]',
     main: 'mcp server bound to socket ...............',
     status: 'ok',
-    detail: [{ t: ' (' }, { t: '18', v: true }, { t: ' tools active)' }],
+    detail: [{ t: ' (' }, { t: '28', v: true }, { t: ' tools active)' }],
   },
   { main: 'homer is awake.', awake: true },
 ];
@@ -106,7 +94,6 @@ const randDelay = () => BASE_DELAY + Math.random() * VARIANCE;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export const Hero: React.FC = () => {
-  const uptimeDays = useUptimeDays();
   const shouldReduceMotion = useReducedMotion();
   const terminalRef = useRef<HTMLDivElement>(null);
   const completeBootRef = useRef<(() => void) | null>(null);
@@ -354,7 +341,7 @@ export const Hero: React.FC = () => {
           className="text-[10px] uppercase tracking-[0.18em]"
           style={{ fontFamily: HOMER_THEME.fontMono, color: '#4ade80' }}
         >
-          {uptimeDays}d
+          {LIVE_SINCE_LABEL}
         </span>
       </div>
 

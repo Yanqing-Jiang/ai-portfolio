@@ -12,6 +12,7 @@ import {
 import Sidebar from './components/SidebarV2';
 import ProjectHelmet from './components/ProjectHelmet';
 import ProjectView from './components/ProjectView';
+import ProjectExtras from './components/ProjectExtras';
 import LandingPageFlow from './components/LandingPageFlow';
 import { GenerativeUIPage } from './components/generativeUiDashboard';
 import { MingEnginePage } from './components/generativeUiDashboard/MingEnginePage';
@@ -37,6 +38,7 @@ import { fortuneIntakeRoute, fortuneResultRoute } from './lib/fortuneRoutes';
 // @ts-ignore
 import { HelmetProvider } from 'react-helmet-async';
 import { isFullPageLink } from './lib/utils';
+import { captureAttribution } from './lib/attribution';
 
 
 // Function: findProject - called from ProjectRoute and Layout to resolve a Project by id; forwards the Project into ProjectView for rendering and into SidebarV2 for active highlighting; exists to centralize project lookup for routing.
@@ -51,6 +53,7 @@ const FortuneAgentIntroRoute: React.FC = () => {
     <>
       {fortuneProject && <ProjectHelmet project={fortuneProject} />}
       <FortuneAgentIntro onFinish={goExplore} onSkip={goExplore} />
+      {fortuneProject && <ProjectExtras project={fortuneProject} />}
     </>
   );
 };
@@ -175,6 +178,12 @@ const Layout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const mainContentRef = useRef<HTMLElement>(null);
+
+  // First-touch referrer/UTM/landing path, recorded once per session and sent
+  // with intake briefs and bookings (lib/attribution.ts).
+  useEffect(() => {
+    captureAttribution();
+  }, []);
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
