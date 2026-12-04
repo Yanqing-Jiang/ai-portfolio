@@ -360,8 +360,8 @@ class SpendLedger:
 
 
 def estimate_gemini_micro(input_tokens: int, output_tokens: int, maximum: int) -> int:
-    # Rates documented in the architecture source: $0.25/M input and $1/M output.
-    estimated = math.ceil((input_tokens * Decimal("0.25")) + (output_tokens * Decimal("1.0")))
+    # gemini-3.5-flash-lite list rates (2026-12): $0.30/M input and $2.50/M output.
+    estimated = math.ceil((input_tokens * Decimal("0.30")) + (output_tokens * Decimal("2.50")))
     return min(maximum, max(0, int(estimated)))
 
 

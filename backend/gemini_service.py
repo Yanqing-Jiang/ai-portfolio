@@ -63,13 +63,17 @@ if GEMINI_API_KEY:
     # Inline minimal shim configure
     pass
 
+# Generic project chat + headshot prompt expansion. gemini-3.1-flash-lite-preview
+# was shut down 2026-05-25 (requests were being routed to gemini-3.1-flash-lite).
+# Rollback: GEMINI_CHAT_MODEL=gemini-3.1-flash-lite
+GEMINI_CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite")
+
 class GeminiChatService:
     def __init__(self):
-        # Use the latest Gemini 3.1 Flash-Lite model
         self.model = None
         if GEMINI_API_KEY and _get_client_cls() is not None:
             _genai_configure(api_key=GEMINI_API_KEY)
-            self.model = _GenerativeModel('gemini-3.1-flash-lite-preview')
+            self.model = _GenerativeModel(GEMINI_CHAT_MODEL)
         self.chats = {}  # Store chat sessions by session_id
     
     def create_chat(self, session_id: str, system_instruction: str = None) -> str:
@@ -153,7 +157,7 @@ class GeminiChatService:
             full_response = ""
             chunk_count = 0
             print(f"Starting Gemini response streaming for session {session_id}")  # Debug log
-            model_name = getattr(self.model, 'model_name', 'gemini-3.1-flash-lite-preview') if self.model else 'gemini-3.1-flash-lite-preview'
+            model_name = getattr(self.model, 'model_name', GEMINI_CHAT_MODEL) if self.model else GEMINI_CHAT_MODEL
             for chunk_text in _generate_content_stream(
                 model=model_name,
                 contents=history_texts,
@@ -200,7 +204,7 @@ class GeminiChatService:
                 if isinstance(text, str) and text:
                     history_texts.append(text)
 
-            model_name = getattr(self.model, 'model_name', 'gemini-3.1-flash-lite-preview') if self.model else 'gemini-3.1-flash-lite-preview'
+            model_name = getattr(self.model, 'model_name', GEMINI_CHAT_MODEL) if self.model else GEMINI_CHAT_MODEL
             resp = _GenerativeModel(model_name, {"temperature": 0.7, "top_p": 0.8, "top_k": 40, "max_output_tokens": 8192}).generate_content(contents=history_texts)
             text = (resp or {}).get('text') if isinstance(resp, dict) else None
 
@@ -252,7 +256,7 @@ class GeminiChatService:
         }
 
         try:
-            response = _GenerativeModel(getattr(self.model, 'model_name', 'gemini-3.1-flash-lite-preview') if self.model else 'gemini-3.1-flash-lite-preview', generation_config).generate_content(
+            response = _GenerativeModel(getattr(self.model, 'model_name', GEMINI_CHAT_MODEL) if self.model else GEMINI_CHAT_MODEL, generation_config).generate_content(
                 contents=prompt,
                 tools=[{"google_search": {}}],
             )
@@ -273,7 +277,7 @@ class GeminiChatService:
             text_output = "\n".join(parts)
 
         if not text_output:
-            return {"summary": "", "sources": [], "model": getattr(self.model, 'model_name', 'gemini-3.1-flash-lite-preview')}
+            return {"summary": "", "sources": [], "model": getattr(self.model, 'model_name', GEMINI_CHAT_MODEL)}
 
         try:
             data = json.loads(text_output)
@@ -289,7 +293,7 @@ class GeminiChatService:
         else:
             data["sources"] = []
 
-        data.setdefault("model", getattr(self.model, 'model_name', 'gemini-3.1-flash-lite-preview'))
+        data.setdefault("model", getattr(self.model, 'model_name', GEMINI_CHAT_MODEL))
         return data
 
 # --- Inline shim for google-genai (local to this module) ---
