@@ -2,19 +2,15 @@ import type { Project } from '../types';
 import {
   DEFAULT_OG_IMAGE,
   DEFAULT_SAME_AS,
-  LANDING_METRICS,
   LANDING_SEO,
   LANDING_SERVICE_SUMMARY,
+  PERSON_ID,
+  PERSON_REF,
   SITE_BASE_URL,
   SITE_NAME,
+  projectCanonicalUrl,
+  projectOgImage,
 } from './seo';
-
-export interface MetricDefinition {
-  name: string;
-  description?: string;
-  value: number;
-  unitText?: string;
-}
 
 export interface ServiceDefinition {
   name: string;
@@ -71,12 +67,24 @@ export const toAbsoluteUrl = (value?: string) => {
 const toThingList = (values?: string[]) =>
   sanitizeStringList(values).map((name) => ({ '@type': 'Thing', name }));
 
-const toQuantitativeValue = (metric: MetricDefinition) => ({
-  '@type': 'QuantitativeValue',
-  name: sanitizeText(metric.name),
-  value: metric.value,
-  unitText: metric.unitText ?? 'Unit',
-  description: sanitizeText(metric.description),
+// Published/modified dates for a project. Modified never precedes published
+// (Supreme Metric used to emit modified 2026-07-24 < published 2026-09-11
+// because modified fell back to LANDING_SEO.updatedTime).
+export const projectDates = (project: Project) => {
+  const datePublished = project.datePublished ?? LANDING_SEO.updatedTime;
+  const candidate = project.dateModified ?? datePublished;
+  const dateModified =
+    new Date(candidate).getTime() >= new Date(datePublished).getTime() ? candidate : datePublished;
+  return { datePublished, dateModified };
+};
+
+// Author/creator/publisher reference: the @id ties it to the one Person node;
+// name + url keep it valid for consumers that do not resolve @id.
+const personRef = () => ({
+  '@type': 'Person',
+  ...PERSON_REF,
+  name: sanitizeText(LANDING_SEO.author),
+  url: SITE_BASE_URL,
 });
 
 export const buildWebsiteSchema = (projects: Project[]) => {
@@ -88,11 +96,10 @@ export const buildWebsiteSchema = (projects: Project[]) => {
     }
     seenSlugs.add(slug);
     pages.push({
-    '@type': 'WebPage',
-    name: sanitizeText(project.seoTitle ?? project.title),
-      url: `${SITE_BASE_URL}/project/${slug}`,
-    datePublished: project.datePublished ?? LANDING_SEO.updatedTime,
-    dateModified: project.dateModified ?? LANDING_SEO.updatedTime,
+      '@type': 'WebPage',
+      name: sanitizeText(project.seoTitle ?? project.title),
+      url: projectCanonicalUrl(slug),
+      ...projectDates(project),
       position: pages.length + 1,
     });
     return pages;
@@ -101,23 +108,15 @@ export const buildWebsiteSchema = (projects: Project[]) => {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_BASE_URL}/#website`,
     name: SITE_NAME,
-    url: SITE_BASE_URL,
+    url: `${SITE_BASE_URL}/`,
     description: sanitizeText(LANDING_SEO.description),
     inLanguage: 'en',
-    publisher: {
-      '@type': 'Person',
-      name: sanitizeText(LANDING_SEO.author),
-      sameAs: LANDING_SEO.sameAs ?? DEFAULT_SAME_AS,
-    },
-    sameAs: LANDING_SEO.sameAs ?? DEFAULT_SAME_AS,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: `${SITE_BASE_URL}/?q={search_term_string}`,
-      'query-input': 'required name=search_term_string',
-    },
+    // No SearchAction: the site has no search, and Google retired the
+    // sitelinks search box in Nov 2024.
+    publisher: personRef(),
     hasPart: projectPages,
-    metrics: LANDING_METRICS.map(toQuantitativeValue),
   };
 };
 
@@ -126,10 +125,7 @@ export const buildServiceCatalogSchema = (services: ServiceDefinition[] = LANDIN
   '@type': 'OfferCatalog',
   name: 'AI agent systems, workflow automation, and agentic-stack training',
   url: SITE_BASE_URL,
-  provider: {
-    '@type': 'Person',
-    name: sanitizeText(LANDING_SEO.author),
-  },
+  provider: personRef(),
   itemListElement: services.map((service, index) => ({
     '@type': 'Offer',
     position: index + 1,
@@ -143,10 +139,7 @@ export const buildServiceCatalogSchema = (services: ServiceDefinition[] = LANDIN
       serviceType: sanitizeText(service.serviceType ?? service.name),
       keywords: sanitizeStringList(service.keywords),
       areaServed: service.areaServed ?? 'Global',
-      provider: {
-        '@type': 'Person',
-        name: sanitizeText(LANDING_SEO.author),
-      },
+      provider: PERSON_REF,
     },
   })),
 });
@@ -160,20 +153,6 @@ export const buildSiteNavigationSchema = (routes: NavigationDefinition[]) => ({
     name: sanitizeText(route.name),
     url: route.url,
   })),
-});
-
-export const buildStatsSchema = (metrics: MetricDefinition[] = LANDING_METRICS) => ({
-  '@context': 'https://schema.org',
-  '@type': 'Dataset',
-  name: 'AI systems and analytics automation impact metrics',
-  description: "Key performance metrics for Yanqing Jiang's AI systems, analytics automation, and experimentation programs.",
-  creator: {
-    '@type': 'Person',
-    name: sanitizeText(LANDING_SEO.author),
-  },
-  includedInDataCatalog: sanitizeText(SITE_NAME),
-  measurementTechnique: ['Automation Hours', 'Decisions Influenced', 'Analyst Hours Saved', 'Late Payment Reduction'],
-  variableMeasured: metrics.map(toQuantitativeValue),
 });
 
 export const buildBreadcrumbList = (items: NavigationDefinition[]) => ({
@@ -207,37 +186,53 @@ const ensureDescription = (project: Project) => {
   return LANDING_SEO.description;
 };
 
-// Function: buildPersonSchema — called from LandingPageFlow to embed Person JSON-LD for SEO and LLM discoverability; returns schema.org Person with stable @id, job title, skills, and social links.
-// jobTitle uses hybrid wording (current internal + public positioning) per GEO audit 2026-05-03 to align with Director-of-Agents narrative without misrepresenting current employer role.
-// Phase C — added alumniOf + worksFor (entity grounding to a real org accelerates
-// Google Knowledge Graph attachment) and expanded knowsAbout to 15 entries for
-// the 4.8x entity-density boost in AI Overviews citation selection.
+// Function: buildPersonSchema — the single Person entity (stable @id) for the
+// whole site. Emitted on home and /homer; every other author/creator/publisher
+// field references PERSON_ID. sameAs comes only from DEFAULT_SAME_AS.
+// Employment: Senior Advanced Analytics Manager at P&G is the CURRENT role
+// (data/llms-prelude.md; owner decision 8, 2026-12-04), so P&G is worksFor
+// only — the earlier alumniOf: P&G contradicted it.
 export const buildPersonSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'Person',
-  '@id': `${SITE_BASE_URL}/#person`,
+  '@id': PERSON_ID,
   name: sanitizeText(LANDING_SEO.author),
   jobTitle: 'AI Agent System Builder',
   description:
-    'AI Agent System Builder. Builds enterprise agent workflows that cut up to 90% of the work time from database to delivered dashboard or deck, personal agent systems with durable memory, and hands-on training on the agentic stack (Claude Code, Codex, Copilot). Covers the full AI service stack on Azure, GCP and AWS. Enterprise perspective from Advanced Analytics at P&G.',
-  url: SITE_BASE_URL,
+    'AI Agent System Builder. Builds enterprise agent workflows that cut up to 90% of the work time from database to delivered dashboard or deck, personal agent systems with durable memory, and hands-on training on the agentic stack (Claude Code, Codex, Copilot). Covers the full AI service stack on Azure, GCP and AWS. Senior Advanced Analytics Manager at P&G.',
+  url: `${SITE_BASE_URL}/`,
   image: DEFAULT_OG_IMAGE,
-  sameAs: LANDING_SEO.sameAs ?? DEFAULT_SAME_AS,
+  sameAs: DEFAULT_SAME_AS,
+  homeLocation: {
+    '@type': 'Place',
+    name: 'Seattle, WA',
+  },
   worksFor: {
     '@type': 'Organization',
     name: 'Procter & Gamble',
+    url: 'https://us.pg.com/',
   },
-  alumniOf: [
+  hasOccupation: [
     {
-      '@type': 'Organization',
-      name: 'Procter & Gamble',
+      '@type': 'Occupation',
+      name: 'Senior Advanced Analytics Manager',
+      occupationLocation: { '@type': 'City', name: 'Seattle' },
+    },
+    {
+      '@type': 'Occupation',
+      name: 'AI Agent System Builder',
     },
   ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'sales',
+    email: 'hi@yanqing.app',
+    url: `${SITE_BASE_URL}/consult`,
+  },
   knowsAbout: [
     'AI Agent System Design',
     'Enterprise Agentic Pipelines',
     'LangGraph Agent Orchestration',
-    'Claude Agent SDK',
     'Claude Code',
     'OpenAI Codex',
     'Agent Harness Training',
@@ -255,10 +250,62 @@ export const buildPersonSchema = () => ({
   ],
 });
 
-// Function: buildSoftwareSchema — called from ProjectHelmet to add SoftwareSourceCode JSON-LD for code projects; references Person @id as author.
-// Phase C — added codeRepository (only when project.link is a github.com URL,
-// per refactor discipline: don't advertise non-repo URLs as source code) and
-// softwareRequirements (from technologies) for richer entity grounding.
+export interface ConsultFaqItem {
+  q: string;
+  a: string;
+}
+
+// /consult: the free intro call and paid sessions as a ProfessionalService
+// provided by the Person, plus FAQPage for the Q&As visible on the page.
+export const buildProfessionalServiceSchema = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${SITE_BASE_URL}/consult#service`,
+  name: 'Yanqing Jiang — AI agent systems consulting',
+  description: sanitizeText(
+    'Enterprise AI agent workflows, personal agent systems with durable memory, and hands-on training on the agentic stack. Start with a free 30-minute call.'
+  ),
+  url: `${SITE_BASE_URL}/consult`,
+  image: DEFAULT_OG_IMAGE,
+  email: 'hi@yanqing.app',
+  areaServed: 'Worldwide',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Seattle',
+    addressRegion: 'WA',
+    addressCountry: 'US',
+  },
+  founder: PERSON_REF,
+  provider: PERSON_REF,
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'AI agent systems, workflow automation, and agentic-stack training',
+    itemListElement: LANDING_SERVICE_SUMMARY.map((service) => ({
+      '@type': 'Offer',
+      ...(service.price !== undefined
+        ? { price: service.price, priceCurrency: service.priceCurrency ?? 'USD' }
+        : {}),
+      itemOffered: {
+        '@type': 'Service',
+        name: sanitizeText(service.name),
+        description: sanitizeText(service.description),
+        serviceType: sanitizeText(service.serviceType ?? service.name),
+      },
+    })),
+  },
+  potentialAction: {
+    '@type': 'ScheduleAction',
+    name: 'Book a free 30-minute call',
+    target: `${SITE_BASE_URL}/consult`,
+  },
+});
+
+export const buildConsultFaqSchema = (items: ConsultFaqItem[]) =>
+  buildFaqSchema(items.map((item) => ({ question: item.q, answer: item.a })));
+
+// SoftwareSourceCode is emitted ONLY when the project links a real GitHub repo
+// (codeRepository). Concepts like "RAG" are not programming languages, so
+// technologies go to keywords, not programmingLanguage.
 const isGithubUrl = (value?: string) => {
   if (!value) return false;
   try {
@@ -269,84 +316,35 @@ const isGithubUrl = (value?: string) => {
 };
 
 export const buildSoftwareSchema = (project: Project) => {
-  const slug = project.canonicalId ?? project.id;
-  const description = sanitizeText(ensureDescription(project));
-  const resolvedImage =
-    toAbsoluteUrl(project.ogImage ?? project.coverUrl ?? project.imageUrl ?? DEFAULT_OG_IMAGE) ??
-    DEFAULT_OG_IMAGE;
   const codeRepository = isGithubUrl(project.link) ? toAbsoluteUrl(project.link) : undefined;
-
+  if (!codeRepository) return undefined;
+  const slug = project.canonicalId ?? project.id;
+  const url = projectCanonicalUrl(slug);
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
-    '@id': `${SITE_BASE_URL}/project/${slug}#source-code`,
-    name: sanitizeText(project.seoTitle ?? project.title),
-    description,
-    url: `${SITE_BASE_URL}/project/${slug}`,
-    image: resolvedImage,
-    datePublished: project.datePublished ?? LANDING_SEO.updatedTime,
-    dateModified: project.dateModified ?? LANDING_SEO.updatedTime,
-    programmingLanguage: sanitizeStringList(project.technologies),
-    softwareRequirements: sanitizeStringList(project.technologies),
-    ...(codeRepository ? { codeRepository } : {}),
-    author: {
-      '@id': `${SITE_BASE_URL}/#person`,
-    },
+    '@id': `${url}#source-code`,
+    name: sanitizeText(project.title),
+    description: sanitizeText(ensureDescription(project)),
+    url,
+    codeRepository,
+    ...projectDates(project),
+    author: PERSON_REF,
     keywords: sanitizeStringList(project.seoKeywords ?? project.serviceTags ?? project.technologies),
   };
 };
 
-export const buildSoftwareApplicationSchema = (project: Project) => {
-  const slug = project.canonicalId ?? project.id;
-  const description = sanitizeText(ensureDescription(project));
-  const resolvedImage =
-    toAbsoluteUrl(project.ogImage ?? project.coverUrl ?? project.imageUrl ?? DEFAULT_OG_IMAGE) ??
-    DEFAULT_OG_IMAGE;
-  const keywords = sanitizeStringList(project.seoKeywords ?? project.serviceTags ?? project.technologies);
-  const featureList = sanitizeStringList(project.serviceTags ?? project.technologies);
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    '@id': `${SITE_BASE_URL}/project/${slug}#software-application`,
-    name: sanitizeText(project.title),
-    alternateName: sanitizeText(project.seoTitle ?? project.title),
-    description,
-    url: `${SITE_BASE_URL}/project/${slug}`,
-    image: resolvedImage,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    author: {
-      '@id': `${SITE_BASE_URL}/#person`,
-    },
-    creator: {
-      '@id': `${SITE_BASE_URL}/#person`,
-    },
-    datePublished: project.datePublished ?? LANDING_SEO.updatedTime,
-    dateModified: project.dateModified ?? LANDING_SEO.updatedTime,
-    softwareRequirements: sanitizeStringList(project.technologies),
-    ...(featureList.length ? { featureList } : {}),
-    ...(keywords.length ? { keywords } : {}),
-  };
-};
-
-// Phase C — buildArticleSchema is the single highest-impact schema for AI
-// citation. 2026 research (digitalapplied, stackmatix): +73% AI selection rate
-// for explicit schema, +156% for multi-modal (text+image+video). Changes:
-//   - image now an ImageObject array with explicit dimensions (was bare URL)
-//   - VideoObject embed when project.videoUrl present
-//   - about + mentions promoted from string lists to typed Thing nodes
-//     (`project.about` falls back to serviceTags; `project.mentions` is
-//     opt-in canonical-entity list and replaces the prior incorrect use of
-//     statHighlights as mentions — those were metrics, not entities)
+// Project pages are case studies: one Article per page (no SoftwareApplication —
+// without offers/ratings it is not rich-result eligible and only produced GSC
+// "missing field" warnings, and it mislabeled Power BI work and a fortune app
+// as BusinessApplication software). Author and publisher are the Person @id.
 export const buildArticleSchema = (project: Project) => {
   const slug = project.canonicalId ?? project.id;
+  const url = projectCanonicalUrl(slug);
   const description = sanitizeText(ensureDescription(project));
   const headline = sanitizeText(project.seoTitle ?? `${project.title} | AI Systems Project`);
-  const authorName = sanitizeText(LANDING_SEO.author);
-  const resolvedImage =
-    toAbsoluteUrl(project.ogImage ?? project.coverUrl ?? project.imageUrl ?? DEFAULT_OG_IMAGE) ??
-    DEFAULT_OG_IMAGE;
+  const resolvedImage = projectOgImage(slug);
+  const { datePublished, dateModified } = projectDates(project);
 
   const imageObjects = [
     {
@@ -367,59 +365,41 @@ export const buildArticleSchema = (project: Project) => {
         description,
         thumbnailUrl: videoThumb,
         contentUrl: videoUrl,
-        uploadDate: project.datePublished ?? LANDING_SEO.updatedTime,
+        uploadDate: datePublished,
         ...(project.videoDurationISO ? { duration: project.videoDurationISO } : {}),
       }
     : undefined;
 
   const aboutThings = toThingList(project.about ?? project.serviceTags ?? []);
   const mentionThings = toThingList(project.mentions ?? []);
+  const keywords = sanitizeStringList(project.seoKeywords ?? project.technologies);
 
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    '@id': `${url}#article`,
     headline,
     description,
-    author: {
-      '@type': 'Person',
-      name: authorName,
-      url: SITE_BASE_URL,
-      sameAs: LANDING_SEO.sameAs ?? DEFAULT_SAME_AS,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: sanitizeText(SITE_NAME),
-      url: SITE_BASE_URL,
-      logo: {
-        '@type': 'ImageObject',
-        url: DEFAULT_OG_IMAGE,
-      },
-    },
-    mainEntityOfPage: `${SITE_BASE_URL}/project/${slug}`,
+    url,
+    inLanguage: 'en',
+    author: personRef(),
+    publisher: personRef(),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     image: imageObjects,
     ...(videoObject ? { video: videoObject } : {}),
-    datePublished: project.datePublished ?? LANDING_SEO.updatedTime,
-    dateModified: project.dateModified ?? LANDING_SEO.updatedTime,
+    datePublished,
+    dateModified,
+    ...(keywords.length ? { keywords } : {}),
     ...(aboutThings.length ? { about: aboutThings } : {}),
     ...(mentionThings.length ? { mentions: mentionThings } : {}),
   };
 };
 
+// Home: WebSite + OfferCatalog + SiteNavigationElement. The Dataset block was
+// removed (business metrics are not a dataset and drew GSC Dataset warnings);
+// FAQPage stays off the landing page.
 export const buildLandingSchemas = (
   projects: Project[],
   navigation: NavigationDefinition[],
-  // FAQPage schema intentionally NOT included on landing per Tw93 GEO playbook
-  // (2026-05-03): Princeton/IIT Delhi GEO research finds pure FAQ format hurts
-  // AI citations. The faqItems param is accepted for backward compatibility but
-  // is not emitted into landing-page schemas. Use buildFaqSchema() directly only
-  // for non-landing routes (e.g. /ask) where FAQ-shape powers a product feature.
   _faqItems: FaqItem[] = []
-) => {
-  return [
-    buildWebsiteSchema(projects),
-    buildServiceCatalogSchema(),
-    buildSiteNavigationSchema(navigation),
-    buildStatsSchema(),
-  ];
-};
-
+) => [buildWebsiteSchema(projects), buildServiceCatalogSchema(), buildSiteNavigationSchema(navigation)];

@@ -1,10 +1,12 @@
 /**
  * File: prerender.mjs
  * Called from: npm run build (via npm run prerender)
- * Purpose: Pre-renders all static routes from the SSR bundle, generates sitemap.xml,
- *          and optionally pings search engines. Enables SEO crawling for SPA pages.
+ * Purpose: Pre-renders all static routes from the SSR bundle and generates
+ *          sitemap.xml, rss.xml and llms*.txt. Enables SEO crawling for SPA pages.
+ *          IndexNow is pinged after deploy by scripts/indexnow-ping.mjs.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -98,8 +100,11 @@ for (const route of routes) {
   const deduped = dedupeHeadTags(withHead);
   const withAppHtml = replaceRootDivContents(deduped, html);
 
-  const outputRelative =
-    route === '/' ? 'index.html' : path.join(route.replace(/^\//, ''), 'index.html');
+  // `/consult` -> consult.html (not consult/index.html). Cloudflare Pages then
+  // serves the no-slash URL with 200 and 308s `/consult/` -> `/consult`, which
+  // matches the canonicals, sitemap and internal links. With route/index.html
+  // every canonical URL 308-redirected to its trailing-slash twin.
+  const outputRelative = route === '/' ? 'index.html' : `${route.replace(/^\//, '')}.html`;
   const outputPath = path.join(distDir, outputRelative);
 
   await mkdir(path.dirname(outputPath), { recursive: true });
@@ -110,21 +115,39 @@ for (const route of routes) {
 
 const { pages, projects } = getSitemapEntries();
 const allEntries = [...pages, ...projects];
-const today = new Date().toISOString().split('T')[0];
+const repoRoot = path.resolve(__dirname, '..');
+
+// Real lastmod only. Entries without a content date use the last git commit
+// touching their source files; if git history is unavailable (shallow clone),
+// lastmod is omitted rather than faked with the build date — Google ignores
+// lastmod site-wide once it proves unreliable. CI checks out full history.
+const gitLastModified = (files) => {
+  if (!files?.length) return undefined;
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cI', '--', ...files], {
+      cwd: repoRoot,
+      encoding: 'utf-8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return out || undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 const formatDate = (value) => {
-  if (!value) return today;
+  if (!value) return undefined;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return today;
+  if (Number.isNaN(date.getTime())) return undefined;
   return date.toISOString().split('T')[0];
 };
 
-const buildUrlEntry = ({ loc, lastModified, changefreq, priority }) => {
-  const pieces = [
-    `  <url>`,
-    `    <loc>${loc}</loc>`,
-    `    <lastmod>${formatDate(lastModified)}</lastmod>`,
-  ];
+const buildUrlEntry = ({ loc, lastModified, sourceFiles, changefreq, priority }) => {
+  const lastmod = formatDate(lastModified ?? gitLastModified(sourceFiles));
+  const pieces = [`  <url>`, `    <loc>${loc}</loc>`];
+  if (lastmod) {
+    pieces.push(`    <lastmod>${lastmod}</lastmod>`);
+  }
 
   if (changefreq) {
     pieces.push(`    <changefreq>${changefreq}</changefreq>`);
@@ -146,7 +169,7 @@ const buildUrlSet = (entries) => [
 
 const sitemapXml = buildUrlSet(allEntries);
 
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = repoRoot;
 // Phase A — write only to dist/ (the deploy target). Previously this also wrote to
 // public/sitemap.xml, but Vite copies public/* into dist/* before prerender runs,
 // which meant the public/ copy was overwritten by us on every build and kept showing
@@ -185,69 +208,7 @@ try {
   console.warn('llms.txt generation failed (continuing build):', err);
 }
 
-const siteOrigin = pages[0] ? `${new URL(pages[0].loc).origin}/` : 'https://yanqing.app/';
-const sitemapUrl = new URL('sitemap.xml', siteOrigin).toString();
-
-if (process.env.PING_SITEMAPS === '1') {
-  const endpoints = [
-    `https://www.google.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`,
-    `https://www.bing.com/ping?sitemap=${encodeURIComponent(sitemapUrl)}`,
-  ];
-
-  await Promise.all(
-    endpoints.map(async (endpoint) => {
-      try {
-        const response = await fetch(endpoint, { method: 'GET' });
-        if (!response.ok) {
-          console.warn(`Sitemap ping failed for ${endpoint}: ${response.status}`);
-        } else {
-          console.log(`Sitemap ping succeeded for ${endpoint}`);
-        }
-      } catch (error) {
-        console.warn(`Sitemap ping threw for ${endpoint}`, error);
-      }
-    })
-  );
-}
-
-// ---- IndexNow ping (Bing / Copilot / Perplexity / Yandex) ----
-// Per Tw93 GEO playbook (2026-05-03): IndexNow lets Bing pick up new pages
-// in minutes instead of waiting for crawlers. Bing's index powers Copilot,
-// DuckDuckGo, Yahoo, and feeds many AI search systems.
-//
-// Set INDEXNOW_KEY in CI/env. The matching key file MUST exist at
-// public/<INDEXNOW_KEY>.txt with the key as its content. Generate a key at
-// https://www.bing.com/indexnow.
-//
-// Skipped silently if INDEXNOW_KEY is unset (e.g. local dev builds).
-if (process.env.INDEXNOW_KEY) {
-  const indexNowKey = process.env.INDEXNOW_KEY;
-  const host = new URL(siteOrigin).host;
-  const keyLocation = `${siteOrigin}${indexNowKey}.txt`;
-
-  // Send all sitemap URLs. IndexNow accepts up to 10,000 URLs per request.
-  const urlList = allEntries.map((entry) => entry.loc);
-
-  try {
-    const response = await fetch('https://api.indexnow.org/indexnow', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      body: JSON.stringify({
-        host,
-        key: indexNowKey,
-        keyLocation,
-        urlList,
-      }),
-    });
-    // IndexNow returns 200 (accepted) or 202 (queued) on success.
-    if (response.ok || response.status === 202) {
-      console.log(`IndexNow ping succeeded: ${urlList.length} URLs submitted (status ${response.status})`);
-    } else {
-      console.warn(`IndexNow ping returned ${response.status}: ${await response.text()}`);
-    }
-  } catch (error) {
-    console.warn('IndexNow ping threw:', error);
-  }
-} else {
-  console.log('IndexNow ping skipped (INDEXNOW_KEY not set).');
-}
+// Search-engine sitemap pings were removed: Google retired /ping in 2023 and
+// Bing's endpoint is gone. Discovery runs via robots.txt Sitemap:, Search
+// Console / Bing Webmaster, and IndexNow (scripts/indexnow-ping.mjs, run by
+// the deploy workflow after the new build is live).

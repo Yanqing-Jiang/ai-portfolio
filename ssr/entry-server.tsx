@@ -3,7 +3,8 @@ import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { AppRoutes } from '../App';
 import { PROJECT_DATA } from '../constants';
-import { LANDING_SEO, SITE_BASE_URL } from '../constants/seo';
+import { PROJECT_CANONICAL_PATHS, SITE_BASE_URL, projectCanonicalUrl } from '../constants/seo';
+import { FORTUNE_ROUTE_SLUGS } from '../lib/fortuneRoutes';
 import { allPosts, allTags } from '../lib/blog/mdx';
 
 export interface RenderResult {
@@ -11,12 +12,39 @@ export interface RenderResult {
   headTags: string;
 }
 
+// Fortune Agent screens that are real pages (own title + canonical via
+// FortuneHelmet). Result screens stay client-only (see public/_redirects).
+export const FORTUNE_PAGE_ROUTES = [
+  '/project/fortune-agent/explore',
+  ...Object.values(FORTUNE_ROUTE_SLUGS).map((slug) => `/project/fortune-agent/${slug}`),
+];
+
+// Prerendered but deliberately NOT in the sitemap: noindex pages (/meet,
+// tag facets, the legacy ming-engine screen), non-canonical duplicates
+// (/supreme-metric canonicalizes to /project/supreme-metric), and the thin
+// Fortune intake forms.
+export const NON_SITEMAP_ROUTES = new Set<string>([
+  '/supreme-metric',
+  '/meet',
+  '/project/ming-engine',
+  ...FORTUNE_PAGE_ROUTES,
+  ...allTags.map((tag) => `/blog/tag/${tag}`),
+]);
+
+// Every route written to dist/ as <route>.html by scripts/prerender.mjs.
+// Projects with a dedicated top-level page (PROJECT_CANONICAL_PATHS, e.g.
+// homer -> /homer) are not prerendered under /project/: _redirects 301s them.
 export const getRoutes = (): string[] => [
   '/',
   '/consult',
+  '/meet',
   '/homer',
   '/supreme-metric',
-  ...PROJECT_DATA.flatMap((year) => year.projects.map((project) => `/project/${project.id}`)),
+  ...PROJECT_DATA.flatMap((year) =>
+    year.projects.filter((project) => !PROJECT_CANONICAL_PATHS[project.id]).map((project) => `/project/${project.id}`)
+  ),
+  ...FORTUNE_PAGE_ROUTES,
+  '/project/ming-engine',
   '/blog',
   ...allPosts.map((post) => `/blog/${post.slug}`),
   ...allTags.map((tag) => `/blog/tag/${tag}`),
@@ -24,7 +52,10 @@ export const getRoutes = (): string[] => [
 
 interface SitemapUrl {
   loc: string;
+  /** Real content date when known. Omitted => prerender derives it from git. */
   lastModified?: string;
+  /** Repo paths whose last git commit dates this page (used when lastModified is absent). */
+  sourceFiles?: string[];
   changefreq?: string;
   priority?: number;
 }
@@ -36,50 +67,54 @@ const toIsoDate = (value?: string) => {
   return date.toISOString();
 };
 
+const newestPostDate = () =>
+  allPosts
+    .map((post) => toIsoDate(post.frontmatter.updatedAt ?? post.frontmatter.publishedAt))
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .pop();
+
 export const getSitemapEntries = (): { pages: SitemapUrl[]; projects: SitemapUrl[] } => {
+  // Projects whose canonical lives elsewhere (homer -> /homer) are listed once,
+  // under their canonical URL, in `pages`.
   const projects: SitemapUrl[] = PROJECT_DATA.flatMap((year) =>
-    year.projects.map((project) => ({
-      loc: `${SITE_BASE_URL}/project/${project.id}`,
-      lastModified: toIsoDate(project.dateModified ?? project.datePublished ?? LANDING_SEO.updatedTime),
-      changefreq: 'monthly',
-      priority: 0.85,
-    }))
+    year.projects
+      .filter((project) => !PROJECT_CANONICAL_PATHS[project.id])
+      .map((project) => ({
+        loc: projectCanonicalUrl(project.id),
+        lastModified: toIsoDate(project.dateModified ?? project.datePublished),
+        changefreq: 'monthly',
+        priority: 0.85,
+      }))
   );
 
   const pages: SitemapUrl[] = [
     {
       loc: `${SITE_BASE_URL}/`,
-      lastModified: toIsoDate(LANDING_SEO.updatedTime),
+      sourceFiles: ['components/LandingPageFlow.tsx', 'constants.ts', 'constants/seo.ts'],
       changefreq: 'weekly',
       priority: 1.0,
     },
     {
       loc: `${SITE_BASE_URL}/consult`,
+      sourceFiles: ['components/consulting'],
       changefreq: 'monthly',
       priority: 0.9,
     },
     {
       loc: `${SITE_BASE_URL}/homer`,
-      lastModified: toIsoDate('2026-07-06T00:00:00Z'),
+      sourceFiles: ['components/homer-lite'],
       changefreq: 'monthly',
       priority: 0.92,
     },
     {
-      loc: `${SITE_BASE_URL}/supreme-metric`,
-      lastModified: toIsoDate('2026-09-11T00:00:00Z'),
-      changefreq: 'monthly',
-      priority: 0.9,
-    },
-    {
       loc: `${SITE_BASE_URL}/blog`,
+      lastModified: newestPostDate(),
       changefreq: 'weekly',
       priority: 0.95,
     },
   ];
 
-  // Each post — only include posts whose canonical is the site itself.
-  // Mirrored posts (canonical → Medium) get crawled but with rel=canonical handed off,
-  // so we still include them in our sitemap to surface internal links.
   const blogPosts: SitemapUrl[] = allPosts.map((post) => ({
     loc: `${SITE_BASE_URL}/blog/${post.slug}`,
     lastModified: toIsoDate(post.frontmatter.updatedAt ?? post.frontmatter.publishedAt),
@@ -204,7 +239,7 @@ export const getLlmsCorpus = (): LlmsCorpus => {
       canonicalId: project.canonicalId,
       title: project.seoTitle ?? project.title,
       description: project.seoDescription ?? project.description,
-      url: `${SITE_BASE_URL}/project/${project.canonicalId ?? project.id}`,
+      url: projectCanonicalUrl(project.canonicalId ?? project.id),
       technologies: project.technologies ?? [],
       serviceTags: project.serviceTags ?? [],
       statHighlights: project.statHighlights ?? [],

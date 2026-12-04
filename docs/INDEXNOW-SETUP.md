@@ -2,27 +2,26 @@
 
 IndexNow notifies Bing (and any IndexNow-aware engine — DuckDuckGo, Yandex, Seznam, Naver) the moment we deploy new content, instead of waiting for the next crawl. Bing's index also powers Copilot, Perplexity's fallback, and many AI-search citations.
 
-## One-time setup
+## Setup (done 2026-12-04)
 
-1. Generate an API key at https://www.bing.com/indexnow (free; no Bing Webmaster account required, but we should set one up too).
-2. Drop the key in this `public/` directory as `<KEY>.txt` containing only the key string. Cloudflare Pages serves it at `https://yanqing.app/<KEY>.txt` — IndexNow uses this file to verify domain ownership on each request.
-3. Add the key to GitHub Actions secrets as `INDEXNOW_KEY`.
-4. In `.github/workflows/deploy.yml`, set `INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}` in the env for the build step.
+1. A random 32-hex key lives in `public/<KEY>.txt` (the file contains only the key). Cloudflare Pages serves it at `https://yanqing.app/<KEY>.txt`; IndexNow fetches it to verify ownership.
+2. The same key is the GitHub Actions secret `INDEXNOW_KEY`.
+3. `.github/workflows/deploy.yml` runs `node scripts/indexnow-ping.mjs` after `wrangler pages deploy`, so the key file and new pages are live before the ping.
+
+To rotate: generate a new key, replace the `public/*.txt` key file, and `gh secret set INDEXNOW_KEY` with the new value.
 
 ## How it fires
 
-`scripts/prerender.mjs` reads `process.env.INDEXNOW_KEY` after writing `sitemap.xml` and POSTs all URLs to `https://api.indexnow.org/indexnow`. Skipped silently in local dev when the env var is unset.
+`scripts/indexnow-ping.mjs` reads `dist/sitemap.xml`, confirms `https://yanqing.app/<KEY>.txt` serves the configured key, then POSTs every sitemap URL to `https://api.indexnow.org/indexnow`. It never fails the deploy. Skipped when `INDEXNOW_KEY` is unset.
 
 ## Verifying
 
 After a deploy:
-- Check the Actions log for `IndexNow ping succeeded: N URLs submitted`.
-- In Bing Webmaster Tools → IndexNow tab, you'll see the submission count.
-- New pages typically appear in Bing within minutes (vs hours/days from crawl).
+- The Actions log shows `IndexNow ping accepted: N URLs (status 200|202)`.
+- Bing Webmaster Tools → IndexNow shows the submission count.
 
 ## Reference
 
 - IndexNow protocol: https://www.indexnow.org/documentation
 - Bing's IndexNow guide: https://www.bing.com/indexnow
 
-This file is informational and is fine to deploy publicly.

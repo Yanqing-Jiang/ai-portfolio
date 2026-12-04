@@ -3,16 +3,14 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import type { BlogPost } from '../../lib/blog/mdx';
 import { buildFaqSchema } from '../../constants/structuredData';
-
-const SITE = 'https://yanqing.app';
-const SITE_NAME = 'Yanqing Jiang';
-const TWITTER_HANDLE = '@yanqing_j';
-const PERSON_SAMEAS = [
-  'https://medium.com/@yanqing_j',
-  'https://www.linkedin.com/in/yanqingjiang/',
-  'https://twitter.com/yanqing_j',
-  'https://github.com/Yanqing-Jiang',
-];
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SAME_AS,
+  DEFAULT_TWITTER_HANDLE as TWITTER_HANDLE,
+  PERSON_ID,
+  SITE_BASE_URL as SITE,
+  SITE_NAME,
+} from '../../constants/seo';
 
 /** Pretty labels for tags shown in user-facing places (article:section etc.). */
 const TAG_LABELS: Record<string, string> = {
@@ -47,9 +45,8 @@ interface Props {
  *   - Self-canonical by default. Imported Medium posts no longer set
  *     `canonical: 'https://medium.com/...'`. Sending Google to Medium would
  *     bleed all of yanqing.app's link equity to medium.com — opposite of what
- *     we want. The Medium URL lives in `mediumUrl` and is referenced via
- *     `sameAs` on the Author, which tells Google "same entity" without
- *     transferring authority.
+ *     we want. The Medium URL lives in `mediumUrl` (used for the on-page
+ *     "also on Medium" note) and is not emitted in the JSON-LD.
  *   - Title pattern: "Title | <PrimaryTag> — Yanqing Jiang" gives the SERP
  *     row a topic chip Google often promotes to a sitelink.
  *   - article:section uses the human-readable label for the LEAD tag (the one
@@ -65,7 +62,7 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
   const { frontmatter, slug, readingMinutes, wordCount } = post;
   const url = `${SITE}/blog/${slug}`;
   const ogImage = absoluteUrl(
-    frontmatter.ogImage ?? frontmatter.hero?.src ?? '/og-default.png'
+    frontmatter.ogImage ?? frontmatter.hero?.src ?? DEFAULT_OG_IMAGE
   );
   const datePublished = new Date(frontmatter.publishedAt).toISOString();
   const dateModified = frontmatter.updatedAt
@@ -89,21 +86,30 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
     dateModified,
     inLanguage: 'en',
     articleSection: sectionLabel,
+    // One Person entity site-wide: @id + the shared DEFAULT_SAME_AS list.
     author: {
       '@type': 'Person',
+      '@id': PERSON_ID,
       name: SITE_NAME,
-      url: SITE,
-      sameAs: PERSON_SAMEAS,
+      url: `${SITE}/`,
+      sameAs: DEFAULT_SAME_AS,
     },
     publisher: {
       '@type': 'Person',
+      '@id': PERSON_ID,
       name: SITE_NAME,
-      url: SITE,
+      url: `${SITE}/`,
       logo: {
         '@type': 'ImageObject',
         url: `${SITE}/favicon-512.png`,
       },
     },
+    // yanqing.app is the original: url, @id and mainEntityOfPage all point at
+    // the yanqing.app URL. The Medium copy is a syndicated duplicate (its
+    // canonical link is being set to this URL), so it is NOT advertised as
+    // Article.sameAs — that told engines the Medium URL was the same work and
+    // helped it outrank this page.
+    '@id': `${url}#article`,
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': url,
@@ -112,10 +118,6 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
     wordCount,
     timeRequired: `PT${readingMinutes}M`,
     url,
-    // If this is a mirror, advertise the Medium copy as a related work — but
-    // keep canonical local. Search engines treat `sameAs` on Article as "same
-    // content elsewhere" without redirecting authority.
-    ...(frontmatter.mediumUrl ? { sameAs: [frontmatter.mediumUrl] } : {}),
   };
 
   // ---- JSON-LD: BreadcrumbList ----
@@ -123,7 +125,7 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
       { '@type': 'ListItem', position: 2, name: 'Field Notes', item: `${SITE}/blog` },
       { '@type': 'ListItem', position: 3, name: frontmatter.title, item: url },
     ],

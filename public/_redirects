@@ -1,2 +1,34 @@
-/project/*    /project/:splat/index.html   200
-/*            /index.html                  200
+# Cloudflare Pages redirects/rewrites. First match wins.
+# Prerendered pages are served as <route>.html (scripts/prerender.mjs), so
+# /consult etc. return 200 directly. Unknown paths fall through to 404.html
+# (a real 404 with noindex) — there is deliberately NO `/* /index.html 200`
+# catch-all, which turned every unknown URL into a soft-404 copy of home.
+
+# --- Legacy jiangyanqing.com portfolio URLs (still indexed by Brave) ---
+/portfolio/global-inventory-dashboard           /project/global-inventory-dashboard   301
+/portfolio/global-inventory-dashboard/          /project/global-inventory-dashboard   301
+/portfolio/machine-learning-forecasting-visual  /project/time-series-forecasting-pre  301
+/portfolio/machine-learning-forecasting-visual/ /project/time-series-forecasting-pre  301
+/portfolio/all-in-one-supplier-review-system    /project/supplier-review-system       301
+/portfolio/all-in-one-supplier-review-system/   /project/supplier-review-system       301
+/portfolio/capex-project-tracker                /project/capex-project-tracker        301
+/portfolio/capex-project-tracker/               /project/capex-project-tracker        301
+/portfolio/all-in-one-engagement-intake         /project/engagement-intake-pre        301
+/portfolio/all-in-one-engagement-intake/        /project/engagement-intake-pre        301
+/portfolio                                      /                                     301
+/portfolio/*                                    /                                     301
+
+# --- One canonical per product ---
+/project/homer   /homer  301
+/project/homer/  /homer  301
+
+# --- Client-only routes (rendered in the browser; not prerendered) ---
+# Fortune result screens + ask-demo experiments reuse a prerendered Fortune
+# page as the shell; FortuneHelmet marks them noindex once the app mounts.
+/project/fortune-agent/ask-demo     /project/fortune-agent/explore  200
+/project/fortune-agent/ask-demo/*   /project/fortune-agent/explore  200
+/project/fortune-agent/:fn/*        /project/fortune-agent/:fn      200
+/auth/*                             /                               200
+
+# /book/* (pages left by a previous owner of the domain) answer 410 Gone from
+# functions/book/[[path]].ts — _redirects cannot emit 410.

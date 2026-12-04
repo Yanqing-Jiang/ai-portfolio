@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
+import { ConsultHelmet } from './ConsultHelmet';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Clock, Loader2, CheckCircle2 } from 'lucide-react';
@@ -12,7 +13,6 @@ import { IntakeChat, type Brief } from './IntakeChat';
 import { MyBookingsSection } from './MyBookingsSection';
 import { authService, type AuthState } from '@/services/auth';
 import { configService } from '@/services/config';
-import { DEFAULT_OG_IMAGE } from '@/constants/seo';
 import { getAttribution } from '@/lib/attribution';
 import { CONTACT_EMAIL } from '@/lib/offers';
 
@@ -423,21 +423,7 @@ export const ConsultingPage: React.FC = () => {
 
     return (
         <div className="min-h-[100dvh] bg-[#12110F] text-[#F1EADF] antialiased" style={{ colorScheme: 'dark' }}>
-            <Helmet>
-                <title>{seo.title}</title>
-                <meta name="description" content={seo.description} />
-                <meta property="og:type" content="website" />
-                <meta property="og:title" content="From Business Question to Action—Without a Dashboard" />
-                <meta property="og:description" content="See how agent systems turn business questions into SQL, charts, insights, and action—with humans in the loop." />
-                <meta property="og:url" content="https://yanqing.app/consult" />
-                <meta property="og:image" content={DEFAULT_OG_IMAGE} />
-                <meta property="og:image:width" content="1200" />
-                <meta property="og:image:height" content="630" />
-                <meta property="og:image:alt" content="AI agent system builder." />
-                <meta name="twitter:card" content="summary_large_image" />
-                <meta name="twitter:image" content={DEFAULT_OG_IMAGE} />
-                <link rel="canonical" href="https://yanqing.app/consult" />
-            </Helmet>
+            <ConsultHelmet title={seo.title} description={seo.description} faq={FAQ} />
 
             {/* Minimal nav back to landing */}
             <header className="sticky top-0 z-50 border-b border-[#37332E] bg-[#12110F]/90 backdrop-blur-md">

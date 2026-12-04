@@ -39,6 +39,7 @@ import {
 
 import { CITATION_GOLD, FLOW_ACCENTS, GLASS } from './designTokens';
 
+import { FortuneHelmet } from '../FortuneHelmet';
 // ---------------------------------------------------------------------------
 // Mock answer — same data feeds all three variants so they're comparable.
 // English-only by construction (no Chinese characters anywhere).
@@ -1453,11 +1454,18 @@ const AskDemoIndex: React.FC = () => {
 
 export const AskDemoPage: React.FC = () => {
     const { variant } = useParams<{ variant?: string }>();
-    if (variant === 'a') return <ConceptA />;
-    if (variant === 'b') return <ConceptB />;
-    if (variant === 'c') return <ConceptC />;
-    if (variant === 'd') return <ConceptD />;
-    return <AskDemoIndex />;
+    const concepts: Record<string, React.ReactElement> = {
+        a: <ConceptA />,
+        b: <ConceptB />,
+        c: <ConceptC />,
+        d: <ConceptD />,
+    };
+    return (
+        <>
+            <FortuneHelmet />
+            {(variant && concepts[variant]) || <AskDemoIndex />}
+        </>
+    );
 };
 
 export default AskDemoPage;

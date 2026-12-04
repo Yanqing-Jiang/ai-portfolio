@@ -1,12 +1,17 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
-import { SITE_BASE_URL } from '../constants/seo';
+import { SITE_BASE_URL, projectOgImage } from '../constants/seo';
 import { PROJECT_DATA } from '../constants';
 import ProjectExtras from './ProjectExtras';
 
 const SUPREME_METRIC = PROJECT_DATA.flatMap((y) => y.projects).find((p) => p.id === 'supreme-metric');
 
-const PAGE_URL = `${SITE_BASE_URL}/supreme-metric`;
+// One canonical per product: /project/supreme-metric carries the server-
+// rendered write-up; this route is an iframe shell around the static film
+// (public/embed/supreme-metric, itself noindex). It stays reachable for
+// visitors but hands ranking signals to the project page.
+const CANONICAL_URL = `${SITE_BASE_URL}/project/supreme-metric`;
+const OG_IMAGE = projectOgImage('supreme-metric');
 const EMBED_SRC = '/embed/supreme-metric/index.html';
 const TITLE = 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang';
 const DESCRIPTION =
@@ -24,13 +29,18 @@ const SupremeMetricPage: React.FC = () => (
     <Helmet>
       <title>{TITLE}</title>
       <meta name="description" content={DESCRIPTION} />
-      <link rel="canonical" href={PAGE_URL} />
+      <link rel="canonical" href={CANONICAL_URL} />
       <meta property="og:title" content="Supreme Metric — Metric governance for AI agents" />
       <meta property="og:description" content={DESCRIPTION} />
       <meta property="og:type" content="website" />
-      <meta property="og:url" content={PAGE_URL} />
-      <meta property="og:image" content={`${SITE_BASE_URL}/embed/supreme-metric/cover.png`} />
+      <meta property="og:url" content={CANONICAL_URL} />
+      <meta property="og:image" content={OG_IMAGE} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
       <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content="Supreme Metric — Metric governance for AI agents" />
+      <meta name="twitter:description" content={DESCRIPTION} />
+      <meta name="twitter:image" content={OG_IMAGE} />
       <meta name="theme-color" content="#000000" />
     </Helmet>
     <iframe

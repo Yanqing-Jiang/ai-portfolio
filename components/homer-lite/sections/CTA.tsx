@@ -11,7 +11,7 @@ import { HOMER_THEME } from '../theme';
 
 const LINKS = [
   { label: 'Email', href: 'mailto:jiangyanqing91@gmail.com' },
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yanqing-jiang/' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jiangyanqing/' },
 ];
 
 export const CTA: React.FC = () => (

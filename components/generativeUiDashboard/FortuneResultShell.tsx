@@ -42,6 +42,7 @@ import { PillarsTab } from './fortune/compatibility/PillarsTab';
 import { TopPicksTab } from './fortune/occasion/TopPicksTab';
 import { CalendarTab } from './fortune/occasion/CalendarTab';
 
+import { FortuneHelmet } from './FortuneHelmet';
 export interface FortuneResultShellProps {
   functionId: CanonicalFortuneFunction;
   onBack?: () => void;
@@ -286,6 +287,8 @@ export const FortuneResultShell: React.FC<FortuneResultShellProps> = ({
   );
 
   return (
+    <>
+    <FortuneHelmet />
     <FortuneAgentResultShell
       purpose={config.purpose}
       accentPrimary={accent.primary}
@@ -335,5 +338,6 @@ export const FortuneResultShell: React.FC<FortuneResultShellProps> = ({
         </AnimatePresence>
       )}
     </FortuneAgentResultShell>
+    </>
   );
 };

@@ -12,6 +12,10 @@ jobs:
       deployments: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: prerender dates sitemap <lastmod> from the last
+          # commit touching each page's source files.
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -39,3 +43,10 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy dist --project-name=ai-portfolio --branch=main --commit-hash=${{ github.sha }}
+
+      # IndexNow (Bing, Copilot, DuckDuckGo, Yandex): submit sitemap URLs once
+      # the build is live. Never fails the job.
+      - name: IndexNow ping
+        run: node scripts/indexnow-ping.mjs dist/sitemap.xml
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

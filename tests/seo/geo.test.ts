@@ -24,8 +24,14 @@ import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 
 import { PROJECT_DATA } from '../../constants';
 import { allPosts, allTags } from '../../lib/blog/mdx';
-import { SITE_BASE_URL } from '../../constants/seo';
+import { DEFAULT_SAME_AS, PERSON_ID, PROJECT_CANONICAL_PATHS, SITE_BASE_URL } from '../../constants/seo';
 import {
+  buildLandingSchemas,
+  buildPersonSchema,
+  buildProfessionalServiceSchema,
+} from '../../constants/structuredData';
+import {
+  NON_SITEMAP_ROUTES,
   getRoutes,
   getSitemapEntries,
   getLlmsCorpus,
@@ -40,13 +46,13 @@ const DIST_LLMS_FULL = path.join(REPO_ROOT, 'dist', 'llms-full.txt');
 // 1. Sitemap completeness
 // --------------------------------------------------------------------------
 describe('sitemap completeness', () => {
-  it('contains every prerenderable route except tag pages', () => {
+  it('contains every prerenderable route except NON_SITEMAP_ROUTES', () => {
     const { pages, projects } = getSitemapEntries();
     const sitemapLocs = new Set([...pages, ...projects].map((entry) => entry.loc));
 
-    // /blog/tag/* are intentionally excluded from the sitemap (low-value
-    // facet pages); every other route in getRoutes() must show up.
-    const prerenderable = getRoutes().filter((r) => !r.startsWith('/blog/tag/'));
+    // Tag facets, noindex pages and non-canonical duplicates are excluded;
+    // every other route in getRoutes() must show up.
+    const prerenderable = getRoutes().filter((r) => !NON_SITEMAP_ROUTES.has(r));
 
     for (const route of prerenderable) {
       const fullUrl = route === '/' ? `${SITE_BASE_URL}/` : `${SITE_BASE_URL}${route}`;
@@ -63,7 +69,21 @@ describe('sitemap completeness', () => {
 
   it('emits one sitemap entry per project (no canonicalId collisions accidentally splitting)', () => {
     const { projects } = getSitemapEntries();
-    expect(projects.length).toBe(PROJECT_DATA.flatMap((y) => y.projects).length);
+    const withOwnPage = PROJECT_DATA.flatMap((y) => y.projects).filter((p) => !PROJECT_CANONICAL_PATHS[p.id]);
+    expect(projects.length).toBe(withOwnPage.length);
+  });
+
+  it('never lists a URL twice, a trailing-slash URL, or a redirected /project/<id>', () => {
+    const { pages, projects } = getSitemapEntries();
+    const locs = [...pages, ...projects].map((e) => e.loc);
+    expect(new Set(locs).size).toBe(locs.length);
+    for (const loc of locs) {
+      if (loc !== `${SITE_BASE_URL}/`) expect(loc.endsWith('/'), loc).toBe(false);
+    }
+    for (const id of Object.keys(PROJECT_CANONICAL_PATHS)) {
+      expect(locs).not.toContain(`${SITE_BASE_URL}/project/${id}`);
+      expect(getRoutes()).not.toContain(`/project/${id}`);
+    }
   });
 });
 
@@ -99,11 +119,12 @@ describe('Helmet injection — project pages', () => {
     expect(linkHtml).toContain(`${SITE_BASE_URL}/project/${slug}`);
   });
 
-  it('emits at least 3 JSON-LD blocks (Article + Software + Breadcrumb)', () => {
+  it('emits Article + Breadcrumb JSON-LD and no SoftwareApplication', () => {
     const helmet = renderHelmet(React.createElement(ProjectHelmet, { project: sampleProject }));
     const scriptHtml = helmet?.script?.toString() ?? '';
     const ldBlocks = scriptHtml.match(/application\/ld\+json/g) ?? [];
-    expect(ldBlocks.length).toBeGreaterThanOrEqual(3);
+    expect(ldBlocks.length).toBeGreaterThanOrEqual(2);
+    expect(scriptHtml).not.toContain('SoftwareApplication');
   });
 });
 
@@ -155,7 +176,7 @@ describe('JSON-LD shape validity', () => {
     const helmet = renderHelmet(React.createElement(ProjectHelmet, { project: sampleProject }));
     const scriptHtml = helmet?.script?.toString() ?? '';
     const blocks = extractJsonLdBlocks(scriptHtml) as Array<Record<string, unknown>>;
-    expect(blocks.length).toBeGreaterThanOrEqual(3);
+    expect(blocks.length).toBeGreaterThanOrEqual(2);
     for (const b of blocks) {
       expect(b['@context']).toBe('https://schema.org');
       expect(allowedTypes.has(String(b['@type']))).toBe(true);
@@ -195,7 +216,35 @@ describe('JSON-LD shape validity', () => {
     const article = blocks.find((b) => b['@type'] === 'Article');
     expect(article).toBeTruthy();
     expect(article!.headline).toBe(samplePost.frontmatter.title);
-    expect(article!.url).toContain(`/blog/${samplePost.slug}`);
+    expect(article!.url).toBe(`${SITE_BASE_URL}/blog/${samplePost.slug}`);
+    expect(article!.mainEntityOfPage['@id']).toBe(`${SITE_BASE_URL}/blog/${samplePost.slug}`);
+    expect(JSON.stringify(article)).not.toContain('medium.com/@yanqing_j/');
+    expect(article!.author['@id']).toBe(PERSON_ID);
+  });
+});
+
+describe('entity + site-level schema', () => {
+  it('Person: one @id, the shared sameAs list, P&G as current employer only', () => {
+    const person = buildPersonSchema() as Record<string, any>;
+    expect(person['@id']).toBe(PERSON_ID);
+    expect(person.sameAs).toEqual(DEFAULT_SAME_AS);
+    expect(person.worksFor.name).toBe('Procter & Gamble');
+    expect(person.alumniOf).toBeUndefined();
+    const linkedIn = DEFAULT_SAME_AS.filter((u) => u.includes('linkedin.com'));
+    expect(linkedIn).toEqual(['https://www.linkedin.com/in/jiangyanqing/']);
+  });
+
+  it('home schemas carry no Dataset and no SearchAction', () => {
+    const json = JSON.stringify(buildLandingSchemas(PROJECT_DATA.flatMap((y) => y.projects), []));
+    expect(json).not.toContain('"Dataset"');
+    expect(json).not.toContain('SearchAction');
+  });
+
+  it('/consult ProfessionalService is provided by the Person @id', () => {
+    const svc = buildProfessionalServiceSchema() as Record<string, any>;
+    expect(svc['@type']).toBe('ProfessionalService');
+    expect(svc.provider['@id']).toBe(PERSON_ID);
+    expect(svc.url).toBe(`${SITE_BASE_URL}/consult`);
   });
 });
 

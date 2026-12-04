@@ -55,7 +55,6 @@ export default defineConfig(({ isSsrBuild }) => ({
           manualChunks: {
             'vendor-react': ['react', 'react-dom', 'react-router-dom'],
             'vendor-framer': ['framer-motion'],
-            'vendor-echarts': ['echarts', 'echarts-for-react'],
           },
         },
       },
