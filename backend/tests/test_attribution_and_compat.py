@@ -94,3 +94,20 @@ def test_read_credentials_uses_separate_client_keys(monkeypatch, tmp_path):
     monkeypatch.setenv("GOOGLE_OAUTH_CLIENT_KEYS_PATH", str(ro_dir / "gcp-oauth.keys.json"))
     info = google_oauth.read_credentials_info(token_dir / "credentials.json")
     assert info["client_id"] == "cid" and info["client_secret"] == "cs"
+
+
+@pytest.mark.parametrize("model_name", ["IntakeBriefRequest", "BookingCheckoutRequest", "FreeConsultRequest"])
+def test_oversized_attribution_is_truncated_never_422(model_name):
+    """A long referrer/UTM must never break an intake or booking request."""
+    import main
+
+    base = {
+        "IntakeBriefRequest": {"session": "s"},
+        "BookingCheckoutRequest": {"session_type": "30", "slot_start": "2030-01-01T10:00:00-08:00",
+                                   "name": "A", "email": "a@example.com"},
+        "FreeConsultRequest": {"slot_start": "2030-01-01T10:00:00-08:00", "name": "A", "email": "a@example.com"},
+    }[model_name]
+    huge = {name: "https://example.com/?q=" + "z" * 20000 for name in ATTRIBUTION_COLUMNS}
+    req = getattr(main, model_name).model_validate({**base, **huge})  # must not raise
+    for name in ATTRIBUTION_COLUMNS:
+        assert len(getattr(req, name)) == ATTRIBUTION_CAPS[name]
