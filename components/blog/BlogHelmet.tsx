@@ -48,7 +48,8 @@ interface Props {
  *     we want. The Medium URL lives in `mediumUrl` (used for the on-page
  *     "also on Medium" note) and is not emitted in the JSON-LD.
  *   - Title pattern: "Title | <PrimaryTag> — Yanqing Jiang" gives the SERP
- *     row a topic chip Google often promotes to a sitelink.
+ *     row a topic chip Google often promotes to a sitelink. Segments are
+ *     dropped when the full title would exceed 60 chars.
  *   - article:section uses the human-readable label for the LEAD tag (the one
  *     shown in the on-page "Field Notes · X" eyebrow), so social embeds and
  *     Google's category attribution match what the user sees.
@@ -131,10 +132,13 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
     ],
   };
 
-  // SEO-friendly title: Title | Topic — Yanqing Jiang (≤ ~70 chars when possible).
-  const browserTitle = leadTag
-    ? `${frontmatter.title} | ${tagLabel(leadTag)} — ${SITE_NAME}`
-    : `${frontmatter.title} — ${SITE_NAME}`;
+  // SEO-friendly title: the longest of "Title | Topic — Yanqing Jiang",
+  // "Title — Yanqing Jiang" or "Title" that fits in 60 chars.
+  const titleCandidates = [
+    ...(leadTag ? [`${frontmatter.title} | ${tagLabel(leadTag)} — ${SITE_NAME}`] : []),
+    `${frontmatter.title} — ${SITE_NAME}`,
+  ];
+  const browserTitle = titleCandidates.find((t) => t.length <= 60) ?? frontmatter.title;
 
   return (
     <Helmet>

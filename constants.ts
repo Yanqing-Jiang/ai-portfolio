@@ -40,7 +40,7 @@ The landing page shows the problem and the answer as two short films. The repo i
         coverUrl: '/embed/supreme-metric/cover.png',
         imageUrl: '/embed/supreme-metric/cover.png',
         ogImage: 'https://yanqing.app/embed/supreme-metric/cover.png',
-        seoTitle: 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang',
+        seoTitle: 'Supreme Metric — Governed Metric Topology | Yanqing Jiang',
         seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer.',
         seoKeywords: [
           'metric governance',
@@ -295,7 +295,7 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         ogImage: '/og/linkedin-photo.jpg',
         videoUrl: '/media/3-photo-rotate.mp4',
         posterUrl: '/media/3-photo-rotate-poster.webp',
-        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing | Yanqing Jiang',
+        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing',
         seoDescription:
           'Upload a portrait, choose an executive style, and generate a LinkedIn-ready headshot with FastAPI + Gemini image editing and transparent prompts.',
         seoKeywords: [
@@ -333,7 +333,7 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero.webm',
         posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
-        seoTitle: 'Conversational Analytics Agent | Claude Tool Use + SQL + Charts | Yanqing Jiang',
+        seoTitle: 'Conversational Analytics Agent | Claude + SQL + Charts',
         seoDescription:
           'Conversational analytics agent that clarifies intent, queries a Postgres financial dataset, generates SQL and charts, and delivers analyst-grade explanations with traceable steps.',
         seoKeywords: [
@@ -463,7 +463,7 @@ Time Series: Quarterly financial data
         coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
-        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming Insights',
+        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming',
         seoDescription:
           'Streaming SQL copilot that pairs LangGraph orchestration with Supabase analytics to generate charts, commentary, and comparisons for semiconductor tickers in real time.',
         seoKeywords: [
@@ -618,7 +618,7 @@ This production-grade web application automates the invoice validation and match
         ],
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/David%20Goggins.png',
         coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Goggins%20GPT%20Diagram',
-        seoTitle: 'Goggins GPT | Motivational Companion with Gemini + ElevenLabs',
+        seoTitle: 'Goggins GPT | Motivational Companion, Gemini + ElevenLabs',
         seoDescription:
           'Voice-enabled motivational companion that streams Gemini responses through ElevenLabs while toggling “Goggins Mode” prompts for no-excuse coaching.',
         seoKeywords: [
@@ -729,7 +729,7 @@ This production-grade web application automates the invoice validation and match
             </div>
           </div>
         </div>`,
-        seoTitle: 'Global Inventory Control Tower | Power BI & Dataflow Automation',
+        seoTitle: 'Global Inventory Control Tower | Power BI + Dataflows',
         seoDescription:
           'Power BI control tower consolidating 20+ regional inventory feeds, action cards, and Dataflow automation so leaders mitigate stock risks within minutes.',
         seoKeywords: [
@@ -894,7 +894,7 @@ This production-grade web application automates the invoice validation and match
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/BC-Approval-Flow2.png" alt="Business case approval flow" loading="lazy" />
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Power%20Automate.png" alt="Power Automate automation overview" loading="lazy" />
         </div>`,
-        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approval Automation',
+        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approvals',
         seoDescription:
           'Power Apps tracker that merges headers and line items, introduces shopping-cart style approvals, and feeds Power BI for capital planning alignment.',
         seoKeywords: [
@@ -948,7 +948,7 @@ This production-grade web application automates the invoice validation and match
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Business%20Case%20Approval%20Flow%20Chart.png" alt="Business case approval flow" loading="lazy" />
           <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/after-reject.png" alt="Post-rejection automation workflow" loading="lazy" />
         </div>`,
-        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules Automation',
+        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules',
         seoDescription:
           'Power Platform portal enforcing thousands of procurement business rules, orchestrating approvals, and syncing status to Power BI dataflows for 100–200 daily users.',
         seoKeywords: [
