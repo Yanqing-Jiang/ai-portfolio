@@ -321,7 +321,7 @@
 <p><strong>The memory that compounds.</strong> I mentioned a topic two weeks ago in a different context. Yesterday, Homer connected it to a new project unprompted — “You discussed this work before. Relevant here?” That was something amazing. And that’s what human assistants do after working with you for months.</p>
 <p><strong>The 24/7 event triggers.</strong> I watch less news now. I scroll Twitter less. I let Homer do it for me. He runs bird CLI to pull my timeline, summarizes what matters, recommends new people to follow based on my interests. Financial news that could affect my portfolio? Flagged before I wake up. Industry research on sectors I’m invested in? Compiled overnight. Earnings reports, Fed announcements, market shifts — Homer watches so I don’t have to doom-scroll. I went from “always checking” to “getting briefed.”</p>
 <p><strong>The migration to my own system.</strong> Clawdbot is incredible out of the box. But software is cheaper than ever to build. As you can see in my screenshot, I’m already having Homer build a customized version of himself — my own fork that I’m calling Homer permanently. Custom UI. Custom workflows. Design that matches how I actually think. I’m using an AI assistant to build a better AI assistant. But that’s the unlock. When your AI can modify itself based on your preferences, the gap between “tool” and “Second Brain” starts to close.</p>
-<h2 id="the-599-mac-mini-the-wrong-answer-everyones-giving"><a class="heading-anchor" href="#the-599-mac-mini-the-wrong-answer-everyones-giving">The $599 Mac Mini (the Wrong Answer Everyone’s Giving)</a></h2>
+<h2 id="do-you-really-need-a-599-mac-mini"><a class="heading-anchor" href="#do-you-really-need-a-599-mac-mini">Do You Really Need a $599 Mac Mini?</a></h2>
 <p>Here’s where the Mac Mini hype goes sideways.</p>
 <p>You don’t need a Mac Mini. A $5/month VPS works. Your old laptop works. The hardware isn’t the point.</p>
 <p><strong>The point is dedicated infrastructure.</strong></p>
@@ -350,11 +350,11 @@
 <p>Agentic analytics flips the script from “go find the data” to “here’s what changed, why, and what to do next.” The age of dashboard spelunking is over. The future is agentic, intent-aware, and outcome-driven.</p>
 <h2 id="dashboards-promised-a-cockpit-we-got-a-controlroom"><a class="heading-anchor" href="#dashboards-promised-a-cockpit-we-got-a-controlroom">Dashboards Promised a Cockpit; We Got a Control Room</a></h2>
 <p>Dashboards were sold as the pilot’s view — clean gauges, single truth, instant situational awareness. Reality feels like a control room with 10,000 blinking lights. You open 5 different tabs, chase conflicting numbers, and forget why you started. The medium (tiles and tables) ends up dictating the message (surface-level KPIs), and the “so what?” is buried.</p>
-<h2 id="the-real-problems-with-dashboards"><a class="heading-anchor" href="#the-real-problems-with-dashboards">The Real Problems with Dashboards</a></h2>
+<h2 id="what-is-actually-wrong-with-dashboards"><a class="heading-anchor" href="#what-is-actually-wrong-with-dashboards">What Is Actually Wrong with Dashboards?</a></h2>
 <p><em>Conflicting truths, endless scavenger hunts, and cognitive overload aren’t edge cases — they’re the default.</em></p>
 <p>“Self-service” tools multiplied artifacts without multiplying clarity. Metrics fractured across teams. Every SaaS app shipped its own analytics. BI success got measured in <em>output</em> (more dashboards!) instead of <em>outcomes</em> (better decisions). Old dashboards never die, new dashboards are coming to add more noise.</p>
 <p>And of course, at the end of the day, leadership will always offer this question: <strong><em>can we consolidate these dashboard together?</em></strong></p>
-<h2 id="what-changes-with-agentic-workflows"><a class="heading-anchor" href="#what-changes-with-agentic-workflows">What Changes with Agentic Workflows</a></h2>
+<h2 id="what-changes-when-agents-do-the-analysis"><a class="heading-anchor" href="#what-changes-when-agents-do-the-analysis">What Changes When Agents Do the Analysis?</a></h2>
 <p>Agents don’t show you where to look; they <em>look for you</em> — against governed sources and a shared semantic layer — then return a <strong>narrative + rationale</strong> along with numbers. Instead of “open 3 dashboards and connect the dots,” an agent clarifies intent, queries the right sources, explains <em>why</em> the metric moved, and proposes next actions — fast.</p>
 <p><strong>How agentic modes work (and why they beat dashboards):</strong></p>
 <ul>
@@ -409,10 +409,10 @@
 </ul>
 <p>You pick Barry every time, because you want someone who already knows the domain and just gets your tax done. You do not want someone reinventing the tax code from first principles on your return. Today’s agents behave like Mahesh: very smart, very flexible, but every task is a fresh improvisation. That looks impressive in a demo, but it is not what you want driving real workflows.</p>
 <p>An agent without the right context might write a deck whose style, structure, and logic change completely from run to run. Ask it to analyze data and it may choose methods or metric definitions you do not accept. The missing piece is not more “intelligence”; it is stable, encoded domain expertise that the agent can reuse and follow. Until you give it that, you are just rolling the dice with a very eloquent autocomplete.</p>
-<h2 id="what-skills-actuallymean"><a class="heading-anchor" href="#what-skills-actuallymean">What “Skills” Actually Mean</a></h2>
+<h2 id="what-are-skills-actually"><a class="heading-anchor" href="#what-are-skills-actually">What Are “Skills,” Actually?</a></h2>
 <p>Anthropic’s answer for “Skills” is not magic, it is folders full of SKILL.md files and related assets. In each SKILL.md you define when this skill should be triggered, what techniques and processes it should use, and what guardrails the agent must respect. Think of it as a compact onboarding manual for a specific task: how to create branded documents, how to process PDFs, how to run a particular workflow in your environment.</p>
 <p>Instead of dumping everything into one giant system prompt, you factor knowledge into skills that can be discovered and loaded on demand. The agent starts as a capable generalist, but once it pulls in the relevant SKILL.md, it becomes a disciplined specialist for that task. That is the difference between “do something smart with this data” and “run this exact, battle-tested playbook every time.”</p>
-<h2 id="how-im-using-skills-in-my-next-gen-analytics-agentproject"><a class="heading-anchor" href="#how-im-using-skills-in-my-next-gen-analytics-agentproject">How I’m Using Skills in My “Next Gen Analytics (Agent)” Project</a></h2>
+<h2 id="how-do-skills-work-in-a-real-analytics-agent"><a class="heading-anchor" href="#how-do-skills-work-in-a-real-analytics-agent">How Do Skills Work in a Real Analytics Agent?</a></h2>
 <p>I’ve started applying this pattern directly in my own “Next Gen Analytics (Agent)” project:<br/>
 <a href="https://yanqing.app/project/next-gen-analytics-agent">https://yanqing.app/project/next-gen-analytics-agent</a></p>
 <img src="https://yanqing.app/blog/dont-build-agents-build-skill/img-01.png" alt="" width="1024" height="850" loading="eager" fetchPriority="high" decoding="async"/>
@@ -491,7 +491,7 @@
 <li>Rerank → Scoring &amp; Sorting</li>
 </ul>
 <p>But real-world RAG requires you to master deeper challenges: prompt engineering, context assembly, and precise control of generative behavior.</p>
-<h2 id="eight-dimensions-to-separate-real-ai-engineers-fromhype"><a class="heading-anchor" href="#eight-dimensions-to-separate-real-ai-engineers-fromhype"><strong>Eight Dimensions to Separate Real AI Engineers from Hype</strong></a></h2>
+<h2 id="how-do-you-tell-a-real-ai-engineer-from-the-hype"><a class="heading-anchor" href="#how-do-you-tell-a-real-ai-engineer-from-the-hype"><strong>How Do You Tell a Real AI Engineer from the Hype?</strong></a></h2>
 <p>If you genuinely want to assess someone’s AI engineering depth, or simply want to study for AI engineering interviews, use this concise, practical checklist:</p>
 <p><strong>1️⃣ Design Patterns:</strong></p>
 <ul>

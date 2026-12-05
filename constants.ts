@@ -362,10 +362,75 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         id: 'agentic-trade-bot',
         relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'I built a multi-agent trading bot to find out how far autonomous agents could go with real money. One options trade returned 200%. I shut it down anyway, because the version that made that trade no longer had working guardrails. That is the more useful story.',
+          sections: [
+            {
+              heading: 'How was it built?',
+              paragraphs: [
+                'Inputs included Unusual Whales options flow and Morningstar news.',
+              ],
+              bullets: [
+                'Orchestrator: the central coordinator, built with LangGraph.',
+                'Quant agent: reads TradingView chart snapshots, computes technical indicators and issues signals.',
+                'Trend agent: gauges market momentum from SPY and QQQ.',
+                'Trade sizing agent: allocates capital and sets stops.',
+                'Function-calling agent: turns signals into orders, sent to Interactive Brokers every 5 minutes.',
+              ],
+            },
+            {
+              heading: 'What happened?',
+              paragraphs: [
+                'Phase 1 traded stock momentum. It made money, and still underperformed simply holding the S&P 500.',
+                'Phase 2 moved to options. The bot spotted a lower-high trend and weak fundamentals in SOUN, bought puts, and the trade returned 200%.',
+              ],
+            },
+            {
+              heading: 'Why did I shut it down?',
+              paragraphs: [
+                'The risk agents in Phase 1 were too conservative, so I removed them. Returns went up, and so did exposure, with nothing left in the system to stop it. I ended up overriding trades by hand to lock in profit and cap position size.',
+                'A system that needs a human watching every trade is not autonomous. So I turned it off.',
+              ],
+            },
+            {
+              heading: 'What is the lesson for business agents?',
+              bullets: [
+                'Guardrails are a component, not a tuning knob. If a risk check is too strict, fix its thresholds. Do not delete it.',
+                'Hard limits such as position size, exposure or spend belong in code the model cannot change.',
+                'Measure against the boring baseline. Phase 1 made money and still lost to an index fund.',
+                'One great outcome is not evidence that the system works.',
+              ],
+            },
+            {
+              heading: 'What comes next?',
+              paragraphs: [
+                'A hybrid: the discipline of Phase 1 with the upside of Phase 2, and risk limits enforced in code rather than by an agent that can be removed.',
+              ],
+            },
+          ],
+        },
+        faq: [
+          {
+            question: 'Why shut down a bot that made 200% on a trade?',
+            answer:
+              'Because the 200% came after the risk agents were removed. The bot had no safeguards left, needed manual overrides to lock in profit and limit exposure, and one good trade did not show the system was safe to run unattended.',
+          },
+          {
+            question: 'How was the trading bot built?',
+            answer:
+              'A LangGraph orchestrator coordinated a quant agent (chart snapshots and indicators), a trend agent (SPY/QQQ momentum), a trade sizing agent and a function-calling agent that sent orders to Interactive Brokers every 5 minutes, using Unusual Whales options flow and Morningstar news as inputs.',
+          },
+          {
+            question: 'What does this mean for agents in a business?',
+            answer:
+              'Keep guardrails as a first-class part of the system, put hard limits in code outside the model\'s reach, and judge the system against a simple baseline rather than its best result.',
+          },
+        ],
         title: 'Agentic Trading Bot',
         // Medium link first line so it appears on top of detail page
-        description: `I built an ambitious AI trading bot using LangGraph agents. In one trade, it achieved a jaw-dropping profit of 200%. But just as quickly, I had to pull the plug.\n\nFeel free to ask how I built it, why it worked so well, and the hard lessons that forced me to shut it down.\n\nhttps://medium.com/@yanqing_j/i-built-an-agentic-trading-bot-that-made-200-in-days-heres-why-i-shut-it-down-f9acae222ee5`,
-        cardDescription: 'I built an ambitious LLM trading bot that realized a 200% gain, then shut it down for safety.',
+        description: `I built a multi-agent trading bot with LangGraph. One options trade returned 200%. Then I shut it down, because removing its risk agents had left it without safeguards.\n\nAsk how it was built, what went wrong, and what the guardrails lesson means for agents in a business.\n\nhttps://medium.com/@yanqing_j/i-built-an-agentic-trading-bot-that-made-200-in-days-heres-why-i-shut-it-down-f9acae222ee5`,
+        cardDescription: 'A multi-agent trading bot that made 200% on one trade, and why I shut it down anyway: a guardrails lesson.',
         technologies: ['LangGraph', 'IBKR API', 'Unusual Whales', 'Morningstar', 'Agentic Framework'],
         systemInstruction: `You are the AI assistant for **Agentic Trade Bot**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and lessons learned.\n\n+--------------------\nEMBEDDED PROJECT DOC\n🔧 Tech Stack\nCore: Python, LangChain / LangGraph\nBroker: Interactive Brokers (IBKR) API for order routing\nData Feeds: TradingView chart snapshots, Unusual Whales option flow, Morningstar news\nAgents:\n• Orchestrator – central coordinator\n• Quant Agent – parses chart images, computes technical indicators, issues signals\n• Trend Agent – gauges macro momentum (SPY/QQQ)\n• Trade Sizing Agent – allocates capital & sets stops\n• Function-Calling Agent – converts signals to executable orders\nExecution: Orders sent to IBKR via Trade Execution module every 5 min.\n\n📘 Project Phases\nPhase 1 – Stock momentum trades. Profitable but underperformed SP500.\nPhase 2 – Options momentum trades. Achieved 200 % gain on SOUN puts by spotting lower-high trend & negative fundamentals.\n\n⚠️ Lessons Learned\n• Risk agents were too conservative → removed, but then system lacked safeguards.\n• Required manual overrides to lock profits and avoid over-exposure.\n• Next step: hybrid design blending discipline of Phase 1 with upside of Phase 2.\n+--------------------`,
         defaultPrompts: [
@@ -376,9 +441,9 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
         coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
-        seoTitle: 'Agentic Trading Bot | LangGraph + IBKR Automation',
+        seoTitle: 'Agentic Trading Bot | A Guardrails Lesson in Multi-Agent AI',
         seoDescription:
-          'LangGraph multi-agent trading bot connecting IBKR execution, Unusual Whales flow, and Morningstar insights to size trades and achieve a 200% supervised gain.',
+          'A LangGraph multi-agent trading bot on IBKR made 200% on one trade. Why I shut it down, and the guardrails lesson for business agents.',
         seoKeywords: [
           'agentic trading bot',
           'LangGraph automation',
@@ -393,7 +458,7 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         serviceTags: ['Agentic Trading', 'Automation', 'Risk Management'],
         linkText: 'Trading bot case study',
         statHighlights: [
-          'Delivered a 200% realized gain on SOUN puts before shutdown safeguards triggered',
+          'One SOUN put trade returned 200%; the bot was shut down once removing its risk agents left it without safeguards',
           'Combines quant, trend, sizing, and execution agents orchestrated through LangGraph',
         ],
         primaryMetricValue: {
@@ -412,6 +477,28 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         id: 'next-gen-analytics-sql',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi', 'dont-build-agents-build-skill'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'Version 1 of my analytics agent, from 2024: a LangGraph state machine that turns a question about seven semiconductor companies into SQL, a chart and a written analysis. It has since been replaced by the Claude tool-use version, Next Gen Analytics (Agents).',
+          sections: [
+            {
+              heading: 'How does it work?',
+              bullets: [
+                'Schema agent: maps the question to the available financial metrics.',
+                'SQL agent: writes PostgreSQL against a Supabase table of quarterly financials (29 statement items) for AMD, AVGO, INTC, MU, NVDA, QCOM and TXN.',
+                'ECharts agent: turns the result into an interactive chart.',
+                'Analysis agent: writes the financial interpretation.',
+                'Every step streams into a side panel, so you can watch the pipeline run. The model was GPT-4o-mini.',
+              ],
+            },
+            {
+              heading: 'What did version 1 teach me?',
+              paragraphs: [
+                'A fixed pipeline is fast when the question fits it and brittle when it does not. Ambiguous questions went straight to SQL with a guess. Version 2 added clarifying questions, memory and a tool-use loop that can rewrite its own query.',
+              ],
+            },
+          ],
+        },
         title: 'Next Gen Analytics (SQL)',
         description: `Real-time financial data analysis with direct SQL generation and execution.
 Streamlined workflow covering query analysis, SQL generation, chart creation, and insight delivery.
@@ -491,6 +578,69 @@ Time Series: Quarterly financial data
         id: 'llm-invoice-processor',
         relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'A P&G accounting team could not reliably validate customer invoices by hand. Item numbers rolled up into parent items, the evidence was spread across PDF, XLSX and XLSB files with one-to-many links between them, and millions of dollars in invoices sat delayed or unpaid because of mismatches. I built a production web app that reads every document, matches the line items, and hands back one report of what is wrong and how to fix it.',
+          sections: [
+            {
+              heading: 'What was broken?',
+              paragraphs: [
+                'Every invoice had to be checked against internal records. No two invoice layouts matched, parent-child item numbers had to be resolved before anything lined up, and a single invoice line could map to several records across different files.',
+                'Cross-referencing that by hand was slow and error-prone, and some combinations were simply impossible to check. The cost was concrete: mismatches meant invoices were paid late or not at all.',
+              ],
+            },
+            {
+              heading: 'How does it work?',
+              paragraphs: [
+                'Stack: Python, Flask, pandas, PyMuPDF, PyPDF2 and pyxlsb on the back end; HTML, Tailwind CSS and JavaScript on the front end; Azure Web Apps for hosting.',
+              ],
+              bullets: [
+                'Upload: analysts drop PDFs, XLSX and XLSB files into one session. Files land in Azure Blob Storage.',
+                'Extract: templates were out because the layouts never repeated. OpenAI function calling (via LangChain) turns each document into the same fixed JSON structure.',
+                'Match: ordinary code, not the model, matches items on custom IDs, scan amounts, date windows and data mappings, and handles duplicates and format mismatches.',
+                'Report: one button produces a CSV of matched, mismatched and ambiguous entries, with the fix for each discrepancy.',
+                'Rebates: a separate module checks overlapping rebate invoices with date-overlap detection, rebate variance and RSI unit validation.',
+              ],
+            },
+            {
+              heading: 'What changed?',
+              bullets: [
+                '1,000+ hours of manual validation removed every year.',
+                'Late payments down by roughly 90%.',
+                'Checks that were impossible by hand now run on every upload.',
+              ],
+            },
+            {
+              heading: 'Why did it work?',
+              paragraphs: [
+                'The LLM does exactly one job: turn messy documents into structured data. Everything after that, from matching to thresholds to the report, is plain, testable code. That split keeps the output auditable. Every flagged line traces back to a rule, not to a model\'s judgment.',
+              ],
+            },
+            {
+              heading: 'What would I build today?',
+              paragraphs: [
+                'The same split, with two additions: a set of known-good invoices that runs as an evaluation on every change, and an agent that drafts the fix for each mismatch for a person to approve. The matching rules stay in code.',
+              ],
+            },
+          ],
+        },
+        faq: [
+          {
+            question: 'What does the LLM Invoice Processor do?',
+            answer:
+              'It reads invoices and supporting files (PDF, XLSX, XLSB), extracts line items with OpenAI function calling, matches them against internal records on custom IDs, amounts, date windows and mappings, and outputs a CSV of matched, mismatched and ambiguous entries with suggested fixes.',
+          },
+          {
+            question: 'Why use function calling instead of templates?',
+            answer:
+              'None of the invoice documents followed a consistent layout, so template parsing kept breaking. Function calling makes the model return the same JSON schema whatever the layout, and the matching logic downstream stays deterministic.',
+          },
+          {
+            question: 'What was the impact?',
+            answer:
+              'It removes 1,000+ hours of manual validation a year and cut the late payment rate by roughly 90% for the P&G team that uses it.',
+          },
+        ],
         title: 'LLM Invoice Processor',
         description: `• Accounting team struggled to validate invoices with complex parent-child item numbers.\n• Millions of dollars in invoices were delayed or unpaid due to mismatches.\n\nResult:\n\n• Automates 1,000+ hours of manual work every year.\n• Dramatically reduces late payment rate by 90%.`,
         cardDescription: 'Automates 1,000 analyst hours and slashes late payments 90% with PDF-to-ledger reconciliation.',
@@ -566,8 +716,28 @@ This production-grade web application automates the invoice validation and match
         id: 'ask-my-resume',
         relatedPosts: ['i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
         cta: { offer: 'individual' },
+        caseStudy: {
+          summary:
+            'A 2023 retrieval-augmented (RAG) agent over my resume and project history. Recruiters could ask questions and get answers grounded in the actual documents. It is retired; this page documents how it worked.',
+          sections: [
+            {
+              heading: 'How did it work?',
+              bullets: [
+                'LangChain split every resume section and work sample into chunks and embedded them into a FAISS vector store.',
+                'Each question ran a similarity search and pulled the most relevant chunks.',
+                'The model wrote a short answer from those chunks only.',
+              ],
+            },
+            {
+              heading: 'What did it teach me?',
+              paragraphs: [
+                'Retrieval quality decides answer quality. The agent only ever sounded as good as the chunks it was handed, which is still the first thing I check in any RAG system.',
+              ],
+            },
+          ],
+        },
         title: 'Ask My Resume',
-        description: `• AI HR Agent powered by my full resume & project history that anyone can chat with freely.\n• Uses LangChain to embed every resume section & work sample into a vector store.\n• When a question arrives, the agent performs similarity search → retrieves the most relevant chunks → crafts a concise, evidence-based answer that advocates for my candidacy.\n• Result: interviewers get instant, accurate insights about my career and projects.`,
+        description: `• 2023 AI HR agent built on my full resume & project history (now retired).\n• Uses LangChain to embed every resume section & work sample into a vector store.\n• When a question arrives, the agent performs similarity search → retrieves the most relevant chunks → crafts a concise, evidence-based answer that advocates for my candidacy.\n• Result: interviewers got instant answers about my career and projects, grounded in the documents.`,
         cardDescription: '95% resume coverage answers recruiter questions with citations in seconds.',
         technologies: ['RAG', 'Vector Search', 'FAISS', 'Agent'],
         systemInstruction: "You are a portfolio guide for Yanqing's retired Ask My Resume project. Explain the historical RAG architecture and project outcomes using only the embedded project description. Do not claim access to a live resume index or private resume data.",
@@ -606,6 +776,27 @@ This production-grade web application automates the invoice validation and match
         id: 'goggins-gpt',
         relatedPosts: ['i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
         cta: { offer: 'individual' },
+        caseStudy: {
+          summary:
+            'A 2023 voice companion built as a counterpoint to AI-girlfriend apps. Instead of comfort, it delivers David Goggins-style, no-excuses motivation, out loud.',
+          sections: [
+            {
+              heading: 'How does it work?',
+              bullets: [
+                'React, Tailwind CSS and Framer Motion on the front end; FastAPI on the back end.',
+                'Gemini (via the Google GenAI SDK) writes the reply.',
+                'ElevenLabs multilingual-v2 turns it into speech, streamed back to the browser.',
+                'Goggins Mode swaps the system instruction and switches on voice playback.',
+              ],
+            },
+            {
+              heading: 'What did it teach me?',
+              paragraphs: [
+                'Persona is mostly a system prompt. One toggle swapped the instruction, and the same model became a different character. That is still the cheapest lever in agent design.',
+              ],
+            },
+          ],
+        },
         title: 'Goggins GPT',
         description: `Inspired by David Goggins and the surge of “AI companion” apps (Character AI).\n• Purpose: create a personal drill-sergeant that shouts no-excuse motivation on demand.\n• Voice: ElevenLabs multilingual-v2 model streams real-time TTS.\n• Click "Unleash Goggins Mode" to try it out!`,
         cardDescription: 'Hear Goggins motivate you in real time! Activate Goggins Mode to try!',
@@ -652,8 +843,28 @@ This production-grade web application automates the invoice validation and match
         id: 'research-gpt',
         relatedPosts: ['the-illusion-of-knowing-everyone-claims-to-understand-agents-rag', 'i-vibe-coded-an-ai-website-in-a-weekend-did-i-just-create-a-monster'],
         cta: { offer: 'training' },
+        caseStudy: {
+          summary:
+            'In 2022, before Perplexity, GPT-3.5 could not browse the web. Research GPT gave it a search tool and a scraper so it could answer with current sources. It is retired; this page documents how it worked.',
+          sections: [
+            {
+              heading: 'How did it work?',
+              bullets: [
+                'Search: the query went to the Serper API for current links and articles.',
+                'Scrape: Browserless fetched and parsed each page.',
+                'Summarize: a LangChain agent with a memory chain looped over the sources and wrote the brief, using the OpenAI API.',
+              ],
+            },
+            {
+              heading: 'What did it teach me?',
+              paragraphs: [
+                'Tools are what turn a text model into something that acts. Most agent systems today run the same loop, with better models and stricter guardrails.',
+              ],
+            },
+          ],
+        },
         title: 'Research GPT',
-        description: `Equip GPT 3.5 (2022) with web browsing capabilities (before Perplexity)\n  • Search Tool: Sends the query to Serper API to retrieve current links & articles.\n  • Scraping Tool: Fetches and parses content from URLs using Browserless.\n  • Summary Loop: LangChainAgent agent & memoery chain`,
+        description: `Gave GPT-3.5 web browsing in 2022, before Perplexity (now retired)\n  • Search tool: sends the query to the Serper API for current links and articles.\n  • Scraping tool: fetches and parses each page with Browserless.\n  • Summary loop: a LangChain agent with a memory chain`,
         cardDescription: 'Pre-Perplexity (2022) web research agent pairing Serper search with Browserless scraping for live briefs.',
         technologies: ['Serper API', 'Browserless Scraping', 'Lang Chain Agent', 'Memory Chain', 'OpenAI API'],
         systemInstruction: 'You are a portfolio guide for the retired Research GPT project. Explain how the 2022 Serper, Browserless, LangChain, and OpenAI implementation worked using the embedded project description. Do not claim live web-browsing or research tools.',
@@ -699,6 +910,27 @@ This production-grade web application automates the invoice validation and match
         id: 'global-inventory-dashboard',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'Before LLMs, my answer to scattered data was one better dashboard. This Power BI control tower brought 20+ inventory sub-reports into a single report that leaders could navigate inline.',
+          sections: [
+            {
+              heading: 'What did I build?',
+              bullets: [
+                'One main dashboard with 20+ sub-reports, navigable without leaving the page.',
+                'An Actions Comment block that records the mitigation step whenever a KPI turns red.',
+                'KPI definitions built into the report, next to the numbers.',
+                'Back end: the PBIX dataset moved to a Power BI Dataflow in the cloud, running unified SQL across multiple databases. That got around the 2 GB PBIX limit and let other teams reuse the curated schema.',
+              ],
+            },
+            {
+              heading: 'What would an agent do differently?',
+              paragraphs: [
+                'The dashboard still made people go looking. Today the same curated data could feed an agent that answers "which regions are at risk this week, and why?" directly, and drafts the action comment for an owner to confirm. The governed data layer is the part that carries over.',
+              ],
+            },
+          ],
+        },
         title: 'Global Inventory Dashboard',
         description: 'Power BI control tower that consolidates 20+ regional inventory reports with action cards and a Dataflow pipeline so leaders resolve stock risks in minutes.',
         technologies: ['Power BI', 'Supply Chain Analytics', 'Data Automation'],
@@ -757,6 +989,33 @@ This production-grade web application automates the invoice validation and match
         id: 'time-series-forecasting-pre',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'An automated forecasting pipeline: R scripts embedded in Power BI benchmark seven models on holdout data, promote the best one, and publish the next 90 days without anyone opening a script.',
+          sections: [
+            {
+              heading: 'How does it work?',
+              bullets: [
+                'Seven models compete: Naive, SES, Holt\'s, Auto ARIMA, TBATS, Prophet and a neural network.',
+                'Each is scored on a 90-day holdout; the best performer forecasts the next 90 days.',
+                'Custom R visuals run inside Power BI Service on an automated refresh.',
+                'Other Power BI reports reuse the same R pipeline.',
+              ],
+            },
+            {
+              heading: 'Why benchmark instead of picking one model?',
+              paragraphs: [
+                'No single model wins on every series. Letting the holdout decide replaces the argument about which method is best with a number.',
+              ],
+            },
+            {
+              heading: 'What would an agent add?',
+              paragraphs: [
+                'The forecasting should stay statistical. An agent belongs on top of it: explaining why a forecast moved, flagging when the winning model changes, and answering follow-up questions in plain language.',
+              ],
+            },
+          ],
+        },
         title: 'R Time Series Forecasting',
         description: 'Automated R scripts embedded in Power BI compare seven forecasting models, benchmark accuracy, and publish demand outlooks straight to stakeholders.',
         technologies: ['Power BI', 'R', 'Forecasting'],
@@ -815,6 +1074,27 @@ This production-grade web application automates the invoice validation and match
         id: 'supplier-review-system',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'A supplier review workspace on the Power Platform. Reviewers score suppliers, write notes and produce PDF scorecards from one screen, and the periodic review emails send themselves.',
+          sections: [
+            {
+              heading: 'What did I build?',
+              bullets: [
+                'Power BI, Power Automate, Power Apps and SharePoint working as one workspace.',
+                'Excel-like input with live data updates.',
+                'Reviews, notes and PDF scorecards generated from a single screen.',
+                'Periodic business review and email automation built in.',
+              ],
+            },
+            {
+              heading: 'What would an agent do now?',
+              paragraphs: [
+                'Draft the first pass of each review from the KPIs and past notes, and leave the judgment and the sign-off to the reviewer.',
+              ],
+            },
+          ],
+        },
         title: 'All-in-One Supplier Review System',
         description: 'Interactive Power BI workspace for conducting supplier scorecards, capturing review notes, and sharing results with stakeholders in real time.',
         technologies: ['Power BI', 'Supplier Management', 'Automation'],
@@ -868,6 +1148,27 @@ This production-grade web application automates the invoice validation and match
         id: 'capex-project-tracker',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'A Power Apps tool for capital (Capex) requests: project headers and line items in one place, a shopping-cart style intake, and an approval flow that ends in Power BI reporting for finance and procurement.',
+          sections: [
+            {
+              heading: 'What did I build?',
+              bullets: [
+                'One app that holds both the project header and its line items.',
+                'A shopping-cart intake: add items, review, submit the request as one unit.',
+                'A business case approval flow automated with Power Automate.',
+                'A data pipeline that ends in Power BI, so finance and procurement see requests, approvals and spend.',
+              ],
+            },
+            {
+              heading: 'What would an agent do now?',
+              paragraphs: [
+                'Check each request against policy before it reaches an approver, and summarize what is being asked for and why.',
+              ],
+            },
+          ],
+        },
         title: 'Capex Project Application',
         description: 'One-stop Power Apps style tracker that manages project headers and line items with a shopping-cart approval flow for capital investments.',
         technologies: ['Power Apps', 'Project Management', 'Process Automation'],
@@ -922,6 +1223,27 @@ This production-grade web application automates the invoice validation and match
         id: 'engagement-intake-pre',
         relatedPosts: ['death-by-1000-dashboards-why-agents-will-replace-bi'],
         cta: { offer: 'enterprise' },
+        caseStudy: {
+          summary:
+            'The most complex workflow I built before LLMs: a Power Platform intake portal that routes procurement engagement requests through thousands of business rules, used by two procurement departments with 100-200 daily users.',
+          sections: [
+            {
+              heading: 'What did I build?',
+              bullets: [
+                'One intake portal with thousands of business rules embedded in the submission flow.',
+                'Automated approvals and notifications, so nobody hand-types status emails.',
+                'A defined path for rejected requests, not a dead end.',
+                'Power BI Dataflows downstream, so stakeholders can track progress.',
+              ],
+            },
+            {
+              heading: 'What carried over to agent work?',
+              paragraphs: [
+                'Thousands of rules taught me that the hard part of automation is the business logic, not the interface. The same holds for agents: the rules belong in explicit, testable code or skills, and the model handles the messy input around them.',
+              ],
+            },
+          ],
+        },
         title: 'All-in-One Engagement Intake',
         description: 'Complex Power Platform intake portal with thousands of business rules that orchestrates procurement engagement requests end to end.',
         technologies: ['Power Platform', 'Workflow Automation', 'Procurement'],
