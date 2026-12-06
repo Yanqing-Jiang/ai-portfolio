@@ -1,0 +1,27 @@
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('/fonts/noto-serif-sc-intro.woff2') format('woff2');
+  unicode-range: U+59cb, U+5b78, U+66f8, U+6bcd, U+7b97, U+7de3, U+958b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fortune-beat1-word {
+    animation: fortuneBeatWordIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes fortuneBeatWordIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0px);
+    }
+  }
+}

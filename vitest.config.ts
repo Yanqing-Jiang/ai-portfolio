@@ -2,6 +2,7 @@ import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import mdx from '@mdx-js/rollup';
 import remarkGfm from 'remark-gfm';
+import { mdxMetaPlugin } from './lib/blog/viteMdxMetaPlugin';
 // MDX plugin matches vite.config.ts so test imports of lib/blog/mdx.ts
 // (which globs content/blog/*.mdx) succeed under Vitest. Tests don't need
 // the syntax-highlight rehype passes — Shiki adds noticeable startup time
@@ -9,6 +10,7 @@ import remarkGfm from 'remark-gfm';
 
 export default defineConfig({
   plugins: [
+    mdxMetaPlugin(),
     mdx({
       // @ts-ignore — plugin types not bundled cleanly for ESM
       enforce: 'pre',

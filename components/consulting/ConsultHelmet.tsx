@@ -28,6 +28,7 @@ export const ConsultHelmet: React.FC<ConsultHelmetProps> = ({ title, description
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={CONSULT_URL} />
+    <link rel="preconnect" href="https://portfolio-api.yanqing.app" crossOrigin="anonymous" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={OG_TITLE} />
     <meta property="og:description" content={OG_DESCRIPTION} />

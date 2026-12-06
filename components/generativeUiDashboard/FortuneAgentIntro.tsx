@@ -1,3 +1,4 @@
+import './fortuneIntroFont.css';
 import {
   useCallback,
   useEffect,
@@ -443,38 +444,71 @@ export function FortuneAgentIntro({
       <div className="relative z-20 flex h-full w-full items-center justify-center px-6">
         <div className="w-full max-w-[560px]">
           <AnimatePresence mode="wait">
-            <motion.p
-              key={`beat-${index}`}
-              variants={prefersReducedMotion ? undefined : containerVariants}
-              initial={prefersReducedMotion ? { opacity: 0 } : 'hidden'}
-              animate={prefersReducedMotion ? { opacity: 1 } : 'visible'}
-              exit={prefersReducedMotion ? { opacity: 0 } : 'exit'}
-              transition={
-                prefersReducedMotion ? { duration: 0.25 } : undefined
-              }
-              className="text-center"
-              style={{
-                fontFamily: SERIF_STACK,
-                fontSize: 'clamp(24px, 6.2vw, 34px)',
-                lineHeight: 1.45,
-                letterSpacing: '-0.005em',
-                color: '#f6efe3',
-                textWrap: 'balance',
-              }}
-            >
-              {prefersReducedMotion
-                ? currentText
-                : words.map((word, wi) => (
-                    <motion.span
-                      key={`${index}-${wi}-${word}`}
-                      variants={wordVariants}
-                      className="inline-block"
-                      style={{ marginRight: '0.32em' }}
-                    >
-                      {word}
-                    </motion.span>
-                  ))}
-            </motion.p>
+            {index === 0 ? (
+              <motion.p
+                key="beat-0"
+                initial={false}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, transition: { duration: 0.35, ease: 'easeOut' } }}
+                className="text-center"
+                style={{
+                  fontFamily: SERIF_STACK,
+                  fontSize: 'clamp(24px, 6.2vw, 34px)',
+                  lineHeight: 1.45,
+                  letterSpacing: '-0.005em',
+                  color: '#f6efe3',
+                  textWrap: 'balance',
+                }}
+              >
+                {prefersReducedMotion
+                  ? currentText
+                  : words.map((word, wi) => (
+                      <span
+                        key={`0-${wi}-${word}`}
+                        className="inline-block fortune-beat1-word"
+                        style={{
+                          marginRight: '0.32em',
+                          animationDelay: `${50 + wi * 60}ms`,
+                        }}
+                      >
+                        {word}
+                      </span>
+                    ))}
+              </motion.p>
+            ) : (
+              <motion.p
+                key={`beat-${index}`}
+                variants={prefersReducedMotion ? undefined : containerVariants}
+                initial={prefersReducedMotion ? { opacity: 0 } : 'hidden'}
+                animate={prefersReducedMotion ? { opacity: 1 } : 'visible'}
+                exit={prefersReducedMotion ? { opacity: 0 } : 'exit'}
+                transition={
+                  prefersReducedMotion ? { duration: 0.25 } : undefined
+                }
+                className="text-center"
+                style={{
+                  fontFamily: SERIF_STACK,
+                  fontSize: 'clamp(24px, 6.2vw, 34px)',
+                  lineHeight: 1.45,
+                  letterSpacing: '-0.005em',
+                  color: '#f6efe3',
+                  textWrap: 'balance',
+                }}
+              >
+                {prefersReducedMotion
+                  ? currentText
+                  : words.map((word, wi) => (
+                      <motion.span
+                        key={`${index}-${wi}-${word}`}
+                        variants={wordVariants}
+                        className="inline-block"
+                        style={{ marginRight: '0.32em' }}
+                      >
+                        {word}
+                      </motion.span>
+                    ))}
+              </motion.p>
+            )}
           </AnimatePresence>
         </div>
       </div>

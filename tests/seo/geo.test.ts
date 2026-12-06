@@ -39,9 +39,16 @@ import {
 } from '../../ssr/entry-server';
 import { ProjectHelmet } from '../../components/ProjectHelmet';
 import BlogHelmet from '../../components/blog/BlogHelmet';
+// @ts-ignore — plain ESM build helpers tested directly
+import { buildAiProjectsJson, formatProjectSection } from '../../scripts/generate-llms.mjs';
+// @ts-ignore — plain ESM build helper tested directly
+import { computeLastBuildDate } from '../../scripts/generate-rss.mjs';
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
-const DIST_LLMS_FULL = path.join(REPO_ROOT, 'dist', 'llms-full.txt');
+const DIST_DIR = path.join(REPO_ROOT, 'dist');
+const DIST_LLMS_TXT = path.join(DIST_DIR, 'llms.txt');
+const DIST_LLMS_FULL = path.join(DIST_DIR, 'llms-full.txt');
+const DIST_AI_PROJECTS = path.join(DIST_DIR, 'ai-projects.json');
 
 // --------------------------------------------------------------------------
 // 1. Sitemap completeness
@@ -288,6 +295,61 @@ describe('llms-full.txt build artifact', () => {
     for (const post of corpus.posts) {
       expect(body, `post missing in llms-full.txt: ${post.slug}`).toContain(post.url);
     }
+  });
+
+  skipIfNoDist('llms.txt has no non-canonical URLs and includes canonical supreme-metric', () => {
+    const shortBody = readFileSync(DIST_LLMS_TXT, 'utf-8');
+    expect(shortBody).toContain(`${SITE_BASE_URL}/project/supreme-metric`);
+    expect(shortBody).not.toMatch(/https:\/\/yanqing\.app\/supreme-metric(?![\w-])/);
+  });
+
+  skipIfNoDist('llms-full.txt and ai-projects.json include FAQ entries when present', () => {
+    const fullBody = readFileSync(DIST_LLMS_FULL, 'utf-8');
+    const projectsJson = JSON.parse(readFileSync(DIST_AI_PROJECTS, 'utf-8')) as Array<Record<string, any>>;
+    const homer = projectsJson.find((p) => p.id === 'homer');
+    expect(Array.isArray(homer?.faq)).toBe(true);
+    expect(homer!.faq.length).toBeGreaterThanOrEqual(3);
+    expect(fullBody).toContain('**FAQ:**');
+    expect(fullBody).toContain('Does Supreme Metric compute metrics?');
+  });
+});
+
+describe('machine-readable feed generators', () => {
+  it('formats caseStudy and faq into llms-full.txt and ai-projects.json', () => {
+    const sample = {
+      id: 'sample-project',
+      title: 'Sample Project',
+      description: 'Short description.',
+      url: `${SITE_BASE_URL}/project/sample-project`,
+      technologies: ['TypeScript'],
+      serviceTags: ['AI Agents'],
+      statHighlights: ['Verified highlight'],
+      caseStudy: {
+        summary: 'Executive summary line.',
+        sections: [{ heading: 'Problem', paragraphs: ['Manual process'], bullets: ['Bullet A'] }],
+      },
+      faq: [{ question: 'How does it work?', answer: 'Deterministically.' }],
+    };
+    const md = formatProjectSection(sample, true);
+    expect(md).toContain('**Case study:**');
+    expect(md).toContain('Executive summary line.');
+    expect(md).toContain('### Problem');
+    expect(md).toContain('- Bullet A');
+    expect(md).toContain('**FAQ:**');
+    expect(md).toContain('**How does it work?** Deterministically.');
+
+    const json = buildAiProjectsJson({ projects: [sample, sample] });
+    expect(json).toHaveLength(1);
+    expect(json[0].caseStudy).toEqual(sample.caseStudy);
+    expect(json[0].faq).toEqual(sample.faq);
+  });
+
+  it('RSS computeLastBuildDate picks the newest updatedAt or publishedAt across all entries', () => {
+    const result = computeLastBuildDate([
+      { publishedAt: '2026-04-30' },
+      { publishedAt: '2025-12-12', updatedAt: '2026-12-05' },
+    ]);
+    expect(result).toBe(new Date('2026-12-05').toISOString());
   });
 });
 

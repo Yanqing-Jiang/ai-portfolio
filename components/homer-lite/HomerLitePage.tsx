@@ -1,3 +1,4 @@
+import './fonts.css';
 import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 // @ts-ignore
@@ -9,8 +10,12 @@ import Architecture from './sections/Architecture';
 import Lessons from './sections/Lessons';
 import Roadmap from './sections/Roadmap';
 import CTA from './sections/CTA';
+import ProjectExtras from '../ProjectExtras';
+import { PROJECT_DATA } from '../../constants';
 import { buildPersonSchema } from '../../constants/structuredData';
 import { DEFAULT_TWITTER_HANDLE, PERSON_REF, projectOgImage } from '../../constants/seo';
+
+const HOMER_PROJECT = PROJECT_DATA.flatMap((y) => y.projects).find((p) => p.id === 'homer');
 
 // Function: HomerLitePage — entry point for the /homer route.
 // Section flow (live-product framing, not case study):
@@ -46,7 +51,7 @@ import { DEFAULT_TWITTER_HANDLE, PERSON_REF, projectOgImage } from '../../consta
 
 const HOMER_URL = 'https://yanqing.app/homer';
 const HOMER_DESCRIPTION =
-  'Homer is my live personal AI operating system. SQLite-backed memory, four CLI executors, 24 scheduled jobs, MCP tools — running autonomously on a Mac Mini since November 2025.';
+  'Homer is my live personal AI operating system: SQLite memory, four CLI executors, 24 scheduled jobs and MCP tools, running on a Mac Mini since November 2025.';
 
 const homerSoftwareSchema = {
   '@context': 'https://schema.org',
@@ -189,6 +194,7 @@ const HomerLitePage: React.FC = () => {
           <Architecture />
           <Lessons />
           <Roadmap />
+          {HOMER_PROJECT && <ProjectExtras project={HOMER_PROJECT} hideFacts hideCta variant="homer" />}
           <CTA />
 
           <footer

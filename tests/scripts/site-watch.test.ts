@@ -234,11 +234,20 @@ describe('site-watch runtime env safety, catalog derivation, copy drift & demo p
 
   it('detects stale user-facing model copy while ignoring comment lines', () => {
     const policy = JSON.parse(readFileSync(join(REPO_ROOT, 'scripts/model-policy.json'), 'utf8'));
-    const hits = scanCopyModelDrift(REPO_ROOT, policy);
-    expect(hits.some((h) => h.file === 'constants.ts' && h.matched === 'Claude Haiku 4.5')).toBe(true);
-    expect(hits.some((h) => h.file === 'components/linkedinPhoto/Page.tsx' && /experimental image generation model/i.test(h.matched))).toBe(true);
-    // Ensure code comment in BlogIndexPage.tsx is NOT flagged
-    expect(hits.some((h) => h.file.includes('BlogIndexPage.tsx'))).toBe(false);
+    const dir = mkdtempSync(join(tmpdir(), 'copy-drift-'));
+    try {
+      mkdirSync(join(dir, 'components/blog'), { recursive: true });
+      mkdirSync(join(dir, 'constants'), { recursive: true });
+      writeFileSync(join(dir, 'constants.ts'), "export const a = 'Built with Claude Haiku 4.5 tool use';\n");
+      writeFileSync(join(dir, 'constants/projectChatDetails.ts'), "export const b = 'LLM: GPT-4o-mini';\n");
+      writeFileSync(join(dir, 'components/blog/BlogIndexPage.tsx'), "// was Claude Haiku 4.5 before the swap\nexport const c = 1;\n");
+      const hits = scanCopyModelDrift(dir, policy);
+      expect(hits.some((h) => h.file === 'constants.ts' && h.matched === 'Claude Haiku 4.5')).toBe(true);
+      expect(hits.some((h) => h.file === 'constants/projectChatDetails.ts' && h.matched === 'GPT-4o-mini')).toBe(true);
+      expect(hits.some((h) => h.file.includes('BlogIndexPage.tsx'))).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('parses CLI flags and validates --only stage names', () => {

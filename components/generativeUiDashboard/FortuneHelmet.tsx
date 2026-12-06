@@ -9,7 +9,7 @@
 //   noindex, canonical to the nearest real page.
 // - Also loads Noto Serif SC, which only the Fortune screens use (the global
 //   index.html stylesheet no longer pulls it on every page).
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { DEFAULT_TWITTER_HANDLE, SITE_BASE_URL, SITE_NAME, projectOgImage } from '../../constants/seo';
@@ -78,12 +78,26 @@ export const FortuneHelmet: React.FC = () => {
   const { title, description, canonicalPath, indexable } = resolveFortuneMeta(pathname);
   const canonicalUrl = `${SITE_BASE_URL}${canonicalPath}`;
   const image = projectOgImage('fortune-agent');
+
+  // Load full Noto Serif SC non-blockingly on the client for BaZi intake/result
+  // screens (avoids shipping a 226.5 KB render-blocking CSS stylesheet in SSR HTML).
+  useEffect(() => {
+    const id = 'fortune-noto-serif-sc';
+    if (document.getElementById(id)) return;
+    const link = document.createElement('link');
+    link.id = id;
+    link.rel = 'stylesheet';
+    link.href = NOTO_SERIF_SC_CSS;
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="robots" content={indexable ? 'index, follow' : 'noindex, follow'} />
       <link rel="canonical" href={canonicalUrl} />
+      <link rel="preconnect" href="https://portfolio-api.yanqing.app" crossOrigin="anonymous" />
       <meta property="og:type" content="website" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
@@ -97,17 +111,13 @@ export const FortuneHelmet: React.FC = () => {
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-      <link rel="stylesheet" href={NOTO_SERIF_SC_CSS} />
     </Helmet>
   );
 };
 
 export default FortuneHelmet;
 
-// Font-only variant for Fortune screens whose SEO tags come from ProjectHelmet
-// (the /project/fortune-agent intro).
-export const ChineseSerifFont: React.FC = () => (
-  <Helmet>
-    <link rel="stylesheet" href={NOTO_SERIF_SC_CSS} />
-  </Helmet>
-);
+// Font-only variant for the /project/fortune-agent intro: the 7 intro CJK glyphs
+// are self-hosted in public/fonts/noto-serif-sc-intro.woff2 (~5 KB) via fortuneIntroFont.css,
+// so no external render-blocking stylesheet is needed here.
+export const ChineseSerifFont: React.FC = () => null;

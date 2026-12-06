@@ -759,11 +759,11 @@ const LinkedInPhotoPage: React.FC<LinkedInPhotoPageProps> = ({ apiPath = '/api/h
                     className="h-6 w-6 mr-1"
                   />
                   <span className="text-primary font-semibold hover:underline">
-                    Gemini 3 Image
+                    Gemini 3 Pro Image
                   </span>
                   {/* Tooltip */}
                   <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-2 bg-slate-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap border border-amber-500/30 shadow-xl z-50">
-                    Also known as "Nano Banana Pro" (experimental image generation model)
+                    Gemini 3 Pro Image (GA image generation model)
                   </span>
                 </a>
               </p>

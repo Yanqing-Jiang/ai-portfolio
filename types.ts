@@ -6,8 +6,10 @@ export interface Project {
   description: string;
   cardDescription?: string;
   technologies: string[];
-  systemInstruction: string;
-  defaultPrompts: string[];
+  hasChat?: boolean;
+  isLegacy?: boolean;
+  systemInstruction?: string;
+  defaultPrompts?: string[];
   imageUrl?: string;
   coverUrl?: string;
   link?: string;

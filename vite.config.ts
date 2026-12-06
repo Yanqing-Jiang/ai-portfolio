@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypePrettyCode from 'rehype-pretty-code';
+import { mdxMetaPlugin } from './lib/blog/viteMdxMetaPlugin';
 
 // Shiki theme tuned to the site's slate-950/sky-500 palette.
 // `github-dark-default` is close to our `bg-slate-900/40 backdrop-blur` code-block surface; tweak later if needed.
@@ -16,6 +17,7 @@ const prettyCodeOptions = {
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
+    mdxMetaPlugin(),
     {
       enforce: 'pre',
       ...mdx({
@@ -50,11 +52,28 @@ export default defineConfig(({ isSsrBuild }) => ({
   build: isSsrBuild
     ? {}
     : {
+      manifest: true,
       rollupOptions: {
         output: {
-          manualChunks: {
-            'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-            'vendor-framer': ['framer-motion'],
+          manualChunks(id) {
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/react-router/') ||
+              id.includes('/node_modules/react-router-dom/') ||
+              id.includes('/node_modules/scheduler/') ||
+              id.includes('/node_modules/@remix-run/router/')
+            ) {
+              return 'vendor-react';
+            }
+            if (
+              id.includes('/node_modules/framer-motion/') ||
+              id.includes('/node_modules/motion-dom/') ||
+              id.includes('/node_modules/motion-utils/')
+            ) {
+              return 'vendor-framer';
+            }
+            return undefined;
           },
         },
       },

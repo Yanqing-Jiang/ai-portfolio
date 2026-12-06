@@ -1,5 +1,4 @@
-
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useMemo, useEffect, useRef } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -10,53 +9,64 @@ import {
   useParams,
 } from 'react-router-dom';
 import Sidebar from './components/SidebarV2';
-import ProjectHelmet from './components/ProjectHelmet';
-import ProjectView from './components/ProjectView';
-import ProjectExtras from './components/ProjectExtras';
-import LandingPageFlow from './components/LandingPageFlow';
-import { GenerativeUIPage } from './components/generativeUiDashboard';
-import { MingEnginePage } from './components/generativeUiDashboard/MingEnginePage';
-import { FortuneAgentIntro } from './components/generativeUiDashboard/FortuneAgentIntro';
-import { FortuneAgentHub } from './components/generativeUiDashboard/FortuneAgentHub';
-import { FortuneAgentCompatibility } from './components/generativeUiDashboard/FortuneAgentCompatibility';
-import { FortuneAgentLuckyDay } from './components/generativeUiDashboard/FortuneAgentLuckyDay';
-import { FortuneAgentLuckDraw } from './components/generativeUiDashboard/FortuneAgentLuckDraw';
-import { FortuneAgentCustomWish } from './components/generativeUiDashboard/FortuneAgentCustomWish';
-import { FortuneResultShell } from './components/generativeUiDashboard/FortuneResultShell';
-import { AskDemoPage } from './components/generativeUiDashboard/fortune/AskDemoPage';
-import { ConsultingPage } from './components/consulting/ConsultingPage';
-import { MeetPage } from './components/consulting/MeetPage';
-import BlogIndexPage from './components/blog/BlogIndexPage';
-import BlogPostPage from './components/blog/BlogPostPage';
-import HomerLitePage from './components/homer-lite/HomerLitePage';
-import SupremeMetricPage from './components/SupremeMetricPage';
 
 import { PROJECT_DATA } from './constants';
+import { projectCanonicalPath } from './constants/seo';
 import type { Project } from './types';
-import { supabase } from './services/auth';
 import { fortuneIntakeRoute, fortuneResultRoute } from './lib/fortuneRoutes';
 // @ts-ignore
 import { HelmetProvider } from 'react-helmet-async';
-import { isFullPageLink } from './lib/utils';
+import { isFullPageLink } from './lib/links';
 import { captureAttribution } from './lib/attribution';
+import {
+  loadLandingPage,
+  loadProjectView,
+  loadGenerativeUI,
+  loadMingEngine,
+  loadFortuneIntroRoute,
+  loadFortuneHub,
+  loadFortuneCompatibility,
+  loadFortuneLuckyDay,
+  loadFortuneLuckDraw,
+  loadFortuneCustomWish,
+  loadFortuneResultShell,
+  loadAskDemo,
+  loadConsultingPage,
+  loadMeetPage,
+  loadBlogIndex,
+  loadBlogPost,
+  loadHomerLite,
+  loadSupremeMetric,
+  loadAuthCallback,
+} from './lib/routeLoaders';
 
+const LandingPageFlow = React.lazy(loadLandingPage);
+const ProjectView = React.lazy(loadProjectView);
+const GenerativeUIPage = React.lazy(loadGenerativeUI);
+const MingEnginePage = React.lazy(loadMingEngine);
+const FortuneAgentIntroRoute = React.lazy(loadFortuneIntroRoute);
+const FortuneAgentHub = React.lazy(loadFortuneHub);
+const FortuneAgentCompatibility = React.lazy(loadFortuneCompatibility);
+const FortuneAgentLuckyDay = React.lazy(loadFortuneLuckyDay);
+const FortuneAgentLuckDraw = React.lazy(loadFortuneLuckDraw);
+const FortuneAgentCustomWish = React.lazy(loadFortuneCustomWish);
+const FortuneResultShell = React.lazy(loadFortuneResultShell);
+const AskDemoPage = React.lazy(loadAskDemo);
+const ConsultingPage = React.lazy(loadConsultingPage);
+const MeetPage = React.lazy(loadMeetPage);
+const BlogIndexPage = React.lazy(loadBlogIndex);
+const BlogPostPage = React.lazy(loadBlogPost);
+const HomerLitePage = React.lazy(loadHomerLite);
+const SupremeMetricPage = React.lazy(loadSupremeMetric);
+const AuthCallback = React.lazy(loadAuthCallback);
+
+const RouteFallback: React.FC = () => (
+  <div className="min-h-screen bg-[#12110F]" aria-busy="true" />
+);
 
 // Function: findProject - called from ProjectRoute and Layout to resolve a Project by id; forwards the Project into ProjectView for rendering and into SidebarV2 for active highlighting; exists to centralize project lookup for routing.
 const ALL_PROJECTS = PROJECT_DATA.flatMap((y) => y.projects);
 const findProject = (id: string) => ALL_PROJECTS.find((p) => p.id === id);
-
-const FortuneAgentIntroRoute: React.FC = () => {
-  const navigate = useNavigate();
-  const goExplore = () => navigate('/project/fortune-agent/explore');
-  const fortuneProject = findProject('fortune-agent');
-  return (
-    <>
-      {fortuneProject && <ProjectHelmet project={fortuneProject} />}
-      <FortuneAgentIntro onFinish={goExplore} onSkip={goExplore} />
-      {fortuneProject && <ProjectExtras project={fortuneProject} />}
-    </>
-  );
-};
 
 const FortuneAgentHubRoute: React.FC = () => {
   const navigate = useNavigate();
@@ -147,31 +157,6 @@ const ProjectRoute: React.FC = () => {
   return <ProjectView project={project} />;
 };
 
-// AuthCallback — lightweight route for OAuth popup flow. Supabase SDK parses the auth
-// tokens from the URL hash, then notifies the opener window via postMessage and closes.
-const AuthCallback: React.FC = () => {
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (window.opener) {
-        window.opener.postMessage(
-          { type: 'supabase-auth-complete', session: !!session },
-          window.location.origin
-        );
-        window.close();
-      } else {
-        // Direct navigation (mobile redirect fallback) — go home
-        window.location.href = '/';
-      }
-    });
-  }, []);
-
-  return (
-    <div className="flex items-center justify-center h-screen bg-[#0B1120] text-white">
-      <p className="text-sm text-slate-400">Completing sign-in...</p>
-    </div>
-  );
-};
-
 // Function: Layout - shell used by AppRoutes to hold the sidebar, routing, and shared UI chrome; called from AppRoutes; invokes goHome/goProject for navigation; exists to keep router wiring in one place.
 const Layout: React.FC = () => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
@@ -213,9 +198,9 @@ const Layout: React.FC = () => {
   };
 
   // Function: goProject - used by SidebarV2 and LandingPageFlow; navigates to the requested project and treats repeat clicks as a full refresh; exists to centralize project navigation semantics.
-  // Honors `project.link` override so a project (e.g. Homer) can route to a custom path like `/homer`.
+  // Routes to each project's canonical path (e.g. /homer for Homer, /project/supreme-metric for Supreme Metric).
   const goProject = (p: Project) => {
-    const targetPath = p.link ?? `/project/${p.id}`;
+    const targetPath = projectCanonicalPath(p.canonicalId ?? p.id);
     if (isFullPageLink(targetPath)) {
       window.location.assign(targetPath); // static or external page: leave the SPA
       return;
@@ -254,7 +239,8 @@ const Layout: React.FC = () => {
           aria-label="Primary content"
           tabIndex={-1}
         >
-          <Routes>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
             <Route
               path="/"
               element={
@@ -310,7 +296,8 @@ const Layout: React.FC = () => {
             <Route path="/supreme-metric" element={<SupremeMetricPage />} />
 
             <Route path="/auth/callback" element={<AuthCallback />} />
-          </Routes>
+            </Routes>
+          </Suspense>
 
         </main>
       </div>

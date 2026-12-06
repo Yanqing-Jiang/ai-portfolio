@@ -1,9 +1,10 @@
-import { renderToString, renderToStaticMarkup } from 'react-dom/server';
+import { renderToReadableStream, renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { AppRoutes } from '../App';
 import { PROJECT_DATA } from '../constants';
 import { PROJECT_CANONICAL_PATHS, SITE_BASE_URL, projectCanonicalUrl } from '../constants/seo';
+import type { ProjectCaseStudy, ProjectFaqItem } from '../types';
 import { FORTUNE_ROUTE_SLUGS } from '../lib/fortuneRoutes';
 import { allPosts, allTags } from '../lib/blog/mdx';
 
@@ -204,6 +205,8 @@ export interface LlmsCorpusProject {
   primaryMetric?: { label?: string; value: number; unitText?: string };
   datePublished?: string;
   dateModified?: string;
+  caseStudy?: ProjectCaseStudy;
+  faq?: ProjectFaqItem[];
 }
 export interface LlmsCorpusPost {
   slug: string;
@@ -254,6 +257,8 @@ export const getLlmsCorpus = (): LlmsCorpus => {
       primaryMetric: project.primaryMetricValue,
       datePublished: project.datePublished,
       dateModified: project.dateModified,
+      ...(project.caseStudy?.sections?.length ? { caseStudy: project.caseStudy } : {}),
+      ...(project.faq?.length ? { faq: project.faq } : {}),
     }))
   );
 
@@ -281,18 +286,39 @@ export const getLlmsCorpus = (): LlmsCorpus => {
   return { projects, posts };
 };
 
-export const render = (url: string): RenderResult => {
-  const helmetContext: { helmet?: HelmetServerState } = {};
+export const render = async (url: string): Promise<RenderResult> => {
+  // Pass 1: resolve all React.lazy boundaries (route + nested demos/MDX) into
+  // Fulfilled state via streaming SSR so Pass 2 renders synchronously in-order
+  // with zero out-of-order `<div hidden id="S:0">` / `$RC` streaming placeholders.
+  const warmupContext: { helmet?: HelmetServerState } = {};
+  let streamError: unknown = null;
+  const warmupStream = await renderToReadableStream(
+    <HelmetProvider context={warmupContext}>
+      <StaticRouter location={url}>
+        <AppRoutes />
+      </StaticRouter>
+    </HelmetProvider>,
+    {
+      onError(error) {
+        streamError = error;
+      },
+    }
+  );
+  await warmupStream.allReady;
+  if (streamError) {
+    throw streamError;
+  }
 
-  const app = (
+  // Pass 2: synchronous renderToString emits clean, inline, document-ordered HTML
+  // with matching `<!--$-->...<!--/$-->` Suspense markers for hydrateRoot.
+  const helmetContext: { helmet?: HelmetServerState } = {};
+  const html = renderToString(
     <HelmetProvider context={helmetContext}>
       <StaticRouter location={url}>
         <AppRoutes />
       </StaticRouter>
     </HelmetProvider>
   );
-
-  const html = renderToString(app);
   const helmet = helmetContext.helmet;
 
   const headTags = [

@@ -11,6 +11,7 @@ import { AuthModal } from './AuthModal';
 import { authService, type AuthState } from '../services/auth';
 import { apiService, type UsageStats } from '../services/apiService';
 import { configService } from '../services/config';
+import { PROJECT_CHAT_DETAILS } from '../constants/projectChatDetails';
 
 // --- Function/Class Map ---
 // Component: Chat — mounted by ProjectView; renders chat UI, streams replies, and enforces chat rate limits.
@@ -37,8 +38,13 @@ const GOGGINS_IMG_URL = 'https://yanqinghot.blob.core.windows.net/public-access/
 const LINKEDIN_FOLLOW_URL = 'https://www.linkedin.com/in/jiangyanqing/';
 
 const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
-  const { systemInstruction, id: projectId, defaultPrompts } = project;
-  const [chat, setChat] = useState<BackendGeminiService | null>(null);
+  const details = PROJECT_CHAT_DETAILS[project.id];
+  const systemInstruction = project.systemInstruction ?? details?.systemInstruction ?? '';
+  const defaultPrompts = project.defaultPrompts ?? details?.defaultPrompts ?? [];
+  const projectId = project.id;
+  const chatRef = useRef<BackendGeminiService | null>(null);
+  const chatPromiseRef = useRef<Promise<BackendGeminiService | null> | null>(null);
+  const usageFetchedRef = useRef(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [userInput, setUserInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -71,18 +77,15 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     }
   }, [projectId, isGogginsProject]);
 
+  // Render welcome message immediately on mount with zero network calls.
+  // Backend chat session is created lazily on the user's first message or prompt click.
   useEffect(() => {
-    const activeSystemInstruction = isGogginsProject && isGogginsMode 
-      ? GOGGINS_SYSTEM_INSTRUCTION 
-      : systemInstruction;
-
     const welcomeText = isGogginsProject
       ? isGogginsMode
         ? "It's time to get after it. What's your excuse today? Let's go!"
         : "You are in Q&A mode. Ask me anything about this project's features or the technologies used to build it."
-      : "🤖 Initializing chat service...";
+      : "Hello! How can I help you today regarding this project?";
 
-    // Set initial welcome message
     setHasUserSentMessage(false);
     setMessages([{
       id: 'initial-message',
@@ -90,34 +93,37 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
       text: welcomeText,
     }]);
 
-    createBackendChat(activeSystemInstruction, backendUrl)
-      .then(newChat => {
-        setChat(newChat);
-        if (!isGogginsProject) {
-          setMessages([{
-            id: 'initial-message',
-            role: 'model',
-            text: "Hello! How can I help you today regarding this project?",
-          }]);
-        }
-      })
-      .catch(error => {
-        console.error('Failed to create backend chat:', error);
-        setChat(null);
-        setMessages([{
-          id: 'initial-message',
-          role: 'model',
-          text: "The project chat is unavailable right now. Please try again in a few minutes, or email [hi@yanqing.app](mailto:hi@yanqing.app) with your question.",
-        }]);
-      });
-    
-    // Cleanup function
+    chatPromiseRef.current = null;
+
     return () => {
-      if (chat) {
-        chat.cleanup();
+      if (chatRef.current) {
+        chatRef.current.cleanup();
+        chatRef.current = null;
       }
+      chatPromiseRef.current = null;
     };
   }, [systemInstruction, projectId, isGogginsMode, isGogginsProject]);
+
+  const ensureChatSession = useCallback(async (): Promise<BackendGeminiService | null> => {
+    if (chatRef.current) return chatRef.current;
+    if (!chatPromiseRef.current) {
+      const activeSystemInstruction = isGogginsProject && isGogginsMode
+        ? GOGGINS_SYSTEM_INSTRUCTION
+        : systemInstruction;
+      chatPromiseRef.current = createBackendChat(activeSystemInstruction, backendUrl)
+        .then((newChat) => {
+          chatRef.current = newChat;
+          return newChat;
+        })
+        .catch((error) => {
+          console.error('Failed to create backend chat:', error);
+          chatPromiseRef.current = null;
+          return null;
+        });
+    }
+    const resolved = await chatPromiseRef.current;
+    return resolved ?? null;
+  }, [systemInstruction, isGogginsProject, isGogginsMode, backendUrl]);
 
   // Scroll only the messages pane. scrollIntoView() would also scroll the
   // window, and project pages now have content (ProjectExtras) below the chat,
@@ -149,19 +155,24 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     return unsubscribe;
   }, []);
 
-  // Refetch usage stats when auth state changes or loads
+  // Only fetch usage stats eagerly if a user signs in; anonymous visitors defer
+  // the quota fetch until they focus the input or interact with the chat.
   useEffect(() => {
-    if (!authState.loading) {
-      // Clear current stats to prevent showing stale data during transition
+    if (!authState.loading && authState.user) {
       setUsageStats(null);
-      
-      // Add a small delay to ensure auth headers are set
+      usageFetchedRef.current = true;
       const timer = setTimeout(() => {
         fetchUsageStats();
       }, 100);
       return () => clearTimeout(timer);
     }
   }, [authState.loading, authState.user, fetchUsageStats]);
+
+  const ensureUsageStatsLoaded = useCallback(() => {
+    if (usageFetchedRef.current) return;
+    usageFetchedRef.current = true;
+    void fetchUsageStats();
+  }, [fetchUsageStats]);
 
   const adjustTextareaHeight = () => {
     const textarea = textareaRef.current;
@@ -233,7 +244,8 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     
     const modelMessageId = (Date.now() + 1).toString();
 
-    if (!chat) {
+    const activeChat = await ensureChatSession();
+    if (!activeChat) {
       setMessages((prev: ChatMessage[]) => [...prev, { id: modelMessageId, role: 'model', text: 'The project chat is unavailable right now. Please try again in a few minutes, or email [hi@yanqing.app](mailto:hi@yanqing.app) with your question.' }]);
       // Developer detail stays in the console, not in the visitor's chat.
       console.error('Chat session unavailable: backend chat could not be created (check GEMINI_API_KEY on the backend).');
@@ -246,7 +258,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
     try {
       let currentText = '';
       
-      await chat.sendMessageStream(
+      await activeChat.sendMessageStream(
         messageText,
         (chunk: string) => {
           currentText += chunk;
@@ -288,7 +300,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
       );
       setIsLoading(false);
     }
-  }, [chat, isLoading, projectId, isGogginsProject, isGogginsMode, backendUrl, hasUserSentMessage, onFirstMessage]);
+  }, [ensureChatSession, isLoading, projectId, isGogginsProject, isGogginsMode, hasUserSentMessage, onFirstMessage]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -428,6 +440,7 @@ const Chat: React.FC<ChatProps> = ({ project, onFirstMessage }) => {
             ref={textareaRef}
             rows={1}
             value={userInput}
+            onFocus={ensureUsageStatsLoaded}
             onChange={e => setUserInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={isGogginsProject && isGogginsMode ? "What's your excuse?" : "Ask a question..."}

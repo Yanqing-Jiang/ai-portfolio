@@ -5,7 +5,7 @@
  * Purpose: Delivers a sleek, minimalist chat experience for semiconductor financial analysis
  */
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSSEStream, ThinkingStep, NewsResult, HtmlArtifact, SkillInfo, ProcessNode, ProcessEdge, AgentInfo, DebugLog } from './hooks/useSSEStream';
 import MessageBubble from './MessageBubble';
@@ -13,45 +13,77 @@ import ChatInput from './ChatInput';
 import SelectionCard from './SelectionCard';
 import { theme } from './styles';
 
+// Deterministic hash in [0, 1) so SSR and client hydration produce identical particle coordinates.
+const seededUnit = (seed: number): number => {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const PARTICLES = Array.from({ length: 50 }, (_, i) => {
+  const x = Number((seededUnit(i * 7 + 1) * 100).toFixed(2));
+  const y = Number((seededUnit(i * 7 + 2) * 100).toFixed(2));
+  const size = Number((seededUnit(i * 7 + 3) * 3 + 1).toFixed(2));
+  const duration = Number((seededUnit(i * 7 + 4) * 20 + 10).toFixed(2));
+  const delay = Number((seededUnit(i * 7 + 5) * 5).toFixed(2));
+  const isBlue = seededUnit(i * 7 + 6) > 0.5;
+  const alpha = Number((0.3 + seededUnit(i * 7 + 7) * 0.3).toFixed(2));
+  return {
+    id: i,
+    x,
+    y,
+    size,
+    duration,
+    delay,
+    background: `rgba(${isBlue ? '59, 130, 246' : '245, 158, 11'}, ${alpha})`,
+  };
+});
+
 /**
  * Function: ParticleField - Animated background particles for landing view
  * Called from: LandingView
- * Purpose: Creates an immersive, premium feel with floating particles
+ * Purpose: Creates an immersive, premium feel with GPU-composited CSS floating particles
  */
 const ParticleField: React.FC = () => {
-  const particles = useMemo(() => {
-    return Array.from({ length: 50 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: Math.random() * 3 + 1,
-      duration: Math.random() * 20 + 10,
-      delay: Math.random() * 5,
-    }));
-  }, []);
-
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {particles.map((p) => (
-        <motion.div
+      <style>{`
+        @keyframes convParticleFloat {
+          0%, 100% { transform: translateY(0); opacity: 0.3; }
+          50% { transform: translateY(-30px); opacity: 0.7; }
+        }
+        @keyframes convGlowOrbPulse {
+          0%, 100% { transform: scale(1); opacity: 0.3; }
+          50% { transform: scale(1.2); opacity: 0.5; }
+        }
+        .conv-particle-dot {
+          animation-name: convParticleFloat;
+          animation-timing-function: ease-in-out;
+          animation-iteration-count: infinite;
+          will-change: transform, opacity;
+        }
+        .conv-glow-orb {
+          animation: convGlowOrbPulse 8s ease-in-out infinite;
+          will-change: transform, opacity;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .conv-particle-dot,
+          .conv-glow-orb {
+            animation: none;
+          }
+        }
+      `}</style>
+      {PARTICLES.map((p) => (
+        <div
           key={p.id}
-          className="absolute rounded-full"
+          className="absolute rounded-full conv-particle-dot"
           style={{
             left: `${p.x}%`,
             top: `${p.y}%`,
             width: p.size,
             height: p.size,
-            background: `rgba(${Math.random() > 0.5 ? '59, 130, 246' : '245, 158, 11'}, ${0.3 + Math.random() * 0.3})`,
-          }}
-          animate={{
-            y: [0, -30, 0],
-            opacity: [0.3, 0.7, 0.3],
-          }}
-          transition={{
-            duration: p.duration,
-            delay: p.delay,
-            repeat: Infinity,
-            ease: 'easeInOut',
+            background: p.background,
+            animationDuration: `${p.duration}s`,
+            animationDelay: `${p.delay}s`,
           }}
         />
       ))}
@@ -70,8 +102,8 @@ const GlowOrb: React.FC<{ color: string; size: number; position: { x: string; y:
   position,
   delay = 0,
 }) => (
-  <motion.div
-    className="absolute rounded-full blur-3xl"
+  <div
+    className="absolute rounded-full blur-3xl conv-glow-orb"
     style={{
       left: position.x,
       top: position.y,
@@ -79,16 +111,7 @@ const GlowOrb: React.FC<{ color: string; size: number; position: { x: string; y:
       height: size,
       background: color,
       opacity: 0.4,
-    }}
-    animate={{
-      scale: [1, 1.2, 1],
-      opacity: [0.3, 0.5, 0.3],
-    }}
-    transition={{
-      duration: 8,
-      delay,
-      repeat: Infinity,
-      ease: 'easeInOut',
+      animationDelay: `${delay}s`,
     }}
   />
 );
@@ -428,7 +451,7 @@ const WelcomeScreen: React.FC<{
             <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold tracking-tight">
               <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">
                 Next Gen Analytics
-              </span>
+              </span>{' '}
               <br />
               <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400 bg-clip-text text-transparent text-2xl sm:text-4xl md:text-5xl block mt-2 pb-2">
                 Agent + Skills.md
@@ -718,12 +741,12 @@ const ConversationalAnalyticsPage: React.FC = () => {
             ⚡
           </div>
           <div>
-            <h1
+            <p
               className="text-base font-semibold"
               style={{ color: theme.colors.text.primary }}
             >
               Next Gen Analytics
-            </h1>
+            </p>
             <p
               className="text-xs"
               style={{

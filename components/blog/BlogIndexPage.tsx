@@ -8,9 +8,11 @@ import {
   formatPostDate,
   formatPostDateShort,
   getYearAccent,
-} from '../../lib/blog/mdx';
-import type { BlogPost } from '../../lib/blog/mdx';
+} from '../../lib/blog/meta';
+import type { BlogPostMeta } from '../../lib/blog/meta';
 import type { BlogTag } from '../../content/blog/_schema';
+import { prefetchRoute } from '../../lib/routePrefetch';
+import { DEFAULT_TWITTER_HANDLE } from '../../constants/seo';
 
 /**
  * BlogIndexPage — editorial-v2 design.
@@ -32,17 +34,17 @@ import type { BlogTag } from '../../content/blog/_schema';
  */
 const BlogIndexPage: React.FC = () => {
   const { tag } = useParams<{ tag?: BlogTag }>();
-  const filtered = useMemo<BlogPost[]>(
+  const filtered = useMemo<BlogPostMeta[]>(
     () => (tag ? listedPosts.filter((p) => p.frontmatter.tags.includes(tag)) : listedPosts),
     [tag]
   );
 
   const pageTitle = tag
-    ? `Writing — ${tag} — Yanqing Jiang`
-    : 'Writing — Yanqing Jiang';
+    ? `Writing on ${tag} — Yanqing Jiang`
+    : 'Writing on AI agents, analytics and skills — Yanqing Jiang';
   const pageDescription = tag
     ? `Posts tagged ${tag} on yanqing.app — field notes on shipping AI in production.`
-    : 'Field notes from the neural stream — research, technical deep-dives, and lessons from shipping AI in production.';
+    : 'Field notes on AI agents, SKILL.md, generative UI (A2UI), analytics automation, and personal AI systems — lessons from shipping AI in production.';
 
   const hero = filtered[0];
   const rest = filtered.slice(1);
@@ -53,7 +55,6 @@ const BlogIndexPage: React.FC = () => {
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
         <link rel="canonical" href={`https://yanqing.app/blog${tag ? `/tag/${tag}` : ''}`} />
-        <link rel="alternate" type="application/rss+xml" title="Yanqing Jiang — Field Notes" href="https://yanqing.app/rss.xml" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDescription} />
@@ -61,7 +62,7 @@ const BlogIndexPage: React.FC = () => {
         <meta property="og:site_name" content="Yanqing Jiang" />
         <meta property="og:image" content="https://yanqing.app/og-default.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@yanqing_j" />
+        <meta name="twitter:site" content={DEFAULT_TWITTER_HANDLE} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         {/* Tag pages are thin facet listings: keep them out of the index but
@@ -99,20 +100,31 @@ const BlogIndexPage: React.FC = () => {
       </Helmet>
 
       <section
-        className="relative z-10 max-w-[860px] mx-auto px-6 pt-24 pb-32"
+        className="relative z-10 max-w-[860px] mx-auto px-6 pt-12 pb-32"
         aria-label={tag ? `Posts tagged ${tag}` : 'Writing index'}
       >
-        {/* Tag-filter notice (only when filtering). Replaces the old "FIELD
-            NOTES" page header — under the editorial design the hero IS the
-            page header. */}
-        {tag && (
-          <header className="mb-12">
-            <p className="text-xs font-mono tracking-widest uppercase text-slate-500">
-              Filtering by <span className="text-sky-400">#{tag}</span> ·{' '}
-              <Link to="/blog" className="hover:text-white transition">Clear filter</Link>
-            </p>
-          </header>
-        )}
+        {/* Compact editorial page header — keeps the latest post as the visual
+            hero while giving /blog and /blog/tag/:tag a real descriptive H1. */}
+        <header className="mb-10 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b border-white/5 pb-5">
+          <h1 className="text-sm sm:text-base font-medium tracking-tight text-slate-200">
+            {tag ? (
+              <>
+                Writing tagged <span className="font-mono text-sky-400">#{tag}</span>
+              </>
+            ) : (
+              'Writing on AI agents, analytics, and skills'
+            )}
+          </h1>
+          {tag ? (
+            <Link to="/blog" className="font-mono text-[11px] tracking-[0.2em] uppercase text-slate-400 hover:text-white transition">
+              Clear filter
+            </Link>
+          ) : (
+            <span className="font-mono text-[10px] tracking-[0.28em] uppercase text-slate-500">
+              {filtered.length} essays
+            </span>
+          )}
+        </header>
 
         {filtered.length === 0 || !hero ? (
           <p className="py-20 text-center font-mono text-xs uppercase tracking-widest text-slate-600">
@@ -125,9 +137,9 @@ const BlogIndexPage: React.FC = () => {
             {rest.length > 0 && (
               <>
                 <div className="flex items-center gap-4 mb-8">
-                  <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-slate-500">
+                  <h2 className="font-mono text-[10px] tracking-[0.3em] uppercase text-slate-500">
                     Earlier
-                  </span>
+                  </h2>
                   <div className="flex-1 h-px bg-white/5" />
                   <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-slate-700">
                     {rest.length}
@@ -158,7 +170,7 @@ const BlogIndexPage: React.FC = () => {
 /* -------------------------------------------------------------------------- */
 
 interface HeroProps {
-  post: BlogPost;
+  post: BlogPostMeta;
   isFiltered: boolean;
 }
 
@@ -170,7 +182,12 @@ const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
     `https://picsum.photos/seed/${encodeURIComponent(slug)}/1200/800`;
 
   return (
-    <Link to={`/blog/${slug}`} className="group block mb-24">
+    <Link
+      to={`/blog/${slug}`}
+      onMouseEnter={() => prefetchRoute(`/blog/${slug}`)}
+      onFocus={() => prefetchRoute(`/blog/${slug}`)}
+      className="group block mb-24"
+    >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
         <div className="md:col-span-7 order-2 md:order-1">
           {/* Meta ABOVE title — year · date · min · tag, mono uppercase, sky
@@ -190,9 +207,9 @@ const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
               </>
             )}
           </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.05] mb-5 group-hover:text-sky-300 transition-colors">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.05] mb-5 group-hover:text-sky-300 transition-colors">
             {frontmatter.title}
-          </h1>
+          </h2>
           <p className="text-base md:text-lg leading-relaxed text-slate-400 mb-7">
             {frontmatter.description}
           </p>
@@ -219,7 +236,7 @@ const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
 /* -------------------------------------------------------------------------- */
 
 interface RowProps {
-  post: BlogPost;
+  post: BlogPostMeta;
 }
 
 /**
@@ -237,6 +254,8 @@ const ArchiveRow: React.FC<RowProps> = ({ post }) => {
     <li className="group">
       <Link
         to={`/blog/${slug}`}
+        onMouseEnter={() => prefetchRoute(`/blog/${slug}`)}
+        onFocus={() => prefetchRoute(`/blog/${slug}`)}
         className="flex gap-5 py-6 border-b border-white/5 hover:border-sky-400/30 transition-colors"
       >
         {/* 80x80 thumbnail — hover scale inside an overflow-hidden wrapper so

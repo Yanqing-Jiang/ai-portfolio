@@ -33,15 +33,13 @@ Built for the moment when eight true claims from four teams arrive from an AI as
 The landing page shows the problem and the answer as two short films. The repo is public under Apache-2.0.`,
         cardDescription: 'Content management for AI-native companies, with a standard and an owner behind every metric.',
         technologies: ['Metric Governance', 'Semantic Layer', 'LLM Topology', 'JSON Schema', 'Agent Runbook'],
-        systemInstruction: '',
-        defaultPrompts: [],
         link: '/supreme-metric',
         linkText: 'Try Supreme Metric',
-        coverUrl: '/embed/supreme-metric/cover.png',
-        imageUrl: '/embed/supreme-metric/cover.png',
+        coverUrl: '/media/covers/supreme-metric-800.webp',
+        imageUrl: '/media/covers/supreme-metric-800.webp',
         ogImage: 'https://yanqing.app/embed/supreme-metric/cover.png',
-        seoTitle: 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang',
-        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer; Supreme Metric governs the topology.',
+        seoTitle: 'Supreme Metric — Governed Metric Topology | Yanqing Jiang',
+        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer.',
         seoKeywords: [
           'metric governance',
           'semantic layer',
@@ -89,11 +87,9 @@ What it does day-to-day:
 It's been live in production since November 2025, 13 months and counting. The /homer page is the live console — you can run a few real commands.`,
         cardDescription: 'A live personal AI OS — SQLite memory, multi-CLI orchestration, scheduler, MCP tools. Try it directly from the landing page.',
         technologies: ['Personal AI OS', 'Multi-CLI Orchestration', 'MCP', 'SQLite + FTS5', 'launchd Scheduler'],
-        systemInstruction: '',
-        defaultPrompts: [],
         link: '/homer',
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/homer-hero.png',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/homer-hero.png',
+        coverUrl: '/media/covers/homer-hero-800.webp',
+        imageUrl: '/media/covers/homer-hero-800.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/homer-hero.png',
         seoTitle: 'Homer — Personal AI Operating System | Yanqing Jiang',
         seoDescription: 'Homer is my live personal AI OS — multi-CLI orchestration, hybrid memory, scheduled agents, MCP tools. Try it from the public console.',
@@ -143,32 +139,11 @@ Ask a question about any stock, and watch as Claude analyzes your query and stre
 • Binds live data from SQL queries and research APIs
 • Supports interactive actions like timeframe changes and ticker additions
 
-Built with the Anthropic Messages API (Claude Haiku 4.5 tool use), FastAPI SSE streaming, and a custom React A2UI renderer.`,
+Built with the Anthropic Messages API (Claude Haiku 5.5 tool use), FastAPI SSE streaming, and a custom React A2UI renderer.`,
         cardDescription: 'Agent generating UI to fill up a full dashboard on the go with exchangeable widgets using Google A2UI.',
         technologies: ['A2UI Protocol', 'Claude API Tool Use', 'React Renderer', 'SSE Streaming', 'Generative UX'],
-        systemInstruction: `You are the AI assistant for **Agent to UI**. You have full knowledge of the A2UI protocol and how this project works. Use the details below to answer questions.
-
-+--------------------
-FEATURE OVERVIEW
-• Natural language to dashboard: Ask "Why did NVDA drop?" → get price chart, KPIs, news timeline, analysis panel
-• A2UI v0.8 protocol: Streaming JSON messages (surfaceUpdate, dataModelUpdate) render React components
-• Custom financial catalog: PriceChart, KpiCard, DataTable, NewsTimeline, CorrelationMatrix, ExplainMovePanel
-• Data binding: BoundValue objects link component props to live data model paths
-• Interactive actions: userAction messages enable drilldown, timeframe changes, ticker additions
-
-TECH STACK
-Frontend: React 19 + TypeScript, custom A2UI renderer, TradingView/ECharts widgets
-Backend: FastAPI, Anthropic Messages API (Claude Haiku 4.5 tool use), SSE streaming, Pydantic models
-Protocol: A2UI v0.8 with custom financial component catalog extension
-+--------------------`,
-        defaultPrompts: [
-          'Why did NVDA drop recently? Show price chart and news',
-          'Compare AMD vs INTC quarterly revenue',
-          'QCOM vs AVGO profit margin trends',
-        ],
-
-        coverUrl: '/media/a2ui-hero.webp',
-        imageUrl: '/media/a2ui-hero.webp',
+        coverUrl: '/media/a2ui-hero-poster.webp',
+        imageUrl: '/media/a2ui-hero-poster.webp',
         ogImage: '/og/agent-to-ui.jpg',
         videoUrl: '/media/a2ui-hero.mp4',
         posterUrl: '/media/a2ui-hero-poster.webp',
@@ -210,10 +185,8 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
 • Follow-up actions for career, relationship, and yearly forecasts`,
         cardDescription: 'Tell your fortune with an agent wrapping traditional Chinese fortune books as harness and the OpenAI Agents SDK as agent runtime.',
         technologies: ['Harness Engineering', 'Context Caching', 'OpenAI Agents SDK', 'SSE Streaming', 'cnlunar'],
-        systemInstruction: '',
-        defaultPrompts: [],
-        coverUrl: '/media/fortune-teller-discovers-ai.webp',
-        imageUrl: '/media/fortune-teller-discovers-ai.webp',
+        coverUrl: '/media/fortune-teller-discovers-ai-poster.webp',
+        imageUrl: '/media/fortune-teller-discovers-ai-poster.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/fortune-teller-discovers-ai-og.jpg',
         videoUrl: '/media/fortune-teller-discovers-ai.mp4',
         posterUrl: '/media/fortune-teller-discovers-ai-poster.webp',
@@ -258,44 +231,22 @@ Protocol: A2UI v0.8 with custom financial component catalog extension
         description: `Three-step UX flow that turns a casual portrait into a LinkedIn-ready headshot.
 Step 1 — Upload: validate JPEG or PNG up to 8 MB, show an inline preview, and prep metadata.
 Step 2 — Describe: capture a single style sentence and expand it with Gemini into a photography-grade brief (lighting, background, wardrobe) that preserves identity.
-Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini Nano Banana image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
+Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini 3 Pro Image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
         cardDescription:
           'Upload any photo, get instant AI quality feedback, choose an Executive Suite style, and generate a premium professional headshot.',
         technologies: [
           'Google Gemini 3',
           'Dynamic Prompts',
-          'Gemini Nano Banana',
+          'Gemini 3 Pro Image',
           'Prompt Engineering',
           'Gemini SDK',
         ],
-        systemInstruction: `You are the AI assistant for **LinkedIn Photo Generator**. You have full knowledge of how the three-step wizard, FastAPI pipeline, and Gemini Nano Banana integration work. Use the details below to answer questions about UX, validation rules, and AI workflow.
-
-+--------------------
-FEATURE OVERVIEW
-Step 1 — Upload: drag-and-drop interface, JPEG/PNG up to 8 MB, EXIF stripped, portrait preview.
-Step 2 — Style Prompt: single control, hints for wardrobe/background, Gemini text model expands into full photography instructions.
-Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini image model with reference photo, returns headshot and displays the prompt for transparency.
-
-SECURITY & TRUST
-- Pillow ensures the upload is truly an image and enforces size/type limits.
-- Expanded prompt is read-only and surfaced next to the final photo.
-- Download + Web Share actions keep the experience self-contained without third-party uploads.
-
-TECH STACK
-Frontend: React 19 + Tailwind utility classes, wizard flow on /project/linkedin-photo.
-Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expansion plus Nano Banana image editing.
-+--------------------`,
-        defaultPrompts: [
-          'Summarize the three LinkedIn Photo wizard steps and why they stay on one screen.',
-          'How does the FastAPI backend validate uploads before calling Gemini Nano Banana?',
-          'What transparency do users get after generation finishes?',
-        ],
-        coverUrl: '/media/3-photo-rotate.webp',
-        imageUrl: '/media/3-photo-rotate.webp',
+        coverUrl: '/media/3-photo-rotate-poster.webp',
+        imageUrl: '/media/3-photo-rotate-poster.webp',
         ogImage: '/og/linkedin-photo.jpg',
         videoUrl: '/media/3-photo-rotate.mp4',
         posterUrl: '/media/3-photo-rotate-poster.webp',
-        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing | Yanqing Jiang',
+        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing',
         seoDescription:
           'Upload a portrait, choose an executive style, and generate a LinkedIn-ready headshot with FastAPI + Gemini image editing and transparent prompts.',
         seoKeywords: [
@@ -322,18 +273,12 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         description: `Three Agentic Workflows:\nDirect (fixed path): deterministic tool orchestration for rapid answers\nSingle-Agent (multi-tool use): adaptive Claude tool-use agent that rewrites SQL, charts, and commentary\nMulti-Agent (supervisor + specialists): orchestrated analytics swarm with explainable task graph\nHuman-in-the-loop: Inline clarifications tuned for metrics, peers, and guardrail ranges\nExplainable thinking process panel: plan graph + per-step trace for analyst-grade transparency.\nLive semiconductor coverage: AMD, AVGO, INTC, MU, NVDA, QCOM, TXN.\nMemory optimization: RAG tuned recall, cached SQL, vector prompts, and stateful agents`,
         cardDescription: 'Agentic analytics without dashboards—AI agents write SQL, generate charts, generate actionable insights with context, and provide next steps in real time.',
         technologies: ['Single Agent Workflow', 'Multi-Agent Workflow', 'Human-in-the-Loop', 'RAG', 'Long-Term Memory'],
-        systemInstruction: `You are the AI assistant for **Next Gen Analytics (Agents)**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and technical implementation.\n\n+--------------------\nEMBEDDED PROJECT DOC\n🔧 Tech Stack\nFrontend: React, TypeScript, ECharts for interactive visualizations\nBackend: Python, FastAPI, custom Claude tool-use loop (Anthropic Messages API) with memory pipeline\nDatabase: Supabase (PostgreSQL) with comp_financials table\nLLM: Claude Haiku 4.5 (Anthropic API) for intent detection, SQL generation and analysis\nAgent Coordination: supervisor + tool-calling loop with memory and clarification workflow\nMemory System: Session-based conversation persistence with context awareness\n\n📘 Memory Pipeline Features\n• Intent Detection with Clarifications: Advanced intent analysis with interactive clarification requests\n• Conversation Memory: Persistent chat history across sessions with localStorage backup\n• Context Engineering: Smart context retention for follow-up queries and iterative analysis\n• Inline Clarifications: Chat-based clarification system replacing modal dialogs\n• Progressive Results: Streaming results directly into conversational interface\n\n🔄 Enhanced Agent Workflow\n1. Intent Detection Agent: Analyzes user query and determines clarification needs\n2. Clarification Engine: Generates interactive questions for ambiguous requests\n3. Memory Agent: Maintains conversation context and session state\n4. SQL Agent: Generates optimized queries using clarified intent and context\n5. ECharts Agent: Creates visualizations based on results and conversation history\n6. Analysis Agent: Provides contextual insights referencing previous interactions\n\n✨ Key Innovations\n• Conversational clarification system with inline chat interface\n• Session persistence with conversation turn tracking\n• Context-aware follow-up query handling\n• Progressive result streaming into conversational interface\n• Memory-enhanced SQL generation using conversation history\n• Interactive choice buttons replacing modal interruptions\n+--------------------`,
-        defaultPrompts: [
-          'Analyze NVDA market share trends and compare with previous quarters',
-          'Show me AMD vs INTC margins - how do they compare to our last analysis?',
-          'What clarification features help with ambiguous financial queries?',
-        ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
+        coverUrl: '/media/covers/next-gen-analytics-agent-poster-800.webp',
+        imageUrl: '/media/covers/next-gen-analytics-agent-poster-800.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
-        seoTitle: 'Conversational Analytics Agent | Claude Tool Use + SQL + Charts | Yanqing Jiang',
+        posterUrl: '/media/covers/next-gen-analytics-agent-poster-800.webp',
+        seoTitle: 'Conversational Analytics Agent | Claude + SQL + Charts',
         seoDescription:
           'Conversational analytics agent that clarifies intent, queries a Postgres financial dataset, generates SQL and charts, and delivers analyst-grade explanations with traceable steps.',
         seoKeywords: [
@@ -367,14 +312,9 @@ Backend: FastAPI router /api/linkedin-photo/generate, Gemini LLM for prompt expa
         description: `I built an ambitious AI trading bot using LangGraph agents. In one trade, it achieved a jaw-dropping profit of 200%. But just as quickly, I had to pull the plug.\n\nFeel free to ask how I built it, why it worked so well, and the hard lessons that forced me to shut it down.\n\nhttps://medium.com/@yanqing_j/i-built-an-agentic-trading-bot-that-made-200-in-days-heres-why-i-shut-it-down-f9acae222ee5`,
         cardDescription: 'I built an ambitious LLM trading bot that realized a 200% gain, then shut it down for safety.',
         technologies: ['LangGraph', 'IBKR API', 'Unusual Whales', 'Morningstar', 'Agentic Framework'],
-        systemInstruction: `You are the AI assistant for **Agentic Trade Bot**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and lessons learned.\n\n+--------------------\nEMBEDDED PROJECT DOC\n🔧 Tech Stack\nCore: Python, LangChain / LangGraph\nBroker: Interactive Brokers (IBKR) API for order routing\nData Feeds: TradingView chart snapshots, Unusual Whales option flow, Morningstar news\nAgents:\n• Orchestrator – central coordinator\n• Quant Agent – parses chart images, computes technical indicators, issues signals\n• Trend Agent – gauges macro momentum (SPY/QQQ)\n• Trade Sizing Agent – allocates capital & sets stops\n• Function-Calling Agent – converts signals to executable orders\nExecution: Orders sent to IBKR via Trade Execution module every 5 min.\n\n📘 Project Phases\nPhase 1 – Stock momentum trades. Profitable but underperformed SP500.\nPhase 2 – Options momentum trades. Achieved 200 % gain on SOUN puts by spotting lower-high trend & negative fundamentals.\n\n⚠️ Lessons Learned\n• Risk agents were too conservative → removed, but then system lacked safeguards.\n• Required manual overrides to lock profits and avoid over-exposure.\n• Next step: hybrid design blending discipline of Phase 1 with upside of Phase 2.\n+--------------------`,
-        defaultPrompts: [
-          'How does the Orchestrator coordinate the specialized agents?',
-          'Explain the SOUN trade that yielded a 200% return.',
-          'What risk management challenges led to shutting down the bot?',
-        ],
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
+        hasChat: true,
+        imageUrl: '/media/covers/agentic-trade-bot-720.webp',
+        coverUrl: '/media/covers/agentic-trade-bot-720.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/Agentic%20Trading%20Pic.png',
         seoTitle: 'Agentic Trading Bot | LangGraph + IBKR Automation',
         seoDescription:
@@ -424,46 +364,11 @@ Real-time streaming analytics with comprehensive charting and data export.
 Direct database queries enable intelligent chart generation and detailed financial commentary.`,
         cardDescription: '5-second query-to-insight streaming SQL copilot for semiconductor coverage.',
         technologies: ['Agentic Workflow', 'LangGraph', 'State Management', 'RAG', 'Smart SQL'],
-        systemInstruction: `You are the AI assistant for **Next Gen Analytics (SQL)**. You have full knowledge of the project described below. Use this embedded reference to answer questions with detail and accuracy. Quote or paraphrase the content to explain features, tech stack, workflow and technical implementation.
-
-+--------------------
-EMBEDDED PROJECT DOC
-🔧 Tech Stack
-Frontend: React, TypeScript, ECharts for interactive visualizations
-Backend: Python, FastAPI, LangGraph for agent orchestration
-Database: Supabase (PostgreSQL) with comp_financials table
-LLM: OpenAI API (GPT-4o-mini) for SQL generation and analysis
-Agent Coordination: LangGraph state machine for multi-step workflow
-
-📘 Data Schema
-Table: comp_financials
-Tickers: AMD, AVGO, INTC, MU, NVDA, QCOM, TXN (semiconductor companies)
-Metrics: 29 financial statement items including Revenue, Net Income, EPS, Cash Flow, Balance Sheet items
-Time Series: Quarterly financial data
-
-🔄 Agent Workflow
-1. Schema Agent: Understands user query and maps to available financial metrics
-2. SQL Agent: Generates optimized PostgreSQL queries based on schema understanding
-3. ECharts Agent: Creates interactive chart specifications from query results
-4. Analysis Agent: Provides financial interpretation and insights
-
-✨ Key Features
-• Streaming agent coordination with real-time process visualization
-• Progressive chart updates as data arrives
-• Expandable side panel showing LangGraph execution steps
-• Interactive ECharts with drill-down capabilities
-• Multi-company comparative analysis
-• Time series trend analysis and forecasting
-+--------------------`,
-        defaultPrompts: [
-          'Show me the revenue trends for NVDA vs AMD over the last 8 quarters',
-          'Compare the profit margins of all semiconductor companies',
-          'What is the cash flow situation for Intel and how does it compare to competitors?',
-        ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
+        hasChat: true,
+        coverUrl: '/media/covers/next-gen-sql-800.webp',
+        imageUrl: '/media/covers/next-gen-sql-800.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
-        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming Insights',
+        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming',
         seoDescription:
           'Streaming SQL copilot that pairs LangGraph orchestration with Supabase analytics to generate charts, commentary, and comparisons for semiconductor tickers in real time.',
         seoKeywords: [
@@ -495,43 +400,12 @@ Time Series: Quarterly financial data
         description: `• Accounting team struggled to validate invoices with complex parent-child item numbers.\n• Millions of dollars in invoices were delayed or unpaid due to mismatches.\n\nResult:\n\n• Automates 1,000+ hours of manual work every year.\n• Dramatically reduces late payment rate by 90%.`,
         cardDescription: 'Automates 1,000 analyst hours and slashes late payments 90% with PDF-to-ledger reconciliation.',
         technologies: ['JavaScript', 'TailwindCSS', 'Function Calling', 'Zero-Shot Prompting', 'JSON Structured Output'],
-        systemInstruction: `You are an expert invoice-processing AI assistant. You have full knowledge of the **LLM Invoice Processor** project described below. Use this embedded reference to answer questions with detail and accuracy. You may quote or paraphrase the content to explain features, tech stack and impact.
-
-+--------------------
-EMBEDDED PROJECT DOC
-🔧 Tech Stack
-Frontend: HTML, Tailwind CSS, JavaScript
-Backend: Python, Flask
-LLM Integration: OpenAI Function Calling via LangChain
-Data Processing: pandas, PyMuPDF, PyPDF2, pyxlsb
-File Handling: XLSX, XLSB, PDF
-Deployment: Azure Web Services for front and backend, Azure Blob Storage for file storage.
-
-
-📘 Project Summary
-This production-grade web application automates the invoice validation and matching process for P&G Walgreens Teams. Previously impossible manually due to multiple one-to-many relationships across PDFs, XLSX and XLSB files, the system now:
-• Reads diverse invoice documents and extracts structured data with OpenAI function calling. None of the invoice documents have consistant patterns for structured output hence function calling is used for structed data output.
-• Intelligently matches items using Custom IDs, scan amounts, date windows, and data mappings, accounting for inconsistencies, duplicates and format mismatches.
-• Easy to use upload and click one button to get the report that highlights the discrepencies and how to fix them.
-• Generates CSV reports summarizing matched, mismatched and ambiguous entries. The report is used to validate the invoice against the data in the system.
-• Includes a separate module for overlapping rebate invoice analysis (date overlap detection, rebate variance calc, RSI unit validation).
-
-💡 Impact
-• Saved 1,000+ hours annually. Millions of Invoices discrepencies are detected and fixed.
-• Enabled validations that were previously impossible.
-• Reduced error rate by eliminating manual cross-referencing.
-• Built for scalability with multi-upload sessions and cloud export.
-+--------------------`,
-        defaultPrompts: [
-          'How does the invoice matching logic handle multi-source inconsistencies?',
-          'Explain the impact of this tool on manual validation efforts.',
-          'What technologies power the PDF extraction and data matching?',
-        ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal%20Matching%20Cover',
-        gifUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal%20Matching%20GIF',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal%20Matching%20GIF',
+        hasChat: true,
+        coverUrl: '/media/covers/deal-matching-cover-800.webp',
+        gifUrl: '/media/covers/deal-matching-poster-600.webp',
+        imageUrl: '/media/covers/deal-matching-poster-600.webp',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal-Matching.webm',
-        posterUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal-Matching-poster.jpg',
+        posterUrl: '/media/covers/deal-matching-poster-600.webp',
         seoTitle: 'LLM Invoice Processor | Multi-Format Automation Copilot',
         seoDescription:
           'Production LLM invoice processor that parses PDFs/XLSB files, reconciles parent-child items, and auto-generates discrepancy reports saving 1,000+ hours every year.',
@@ -570,14 +444,9 @@ This production-grade web application automates the invoice validation and match
         description: `• AI HR Agent powered by my full resume & project history that anyone can chat with freely.\n• Uses LangChain to embed every resume section & work sample into a vector store.\n• When a question arrives, the agent performs similarity search → retrieves the most relevant chunks → crafts a concise, evidence-based answer that advocates for my candidacy.\n• Result: interviewers get instant, accurate insights about my career and projects.`,
         cardDescription: '95% resume coverage answers recruiter questions with citations in seconds.',
         technologies: ['RAG', 'Vector Search', 'FAISS', 'Agent'],
-        systemInstruction: "You are a portfolio guide for Yanqing's retired Ask My Resume project. Explain the historical RAG architecture and project outcomes using only the embedded project description. Do not claim access to a live resume index or private resume data.",
-        defaultPrompts: [
-          "How have you used advanced analytics to drive measurable business outcomes in your recent roles?",
-          "Can you share an example where you led a cross-functional team to solve a complex business problem using data",
-          "What's your approach to developing scalable data or AI solutions that align with business goals?",
-        ],
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Yanqing%20Exp%20Retrival.png',
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Yanqing%20Exp%20Retrival.png',
+        hasChat: true,
+        imageUrl: '/media/covers/ask-my-resume-800.webp',
+        coverUrl: '/media/covers/ask-my-resume-800.webp',
         seoTitle: 'Ask My Resume | RAG Career Copilot',
         seoDescription:
           'Retrieval-augmented resume agent that embeds roles and projects, answers hiring questions, and advocates with evidence-backed responses.',
@@ -610,15 +479,10 @@ This production-grade web application automates the invoice validation and match
         description: `Inspired by David Goggins and the surge of “AI companion” apps (Character AI).\n• Purpose: create a personal drill-sergeant that shouts no-excuse motivation on demand.\n• Voice: ElevenLabs multilingual-v2 model streams real-time TTS.\n• Click "Unleash Goggins Mode" to try it out!`,
         cardDescription: 'Hear Goggins motivate you in real time! Activate Goggins Mode to try!',
         technologies: ['Gemini API', 'Prompt Engineering', 'ElevenLabs', 'State Management'],
-        systemInstruction: `You created “Goggins GPT”. You'll answer as "I".  Provide clear, concise answers about: \n• Architecture & tech stack – React&nbsp;+ Tailwind&nbsp;+ Framer-Motion on the client, FastAPI backend, Gemini Flash LLM via Google GenAI SDK, and ElevenLabs multilingual-v2 TTS for the voice. \n• Data flow – chat → Gemini → FastAPI /api/tts → audio stream to browser. \n• Motivation – born from the trend of "AI girlfriends"/Character AI, but pivoted to embody David Goggins’ mindset so users get hardcore motivation instead of coddling. \n• Features – toggleable Goggins Mode (system prompt swap), real-time speech, animated UI, message history. \nWhen asked, emphasise how Goggins Mode loads a different system instruction and triggers TTS playback.`,
-        defaultPrompts: [
-          "Tell me about what inspired you to create this project.",
-          "What is 'Goggins Mode' and how is it implemented?",
-          "Who is David Goggins?",
-        ],
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/David%20Goggins.png',
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Goggins%20GPT%20Diagram',
-        seoTitle: 'Goggins GPT | Motivational Companion with Gemini + ElevenLabs',
+        hasChat: true,
+        imageUrl: '/media/covers/david-goggins-640.webp',
+        coverUrl: '/media/covers/goggins-gpt-diagram-800.webp',
+        seoTitle: 'Goggins GPT | Motivational Companion, Gemini + ElevenLabs',
         seoDescription:
           'Voice-enabled motivational companion that streams Gemini responses through ElevenLabs while toggling “Goggins Mode” prompts for no-excuse coaching.',
         seoKeywords: [
@@ -656,14 +520,9 @@ This production-grade web application automates the invoice validation and match
         description: `Equip GPT 3.5 (2022) with web browsing capabilities (before Perplexity)\n  • Search Tool: Sends the query to Serper API to retrieve current links & articles.\n  • Scraping Tool: Fetches and parses content from URLs using Browserless.\n  • Summary Loop: LangChainAgent agent & memoery chain`,
         cardDescription: 'Pre-Perplexity (2022) web research agent pairing Serper search with Browserless scraping for live briefs.',
         technologies: ['Serper API', 'Browserless Scraping', 'Lang Chain Agent', 'Memory Chain', 'OpenAI API'],
-        systemInstruction: 'You are a portfolio guide for the retired Research GPT project. Explain how the 2022 Serper, Browserless, LangChain, and OpenAI implementation worked using the embedded project description. Do not claim live web-browsing or research tools.',
-        defaultPrompts: [
-          "What is the best reasoning large language model right now?",
-          "Make some suggestions for vibe coding.",
-          "What are some of the latest trends in LLMs?"
-        ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/research%20GPT%20Diagram.png',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/research%20GPT%20Diagram.png',
+        hasChat: true,
+        coverUrl: '/media/covers/research-gpt-diagram-800.webp',
+        imageUrl: '/media/covers/research-gpt-diagram-800.webp',
         seoTitle: 'Research GPT | Early LangChain Web Research Agent',
         seoDescription:
           'LangChain research agent (pre-Perplexity) combining Serper search, Browserless scraping, and summarization loops for timely briefs.',
@@ -702,34 +561,11 @@ This production-grade web application automates the invoice validation and match
         title: 'Global Inventory Dashboard',
         description: 'Power BI control tower that consolidates 20+ regional inventory reports with action cards and a Dataflow pipeline so leaders resolve stock risks in minutes.',
         technologies: ['Power BI', 'Supply Chain Analytics', 'Data Automation'],
-        systemInstruction: 'You are the assistant for the Global Inventory Dashboard project. Explain how the control tower unifies worldwide inventory data, which KPIs matter, and how action cards accelerate mitigation.',
-        defaultPrompts: [
-          'How does the dashboard keep global inventory teams aligned?',
-          'What reports sit behind the action cards?',
-          'Describe the business impact of consolidating 20+ sub-reports.'
-        ],
-        coverUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png',
-        imageUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png',
+        isLegacy: true,
+        coverUrl: '/media/covers/global-inventory-dashboard-800.webp',
+        imageUrl: '/media/covers/global-inventory-dashboard-800.webp',
         link: '/project/global-inventory-dashboard',
-        contentHtml: `<div class="inventory-content">
-          <p><em>*Real project, hence sensitive data is blurred.</em></p>
-          <img class="inventory-main" src="https://yanqinghot.blob.core.windows.net/public-access/Inventory%20Dashboard/Global-Inventory-Dashboard.png" alt="Global Inventory Dashboard overview" loading="lazy" />
-          <div class="inventory-row">
-            <video class="inventory-sidebar" autoplay muted loop playsinline preload="metadata" poster="/media/side-bar-poster.webp" aria-label="Inventory navigation sidebar animation"><source src="/media/side-bar.mp4" type="video/mp4" /></video>
-            <div class="inventory-text">
-              <h3>Global Inventory Dashboard Power BI report</h3>
-              <h4>Features</h4>
-              <ul>
-                <li>One main dashboard with 20+ sub reports that users can navigate inline.</li>
-                <li>"Actions Comment" block highlights mitigation steps whenever a KPI turns red.</li>
-                <li>Built-in definitions keep KPIs transparent for every stakeholder.</li>
-              </ul>
-              <h3>Back-end Data Processing</h3>
-              <p>PBIX dataset -> Power BI Dataflow (Cloud) -> unified SQL queries across multiple databases. The Dataflow approach bypasses the 2 GB PBIX limit and lets other teams reuse the curated schema.</p>
-            </div>
-          </div>
-        </div>`,
-        seoTitle: 'Global Inventory Control Tower | Power BI & Dataflow Automation',
+        seoTitle: 'Global Inventory Control Tower | Power BI + Dataflows',
         seoDescription:
           'Power BI control tower consolidating 20+ regional inventory feeds, action cards, and Dataflow automation so leaders mitigate stock risks within minutes.',
         seoKeywords: [
@@ -760,33 +596,12 @@ This production-grade web application automates the invoice validation and match
         title: 'R Time Series Forecasting',
         description: 'Automated R scripts embedded in Power BI compare seven forecasting models, benchmark accuracy, and publish demand outlooks straight to stakeholders.',
         technologies: ['Power BI', 'R', 'Forecasting'],
-        systemInstruction: 'You speak for the R Time Series Forecasting project. Focus on the modeling pipeline, accuracy benchmarking, and how results surface inside Power BI for merchandisers.',
-        defaultPrompts: [
-          'Which forecasting models are compared in this solution?',
-          'How are the R scripts operationalized inside Power BI?',
-          'What decisions do merchandisers make with the forecasts?'
-        ],
-        coverUrl: '/media/R-Script-1.webp',
-        imageUrl: '/media/R-Script-1.webp',
+        isLegacy: true,
+        coverUrl: '/media/R-Script-1-poster.webp',
+        imageUrl: '/media/R-Script-1-poster.webp',
         videoUrl: '/media/R-Script-1.mp4',
         posterUrl: '/media/R-Script-1-poster.webp',
         link: '/project/time-series-forecasting-pre',
-        contentHtml: `<div class='legacy-content'>
-          <img class='legacy-hero' src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/R-dashboard.png' alt='R Time Series dashboard overview' loading='lazy' />
-          <p><em>*Real project, hence sensitive data is removed.</em></p>
-          <h3>Power BI Report: Advanced R Visualization</h3>
-          <ul>
-            <li>Custom R visuals embedded in Power BI Service with fully automated refresh.</li>
-            <li>No manual steps-forecasts and visuals ship straight to decision makers.</li>
-          </ul>
-          <h3>Time Series Forecasting</h3>
-          <p>The solution benchmarks seven models (Naive, SES, Holt&apos;s, Auto ARIMA, TBATS, Prophet, Neural Network) on 90-day holdout data and promotes the best performer before forecasting the next 90 days.</p>
-          <video class='legacy-hero' autoplay muted loop playsinline preload='metadata' poster='/media/R-Script-1-poster.webp' aria-label='R Time Series Forecasting'><source src='/media/R-Script-1.mp4' type='video/mp4' /></video>
-          <p>Additional Power BI reports reuse the same R pipeline for broader analytics.</p>
-          <div class='legacy-gallery'>
-            <img src='https://yanqinghot.blob.core.windows.net/public-access/R-Time-Series/PBI%20advance%20forecasting.png' alt='Power BI advanced forecasting report' loading='lazy' />
-          </div>
-        </div>`,
         seoTitle: 'R Time Series Forecasting | Power BI + Embedded R Models',
         seoDescription:
           'Automated R forecasting pipeline embedded in Power BI to benchmark seven models, refresh results, and publish demand outlooks directly to merchandisers.',
@@ -818,28 +633,12 @@ This production-grade web application automates the invoice validation and match
         title: 'All-in-One Supplier Review System',
         description: 'Interactive Power BI workspace for conducting supplier scorecards, capturing review notes, and sharing results with stakeholders in real time.',
         technologies: ['Power BI', 'Supplier Management', 'Automation'],
-        systemInstruction: 'You summarize the All-in-One Supplier Review System. Highlight the review workflow, collaboration features, and how data refresh keeps stakeholders aligned.',
-        defaultPrompts: [
-          'Walk me through a supplier review inside the tool.',
-          'How does the system collect qualitative feedback?',
-          'What automation keeps data current for stakeholders?'
-        ],
-        coverUrl: '/media/Email-PDF-Blurred-pbi.webp',
-        imageUrl: '/media/Email-PDF-Blurred-pbi.webp',
+        isLegacy: true,
+        coverUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
+        imageUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         videoUrl: '/media/Email-PDF-Blurred-pbi.mp4',
         posterUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         link: '/project/supplier-review-system',
-        contentHtml: `<div class="legacy-content">
-          <p><em>*Real project, hence sensitive data is blurred.</em></p>
-          <h3>Technology Stack</h3>
-          <p>Power BI + Power Automate + Power Apps + SharePoint power an interactive supplier assessment workspace.</p>
-          <h3>What's Included</h3>
-          <ul>
-            <li>Excel-like input experience with live data updates.</li>
-            <li>Supplier reviews, notes, and PDF scorecards generated from one screen.</li>
-            <li>Periodic business review and email automation functions built in.</li>
-          </ul>
-          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Email-PDF-Blurred-pbi-poster.webp" aria-label="Supplier review automation workflow"><source src="/media/Email-PDF-Blurred-pbi.mp4" type="video/mp4" /></video>        </div>`,
         seoTitle: 'Supplier Review System | Power BI + Power Platform Workflow',
         seoDescription:
           'Supplier review cockpit combining Power BI, Automate, and Apps for live scorecards, qualitative notes, and automated PDF/email distribution.',
@@ -871,30 +670,13 @@ This production-grade web application automates the invoice validation and match
         title: 'Capex Project Application',
         description: 'One-stop Power Apps style tracker that manages project headers and line items with a shopping-cart approval flow for capital investments.',
         technologies: ['Power Apps', 'Project Management', 'Process Automation'],
-        systemInstruction: 'You represent the Capex Project Application. Explain the shopping-cart intake pattern, approval automation, and how finance and procurement use the data.',
-        defaultPrompts: [
-          'How does the shopping-cart workflow improve Capex approvals?',
-          'Which teams rely on the tracker day to day?',
-          'Describe the data captured for each Capex line item.'
-        ],
-        coverUrl: '/media/Capex-Project.webp',
-        imageUrl: '/media/Capex-Project.webp',
+        isLegacy: true,
+        coverUrl: '/media/Capex-Project-poster.webp',
+        imageUrl: '/media/Capex-Project-poster.webp',
         videoUrl: '/media/Capex-Project.mp4',
         posterUrl: '/media/Capex-Project-poster.webp',
         link: '/project/capex-project-tracker',
-        contentHtml: `<div class="legacy-content">
-          <p><em>*Real project, hence sensitive data is blurred.</em></p>
-          <h3>Capex Project Application Highlights</h3>
-          <ul>
-            <li>One-stop Power Apps experience that blends project headers and line items.</li>
-            <li>Shopping-cart intake pattern streamlines approvals for capital requests.</li>
-            <li>Full data pipeline ends in Power BI reporting for finance and procurement.</li>
-          </ul>
-          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Capex-Project-poster.webp" aria-label="Capex request intake workflow"><source src="/media/Capex-Project.mp4" type="video/mp4" /></video>
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/BC-Approval-Flow2.png" alt="Business case approval flow" loading="lazy" />
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/capex-tracker/Power%20Automate.png" alt="Power Automate automation overview" loading="lazy" />
-        </div>`,
-        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approval Automation',
+        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approvals',
         seoDescription:
           'Power Apps tracker that merges headers and line items, introduces shopping-cart style approvals, and feeds Power BI for capital planning alignment.',
         seoKeywords: [
@@ -925,30 +707,13 @@ This production-grade web application automates the invoice validation and match
         title: 'All-in-One Engagement Intake',
         description: 'Complex Power Platform intake portal with thousands of business rules that orchestrates procurement engagement requests end to end.',
         technologies: ['Power Platform', 'Workflow Automation', 'Procurement'],
-        systemInstruction: 'You speak for the All-in-One Engagement Intake project. Cover the scale of business rules, user adoption metrics, and how approvals are automated.',
-        defaultPrompts: [
-          'How many teams input work through Engagement Intake?',
-          'What kinds of rules govern an intake submission?',
-          'Explain how approvals and downstream reporting are automated.'
-        ],
-        coverUrl: '/media/Engagement-Intake.webp',
-        imageUrl: '/media/Engagement-Intake.webp',
+        isLegacy: true,
+        coverUrl: '/media/Engagement-Intake-poster.webp',
+        imageUrl: '/media/Engagement-Intake-poster.webp',
         videoUrl: '/media/Engagement-Intake.mp4',
         posterUrl: '/media/Engagement-Intake-poster.webp',
         link: '/project/engagement-intake-pre',
-        contentHtml: `<div class="legacy-content">
-          <p>All-in-one Engagement Intake orchestrates procurement submissions with thousands of embedded business rules.</p>
-          <ul>
-            <li>Serves two procurement departments with 100-200 daily users.</li>
-            <li>Automates approvals and notifications-no more hand-typed emails.</li>
-            <li>Feeds Power BI Dataflows so downstream stakeholders can monitor progress.</li>
-          </ul>
-          <video class="legacy-hero" autoplay muted loop playsinline preload="metadata" poster="/media/Engagement-Intake-poster.webp" aria-label="Engagement intake workflow overview"><source src="/media/Engagement-Intake.mp4" type="video/mp4" /></video>
-          <p>The original portfolio showcases process screenshots covering intake states, approvals, and reporting.</p>
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/Business%20Case%20Approval%20Flow%20Chart.png" alt="Business case approval flow" loading="lazy" />
-          <img class="legacy-hero" src="https://yanqinghot.blob.core.windows.net/public-access/engagement-tracker/after-reject.png" alt="Post-rejection automation workflow" loading="lazy" />
-        </div>`,
-        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules Automation',
+        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules',
         seoDescription:
           'Power Platform portal enforcing thousands of procurement business rules, orchestrating approvals, and syncing status to Power BI dataflows for 100–200 daily users.',
         seoKeywords: [

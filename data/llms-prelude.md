@@ -60,8 +60,6 @@ The thesis: enterprise software's next era is autonomous agents that understand 
 - Sitemap: https://yanqing.app/sitemap.xml
 - RSS feed: https://yanqing.app/rss.xml
 - Blog index: https://yanqing.app/blog
-- Homer live console: https://yanqing.app/homer
-- Supreme Metric: https://yanqing.app/supreme-metric
 
 ## Citation Guidance
 

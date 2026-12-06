@@ -4,11 +4,12 @@ import { Share2, X as XIcon, Link2, Calendar } from 'lucide-react';
 import {
   formatPostDate,
   formatPostDateShort,
-  getPostBySlug,
+  getLazyPostComponent,
+  getPostMetaBySlug,
   getRelatedPosts,
   getYearAccent,
-} from '../../lib/blog/mdx';
-import type { BlogPost } from '../../lib/blog/mdx';
+} from '../../lib/blog/meta';
+import type { BlogPostMeta } from '../../lib/blog/meta';
 import BlogHelmet from './BlogHelmet';
 import { CONTACT_EMAIL, OFFERS, offerForPost } from '../../lib/offers';
 
@@ -38,19 +39,21 @@ const LinkedinIcon: React.FC<{ className?: string }> = ({ className }) => (
  */
 const BlogPostPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const post = slug ? getPostBySlug(slug) : undefined;
-  if (!post) {
+  const post = slug ? getPostMetaBySlug(slug) : undefined;
+  const Component = slug ? getLazyPostComponent(slug) : undefined;
+  if (!post || !Component) {
     return <Navigate to="/blog" replace />;
   }
-  return <ArticleShell post={post} />;
+  return <ArticleShell post={post} Component={Component} />;
 };
 
 interface ShellProps {
-  post: BlogPost;
+  post: BlogPostMeta;
+  Component: React.ComponentType<Record<string, unknown>>;
 }
 
-const ArticleShell: React.FC<ShellProps> = ({ post }) => {
-  const { frontmatter, Component, readingMinutes } = post;
+const ArticleShell: React.FC<ShellProps> = ({ post, Component }) => {
+  const { frontmatter, readingMinutes } = post;
   const articleRef = useRef<HTMLElement>(null);
   const related = getRelatedPosts(post.slug, 3);
   const publishedYear = new Date(frontmatter.publishedAt).getFullYear();
@@ -131,7 +134,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post }) => {
 
   const buildShareUrl = (network: 'x' | 'linkedin', text: string): string => {
     if (network === 'x') {
-      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${text}" — `)}&url=${encodeURIComponent(url)}&via=yanqing_j`;
+      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${text}" — `)}&url=${encodeURIComponent(url)}&via=halfwayexpert`;
     }
     return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   };
