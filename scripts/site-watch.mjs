@@ -455,6 +455,72 @@ export function scanCopyModelDrift(repoPath, policy) {
   return hits;
 }
 
+export const DEFAULT_CHAT_LEAK_PATTERNS = [
+  {
+    id: "leak-understand-system-instruction",
+    regex: "I understand the system instruction",
+    severity: "high",
+    reason: "Chat reply echoed system-instruction acknowledgement",
+  },
+  {
+    id: "leak-acknowledge-system-instruction",
+    regex: "acknowledge this system instruction",
+    severity: "high",
+    reason: "Chat reply leaked internal system-instruction acknowledgement prompt",
+  },
+  {
+    id: "leak-ready-to-help-guidelines",
+    regex: "ready to help you according to those guidelines",
+    severity: "high",
+    reason: "Chat reply echoed canned system-instruction readiness text",
+  },
+];
+
+/**
+ * Check a live chat reply for leaked system-instruction acknowledgements using
+ * chat_leak_patterns from scripts/model-policy.json (falling back to built-in defaults).
+ * Returns the first leak match or null when the reply is clean.
+ */
+export function detectChatInstructionLeak(replyText, policy) {
+  const text = String(replyText ?? "");
+  if (!text.trim()) return null;
+  const patterns = Array.isArray(policy?.chat_leak_patterns)
+    ? policy.chat_leak_patterns
+    : DEFAULT_CHAT_LEAK_PATTERNS;
+  for (const pat of patterns) {
+    if (!pat?.regex) continue;
+    let re;
+    try { re = new RegExp(pat.regex, "i"); } catch { continue; }
+    const m = text.match(re);
+    if (!m) continue;
+    const sev = Object.prototype.hasOwnProperty.call(SEVERITY_RANK, pat.severity) ? pat.severity : "high";
+    const idx = m.index ?? 0;
+    const start = Math.max(0, idx - 40);
+    const end = Math.min(text.length, idx + m[0].length + 60);
+    return {
+      rule_id: pat.id ?? "chat-instruction-leak",
+      severity: sev,
+      matched: m[0],
+      reason: pat.reason ?? "Chat reply leaked internal system instruction text",
+      excerpt: text.slice(start, end).replace(/\s+/g, " ").trim(),
+    };
+  }
+  return null;
+}
+
+/** Build the urgent site-watch finding emitted when a demo chat reply leaks system-instruction text. */
+export function buildChatLeakFinding(probeId, leak) {
+  return {
+    id: `demo:${probeId}:system-instruction-leak`,
+    category: "demos",
+    severity: Object.prototype.hasOwnProperty.call(SEVERITY_RANK, leak?.severity) ? leak.severity : "high",
+    title: `Live chat ${probeId} leaked system-instruction text ("${leak?.matched ?? "unknown"}")`,
+    detail: `${leak?.reason ?? "Chat reply leaked internal system instruction text"}; excerpt: ${leak?.excerpt ?? ""}`,
+    fix: "Pass system instructions via GenerateContentConfig(system_instruction=...) with role-tagged contents (never fake acknowledge priming).",
+    files: ["backend/gemini_service.py", "constants/projectChatDetails.ts", "scripts/model-policy.json"],
+  };
+}
+
 // ---------------------------------------------------------------- project catalog derivation
 export function normalizeH1(s) {
   return String(s ?? "")
@@ -998,6 +1064,29 @@ export async function runSweep(args) {
   const LOCK_DIR = args.lockDir ?? "/tmp/yanqing-app-watch-demos.lock";
   const BASE_HOST = new URL(BASE).host;
 
+  let cachedPolicy = null;
+  function getPolicy() {
+    if (cachedPolicy) return cachedPolicy;
+    const empty = {
+      pins: {},
+      watch_families: {},
+      copy_expectations: [],
+      stale_copy_patterns: [],
+      chat_leak_patterns: DEFAULT_CHAT_LEAK_PATTERNS,
+    };
+    if (!existsSync(POLICY_FILE)) {
+      cachedPolicy = empty;
+      return cachedPolicy;
+    }
+    try {
+      cachedPolicy = JSON.parse(readFileSync(POLICY_FILE, "utf8"));
+    } catch (e) {
+      fail("policy", e);
+      cachedPolicy = empty;
+    }
+    return cachedPolicy;
+  }
+
   const shouldRun = (name) => !args.skip.has(name) && (!args.only || args.only.has(name));
 
   // Only read provider env file if models stage will run.
@@ -1450,9 +1539,7 @@ export async function runSweep(args) {
   }
 
   async function checkModels() {
-    const policy = existsSync(POLICY_FILE)
-      ? JSON.parse(readFileSync(POLICY_FILE, "utf8"))
-      : { pins: {}, watch_families: {}, copy_expectations: [], stale_copy_patterns: [] };
+    const policy = getPolicy();
 
     const uses = extractModels();
     const byProvider = { anthropic: [], openai: [], google: [], elevenlabs: [] };
@@ -2148,14 +2235,18 @@ export async function runSweep(args) {
       const h = await jsonRequest(`${DEMO_API}/api/conv-analytics/health`, { timeout: 15000 });
       if (h.status !== 200) return { status: "fail", ms: Date.now() - t0, detail: `health HTTP ${h.status}` };
       const sessionId = `site-watch-${Date.now()}`;
-      let sawContentOrData = false, sawDone = false, sawError = false;
+      let sawContentOrData = false, sawDone = false, sawError = false, contentText = "";
       const sse = await readSse(`${DEMO_API}/api/conv-analytics/stream`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ message: "List the semiconductor tickers in the database in one sentence.", session_id: sessionId }),
         timeoutMs: 90000,
         onEvent: (ev) => {
-          if (ev.type === "content" || ev.type === "data") sawContentOrData = true;
+          if (ev.type === "content" || ev.type === "data") {
+            sawContentOrData = true;
+            if (typeof ev.content === "string") contentText += ev.content;
+            else if (typeof ev.text === "string") contentText += ev.text;
+          }
           if (ev.type === "error") sawError = true;
           if (ev.type === "done") { sawDone = true; return "stop"; }
           return undefined;
@@ -2163,13 +2254,17 @@ export async function runSweep(args) {
       });
       if (sse.status === 401 || sse.status === 429) return { status: "skipped_quota", ms: Date.now() - t0, detail: `conv-analytics quota HTTP ${sse.status}` };
       // Deliberately skip DELETE /sessions/{id} because it consumes a 2nd rate-limit unit.
-      const ok = sse.status === 200 && sawContentOrData && sawDone && !sawError;
+      const leak = detectChatInstructionLeak(contentText, getPolicy());
+      const ok = sse.status === 200 && sawContentOrData && sawDone && !sawError && !leak;
       return {
         status: ok ? "pass" : "fail",
         ms: Date.now() - t0,
-        detail: ok
-          ? `SSE complete (${sse.events.length} events)`
-          : `status=${sse.status} contentOrData=${sawContentOrData} done=${sawDone} err=${sawError}${sse.error ? ` (${sse.error})` : ""}`,
+        ...(leak ? { leak } : {}),
+        detail: leak
+          ? `system-instruction leak matched "${leak.matched}" (${leak.rule_id}): ${leak.excerpt}`
+          : ok
+            ? `SSE complete (${sse.events.length} events)`
+            : `status=${sse.status} contentOrData=${sawContentOrData} done=${sawDone} err=${sawError}${sse.error ? ` (${sse.error})` : ""}`,
       };
     }
 
@@ -2193,13 +2288,17 @@ export async function runSweep(args) {
         }
       );
       const del = await rawRequest(`${DEMO_API}/api/gemini/chat/${encodeURIComponent(sid)}`, { method: "DELETE", timeout: 10000 });
-      const ok = sse.status === 200 && responseText.trim().length > 0 && sawDone && !sawError && del.status === 200;
+      const leak = detectChatInstructionLeak(responseText, getPolicy());
+      const ok = sse.status === 200 && responseText.trim().length > 0 && sawDone && !sawError && del.status === 200 && !leak;
       return {
         status: ok ? "pass" : "fail",
         ms: Date.now() - t0,
-        detail: ok
-          ? `SSE complete (${responseText.trim().length} chars, cleanup 200)`
-          : `status=${sse.status} chars=${responseText.trim().length} done=${sawDone} err=${sawError} del=${del.status}${sse.error ? ` (${sse.error})` : ""}`,
+        ...(leak ? { leak } : {}),
+        detail: leak
+          ? `system-instruction leak matched "${leak.matched}" (${leak.rule_id}): ${leak.excerpt}`
+          : ok
+            ? `SSE complete (${responseText.trim().length} chars, cleanup 200)`
+            : `status=${sse.status} chars=${responseText.trim().length} done=${sawDone} err=${sawError} del=${del.status}${sse.error ? ` (${sse.error})` : ""}`,
       };
     }
 
@@ -2212,18 +2311,22 @@ export async function runSweep(args) {
         message: "We want to deploy an internal analytics agent for our 15-person finance team.",
       }, 45000);
       if (intake.status === 429) return { status: "skipped_quota", ms: Date.now() - t0, detail: "intake rate limit (429)" };
+      const leak = detectChatInstructionLeak(intake.json?.reply, getPolicy());
       const intakeOk = intake.status === 200
         && typeof intake.json?.reply === "string" && intake.json.reply.trim().length > 0
         && typeof intake.json?.session === "string" && intake.json.session.length > 0
         && Array.isArray(intake.json?.ui);
       // Never call /api/intake/brief -> 0 DB rows created.
-      const ok = slotsOk && intakeOk;
+      const ok = slotsOk && intakeOk && !leak;
       return {
         status: ok ? "pass" : "fail",
         ms: Date.now() - t0,
-        detail: ok
-          ? `slots(${dateStr}) 200, intake 200 (${intake.json.reply.trim().length} chars, ui=${intake.json.ui.length})`
-          : `slots=${slots.status} intake=${intake.status} reply=${Boolean(intake.json?.reply)} session=${Boolean(intake.json?.session)}`,
+        ...(leak ? { leak } : {}),
+        detail: leak
+          ? `system-instruction leak matched "${leak.matched}" (${leak.rule_id}): ${leak.excerpt}`
+          : ok
+            ? `slots(${dateStr}) 200, intake 200 (${intake.json.reply.trim().length} chars, ui=${intake.json.ui.length})`
+            : `slots=${slots.status} intake=${intake.status} reply=${Boolean(intake.json?.reply)} session=${Boolean(intake.json?.session)}`,
       };
     }
 
@@ -2407,7 +2510,9 @@ export async function runSweep(args) {
         const res = await runDemoProbe(probe);
         demosReport.probes.push({ ...probe, ...res });
 
-        if (res.status === "fail") {
+        if (res.leak) {
+          add(buildChatLeakFinding(probe.id, res.leak));
+        } else if (res.status === "fail") {
           add({
             id: `demo:${probe.id}:failed`,
             category: "demos",

@@ -5,10 +5,10 @@
 #   Invokes: _genai_configure, _GenerativeModel, _generate_content_stream.
 #   Why: Centralizes Gemini bootstrap and request routing so downstream features avoid SDK coupling.
 # Function: _prepare_messages
-#   Role: Builds Gemini-friendly message payloads with optional system priming.
-#   Called from: GeminiChatService.send_message_stream, GeminiChatService.send_message_sync.
+#   Role: Builds role-tagged conversation payloads (history + new user turn).
+#   Called from: GeminiChatService._build_contents (used by send_message_stream, send_message_sync).
 #   Invokes: None.
-#   Why: Keeps message formatting consistent between streaming and sync flows.
+#   Why: Keeps multi-turn message formatting consistent between streaming and sync flows.
 # Function: _get_client_cls
 #   Role: Lazily discover google.genai.Client without hard dependency failures.
 #   Called from: GeminiChatService.__init__, _ensure_client, _genai_configure.
@@ -80,51 +80,43 @@ class GeminiChatService:
         """Create a new chat session"""
         if not GEMINI_API_KEY or not self.model:
             return None
-            
-        if system_instruction:
-            self.chats[session_id] = {
-                'history': [],
-                'system_instruction': system_instruction
-            }
-        else:
-            self.chats[session_id] = {
-                'history': [],
-                'system_instruction': None
-            }
+
+        normalized_instruction = (
+            system_instruction
+            if isinstance(system_instruction, str) and system_instruction.strip()
+            else None
+        )
+        self.chats[session_id] = {
+            'history': [],
+            'system_instruction': normalized_instruction,
+        }
         return session_id
-    
+
     def _prepare_messages(self, session_id: str, user_message: str) -> List[Dict[str, Any]]:
-        """Prepare messages for Gemini API"""
+        """Prepare role-tagged conversation messages for Gemini API (history + new turn)."""
         chat_session = self.chats.get(session_id, {'history': [], 'system_instruction': None})
-        
-        messages = []
-        
-        # Add system instruction as first message if present and no history exists
-        if chat_session['system_instruction'] and not chat_session['history']:
-            messages.append({
-                'role': 'user',
-                'parts': [f"System: {chat_session['system_instruction']}\n\nPlease acknowledge this system instruction and wait for my next message."]
-            })
-            messages.append({
-                'role': 'model',
-                'parts': ["I understand the system instruction. I'm ready to help you according to those guidelines."]
-            })
-        
+
+        messages: List[Dict[str, Any]] = []
+
         # Add conversation history
         for msg in chat_session['history']:
             messages.append({
                 'role': msg['role'],
-                'parts': [msg['content']]
+                'parts': [{'text': msg['content']}],
             })
-        
+
         # Add the new user message
         messages.append({
-            'role': 'user', 
-            'parts': [user_message]
+            'role': 'user',
+            'parts': [{'text': user_message}],
         })
-        
+
         return messages
-    
+
+    def _build_contents(self, session_id: str, user_message: str) -> List[Any]:
+        """Build role-tagged genai_types.Content objects for history + the new user turn."""
+        return _coerce_contents(self._prepare_messages(session_id, user_message))
+
     async def send_message_stream(self, session_id: str, message: str) -> AsyncGenerator[str, None]:
         """Send a message and stream the response (via google-genai)."""
         if not GEMINI_API_KEY or not self.model:
@@ -136,15 +128,9 @@ class GeminiChatService:
             return
 
         try:
-            # Prepare messages and flatten to strings
-            messages = self._prepare_messages(session_id, message)
-            history_texts: List[str] = []
-            for msg in messages:
-                parts = msg.get('parts') if isinstance(msg, dict) else None
-                part = (parts or [None])[-1] if isinstance(parts, list) else None
-                text = part if isinstance(part, str) else (part.get('text') if isinstance(part, dict) else None)
-                if isinstance(text, str) and text:
-                    history_texts.append(text)
+            chat_session = self.chats[session_id]
+            system_instruction = chat_session.get('system_instruction')
+            contents = self._build_contents(session_id, message)
 
             generation_config = {
                 "temperature": 0.7,
@@ -160,8 +146,9 @@ class GeminiChatService:
             model_name = getattr(self.model, 'model_name', GEMINI_CHAT_MODEL) if self.model else GEMINI_CHAT_MODEL
             for chunk_text in _generate_content_stream(
                 model=model_name,
-                contents=history_texts,
+                contents=contents,
                 generation_config=generation_config,
+                system_instruction=system_instruction,
             ):
                 if chunk_text:
                     full_response += chunk_text
@@ -172,48 +159,40 @@ class GeminiChatService:
 
             print(f"Gemini service completed, total chunks: {chunk_count}")  # Debug log
 
-            # Update chat history (skip the system instruction setup messages)
-            if session_id in self.chats:
-                chat_session = self.chats[session_id]
-                if not (chat_session['system_instruction'] and not chat_session['history']):
-                    self.chats[session_id]['history'].append({'role': 'user', 'content': message})
-                    self.chats[session_id]['history'].append({'role': 'model', 'content': full_response})
+            # Update chat history across all turns
+            if session_id in self.chats and full_response:
+                self.chats[session_id]['history'].append({'role': 'user', 'content': message})
+                self.chats[session_id]['history'].append({'role': 'model', 'content': full_response})
 
         except Exception as e:
             print(f"Gemini streaming error: {e}")  # Debug log
             yield f"Error: {str(e)}"
-    
+
     def send_message_sync(self, session_id: str, message: str) -> str:
         """Send message synchronously without streaming"""
         if not GEMINI_API_KEY or not self.model:
             return "Error: Gemini API not configured"
-            
+
         if session_id not in self.chats:
             return "Error: Chat session not found"
-        
-        try:
-            # Prepare messages
-            messages = self._prepare_messages(session_id, message)
 
-            # Flatten to simple list[str]
-            history_texts: List[str] = []
-            for msg in messages:
-                parts = msg.get('parts') if isinstance(msg, dict) else None
-                part = (parts or [None])[-1] if isinstance(parts, list) else None
-                text = part if isinstance(part, str) else (part.get('text') if isinstance(part, dict) else None)
-                if isinstance(text, str) and text:
-                    history_texts.append(text)
+        try:
+            chat_session = self.chats[session_id]
+            system_instruction = chat_session.get('system_instruction')
+            contents = self._build_contents(session_id, message)
 
             model_name = getattr(self.model, 'model_name', GEMINI_CHAT_MODEL) if self.model else GEMINI_CHAT_MODEL
-            resp = _GenerativeModel(model_name, {"temperature": 0.7, "top_p": 0.8, "top_k": 40, "max_output_tokens": 8192}).generate_content(contents=history_texts)
+            resp = _GenerativeModel(
+                model_name,
+                {"temperature": 0.7, "top_p": 0.8, "top_k": 40, "max_output_tokens": 8192},
+                system_instruction=system_instruction,
+            ).generate_content(contents=contents)
             text = (resp or {}).get('text') if isinstance(resp, dict) else None
 
-            # Update chat history
-            if session_id in self.chats:
-                chat_session = self.chats[session_id]
-                if not (chat_session['system_instruction'] and not chat_session['history']):
-                    self.chats[session_id]['history'].append({'role': 'user','content': message})
-                    self.chats[session_id]['history'].append({'role': 'model','content': text or ''})
+            # Update chat history across all turns
+            if session_id in self.chats and text:
+                self.chats[session_id]['history'].append({'role': 'user', 'content': message})
+                self.chats[session_id]['history'].append({'role': 'model', 'content': text})
             return text or ""
         except Exception as e:
             return f"Error during message processing: {str(e)}"
@@ -324,12 +303,82 @@ def _genai_configure(*, api_key: str) -> None:
     _client = client_cls(api_key=api_key)
 
 
+def _make_text_part(text: str) -> Any:
+    if hasattr(genai_types.Part, "from_text"):
+        return genai_types.Part.from_text(text=text)
+    return genai_types.Part(text=text)
+
+
+def _coerce_contents(contents: Any) -> List[Any]:
+    """Coerce caller contents while preserving role-tagged Content turns and string lists."""
+    if isinstance(contents, str):
+        return [contents]
+
+    content_cls = getattr(genai_types, "Content", None) if genai_types is not None else None
+    part_cls = getattr(genai_types, "Part", None) if genai_types is not None else None
+
+    if content_cls is not None and isinstance(contents, content_cls):
+        return [contents]
+
+    if isinstance(contents, list):
+        has_structured = any(
+            (content_cls is not None and isinstance(entry, content_cls))
+            or (isinstance(entry, dict) and "role" in entry and "parts" in entry)
+            for entry in contents
+        )
+        if has_structured:
+            structured: List[Any] = []
+            for entry in contents:
+                if content_cls is not None and isinstance(entry, content_cls):
+                    structured.append(entry)
+                elif isinstance(entry, dict) and "role" in entry and "parts" in entry:
+                    part_objs: List[Any] = []
+                    for p in entry.get("parts") or []:
+                        if isinstance(p, str):
+                            part_objs.append(_make_text_part(p))
+                        elif isinstance(p, dict) and isinstance(p.get("text"), str):
+                            part_objs.append(_make_text_part(p["text"]))
+                        elif part_cls is not None and isinstance(p, part_cls):
+                            part_objs.append(p)
+                    if part_objs:
+                        structured.append(genai_types.Content(role=entry["role"], parts=part_objs))
+                elif isinstance(entry, str):
+                    structured.append(genai_types.Content(role="user", parts=[_make_text_part(entry)]))
+            return structured
+
+        content_list: List[str] = []
+        for entry in contents:
+            if isinstance(entry, dict) and "parts" in entry:
+                for p in entry.get("parts") or []:
+                    text = p.get("text") if isinstance(p, dict) else (p if isinstance(p, str) else None)
+                    if isinstance(text, str):
+                        content_list.append(text)
+            elif isinstance(entry, str):
+                content_list.append(entry)
+        return content_list
+
+    return [str(contents)]
+
+
 class _GenerativeModel:
-    def __init__(self, model_name: str, generation_config: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(
+        self,
+        model_name: str,
+        generation_config: Optional[Dict[str, Any]] = None,
+        system_instruction: Optional[str] = None,
+    ) -> None:
         self.model_name = model_name
         self._gen_cfg = dict(generation_config or {})
+        self._system_instruction = system_instruction
 
-    def generate_content(self, *, contents: Any, tools: Optional[List[Dict[str, Any]]] = None, **_: Any) -> Dict[str, Any]:
+    def generate_content(
+        self,
+        *,
+        contents: Any,
+        tools: Optional[List[Dict[str, Any]]] = None,
+        system_instruction: Optional[str] = None,
+        **_: Any,
+    ) -> Dict[str, Any]:
         client = _ensure_client()
         tool_objs: Optional[List[genai_types.Tool]] = None
         if tools:
@@ -338,27 +387,16 @@ class _GenerativeModel:
                     tool_objs = tool_objs or []
                     tool_objs.append(genai_types.Tool(google_search=genai_types.GoogleSearch()))
         cfg_dict = dict(self._gen_cfg)
+        effective_sys_inst = system_instruction if system_instruction is not None else self._system_instruction
+        if effective_sys_inst:
+            cfg_dict["system_instruction"] = effective_sys_inst
         if tool_objs is not None:
             cfg_dict["tools"] = tool_objs
         config = genai_types.GenerateContentConfig(**cfg_dict) if cfg_dict else None
 
-        # Coerce to list[str]
-        content_list: List[str] = []
-        if isinstance(contents, str):
-            content_list = [contents]
-        elif isinstance(contents, list):
-            for entry in contents:
-                if isinstance(entry, dict) and "parts" in entry:
-                    for p in entry.get("parts") or []:
-                        text = p.get("text") if isinstance(p, dict) else None
-                        if isinstance(text, str):
-                            content_list.append(text)
-                elif isinstance(entry, str):
-                    content_list.append(entry)
-        else:
-            content_list = [str(contents)]
+        payload_contents = _coerce_contents(contents)
 
-        resp = client.models.generate_content(model=self.model_name, contents=content_list, config=config)
+        resp = client.models.generate_content(model=self.model_name, contents=payload_contents, config=config)
 
         def _extract_text_from_dict(payload: Dict[str, Any]) -> Optional[str]:
             candidates = payload.get("candidates")
@@ -400,9 +438,18 @@ class _GenerativeModel:
         return {"text": text} if isinstance(text, str) and text else {}
 
 
-def _generate_content_stream(*, model: str, contents: Any, generation_config: Optional[Dict[str, Any]] = None, tools: Optional[List[Dict[str, Any]]] = None):
+def _generate_content_stream(
+    *,
+    model: str,
+    contents: Any,
+    generation_config: Optional[Dict[str, Any]] = None,
+    tools: Optional[List[Dict[str, Any]]] = None,
+    system_instruction: Optional[str] = None,
+):
     client = _ensure_client()
     cfg_dict = dict(generation_config or {})
+    if system_instruction:
+        cfg_dict["system_instruction"] = system_instruction
     tool_objs: Optional[List[genai_types.Tool]] = None
     if tools:
         for item in tools:
@@ -413,22 +460,9 @@ def _generate_content_stream(*, model: str, contents: Any, generation_config: Op
         cfg_dict["tools"] = tool_objs
     config = genai_types.GenerateContentConfig(**cfg_dict) if cfg_dict else None
 
-    content_list: List[str] = []
-    if isinstance(contents, str):
-        content_list = [contents]
-    elif isinstance(contents, list):
-        for entry in contents:
-            if isinstance(entry, dict) and "parts" in entry:
-                for p in entry.get("parts") or []:
-                    text = p.get("text") if isinstance(p, dict) else None
-                    if isinstance(text, str):
-                        content_list.append(text)
-            elif isinstance(entry, str):
-                content_list.append(entry)
-    else:
-        content_list = [str(contents)]
+    payload_contents = _coerce_contents(contents)
 
-    for chunk in client.models.generate_content_stream(model=model, contents=content_list, config=config):
+    for chunk in client.models.generate_content_stream(model=model, contents=payload_contents, config=config):
         text = getattr(chunk, 'text', None)
         if isinstance(text, str) and text:
             yield text
