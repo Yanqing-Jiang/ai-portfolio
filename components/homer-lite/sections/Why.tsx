@@ -1,202 +1,170 @@
-import React, { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
-import SectionShell from '../SectionShell';
+import React from 'react';
 import { HOMER_THEME } from '../theme';
 
 // Why — three Before/After couplets demonstrating why Homer exists.
 //
-// On each row, BEFORE is muted and a yellow highlighter underline draws
-// left→right under the key phrase as the row scrolls into view; AFTER fades
-// up beneath it with a soft gold glow bloom (background flash + box-shadow)
-// that decays back to transparent. Both retrigger on scroll-back (useInView
-// is not pinned with `once: true`).
+// Mobile-first card design: each Before/After pair is a self-contained unit
+// with a recessed muted Before zone and a warm-gold-accented After zone so the
+// transformation reads at a glance at 360-430px widths and scales cleanly into
+// a side-by-side split on desktop (>=1024px).
 //
-// The underline replaces the prior full-width strikethrough — instead of
-// crossing out the whole line, it marks just the phrase that matters
-// (`highlight`), reading as emphasis rather than deletion.
-//
-// Copy is the user's voice; sequence is deliberately memory-first: bookmarks,
-// remembered preferences, and phone escalation.
-//
-// Replaces the prior "Most agent demos die in the demo" + rolling-number
-// section. That animated counter and the eyebrow subtitle are intentionally gone;
-// the closing italic "I'm asleep. Homer isn't." carries the close instead.
-
-// Highlighter yellow for the underline marker — distinct from the page's
-// gold accent so it reads as a deliberate "marker" emphasis.
-const HIGHLIGHT_YELLOW = '#ffd84d';
+// Copy is verbatim in the owner's voice; sequence is deliberately memory-first:
+// bookmarks, remembered preferences, and phone escalation.
 
 interface Pair {
   before: string;
-  // Substring of `before` to underline. Must appear verbatim in `before`.
-  highlight: string;
   after: string;
 }
 
 const PAIRS: ReadonlyArray<Pair> = [
   {
     before: 'My X bookmarks were where articles remained unread.',
-    highlight: 'My X bookmarks',
     after: "Homer hands me the insights, based on what I'd care about.",
   },
   {
     before: 'I copy & pasted my style prompts into every new chat window.',
-    highlight: 'copy & pasted',
     after: 'It remembered my preferences. Applied them without mentioning.',
   },
   {
     before: "Critical alerts buried in an inbox I'd check tomorrow.",
-    highlight: 'Critical alerts',
     after: 'Homer calls my phone and we talk it through.',
   },
 ];
 
-// Per-row animation component.
-// - useInView is per-row (not for the whole section) so each row triggers
-//   independently as the reader scrolls through.
-// - amount: 0.4 — fires when ~40% of the row is in view, matching the prior
-//   anim-demo prototype.
-// - shouldReduceMotion collapses every timing to 0 and skips the bloom
-//   keyframes, so reduced-motion users see the final state instantly.
-const PairRow: React.FC<Pair> = ({ before, highlight, after }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.4 });
-  const shouldReduceMotion = useReducedMotion();
-  const t = shouldReduceMotion ? 0 : 1;
-
-  // Split `before` around the highlight phrase so only that phrase carries
-  // the underline. If the phrase isn't found, `pre` holds the whole string
-  // and the underline span renders empty (harmless).
-  const idx = before.indexOf(highlight);
-  const pre = idx === -1 ? before : before.slice(0, idx);
-  const mark = idx === -1 ? '' : highlight;
-  const post = idx === -1 ? '' : before.slice(idx + highlight.length);
-
-  return (
-    <div
-      ref={ref}
-      className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-10 py-7 border-b"
-      style={{ borderColor: HOMER_THEME.divider }}
-    >
-      {/* BEFORE column */}
-      <div>
-        <span
-          className="block text-[10px] uppercase tracking-[0.12em] mb-2"
-          style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.textMuted }}
-        >
-          Before
-        </span>
-        <p
-          className="text-base md:text-[1.05rem] leading-snug"
-          style={{ color: HOMER_THEME.textMuted }}
-        >
-          {pre}
-          {/* Highlighter underline — draws left→right on entry under just
-              the key phrase. 3px yellow bar sitting on the text baseline,
-              slightly rounded so it reads as a marker stroke rather than a
-              border. Replaces the prior full-width gold strikethrough. */}
-          <span className="relative inline">
-            {mark}
-            <motion.span
-              aria-hidden
-              className="absolute left-0 right-0 origin-left pointer-events-none"
-              style={{
-                bottom: -1,
-                height: 3,
-                borderRadius: 2,
-                background: HIGHLIGHT_YELLOW,
-              }}
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: inView ? 1 : 0 }}
-              transition={{
-                duration: 0.6 * t,
-                delay: 0.1 * t,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-            />
-          </span>
-          {post}
-        </p>
-      </div>
-
-      {/* AFTER column — fade up, then glow-bloom on the text itself */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: inView ? 1 : 0, y: inView ? 0 : 8 }}
-        transition={{ duration: 0.5 * t, delay: inView ? 0.5 * t : 0 }}
-      >
-        <span
-          className="block text-[10px] uppercase tracking-[0.12em] mb-2"
-          style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.accent }}
-        >
-          After
-        </span>
-        <motion.span
-          className="text-base md:text-[1.05rem] leading-snug font-medium"
-          style={{
-            color: HOMER_THEME.text,
-            display: 'inline-block',
-            padding: '0 4px',
-            margin: '0 -4px',
-            borderRadius: 4,
-          }}
-          initial={{ backgroundColor: 'rgba(0,0,0,0)', boxShadow: '0 0 0 0 rgba(0,0,0,0)' }}
-          animate={
-            inView && !shouldReduceMotion
-              ? {
-                  backgroundColor: [
-                    HOMER_THEME.accentSoft,
-                    HOMER_THEME.accentSoft,
-                    'rgba(0,0,0,0)',
-                  ],
-                  boxShadow: [
-                    '0 0 0 0 rgba(0,0,0,0)',
-                    `0 0 22px 0 ${HOMER_THEME.accentGlow}`,
-                    '0 0 0 0 rgba(0,0,0,0)',
-                  ],
-                }
-              : {
-                  backgroundColor: 'rgba(0,0,0,0)',
-                  boxShadow: '0 0 0 0 rgba(0,0,0,0)',
-                }
-          }
-          transition={{
-            duration: 0.9 * t,
-            delay: inView ? 0.7 * t : 0,
-            times: [0, 0.4, 1],
-          }}
-        >
-          {after}
-        </motion.span>
-      </motion.div>
-    </div>
-  );
-};
-
 export const Why: React.FC = () => {
   return (
-    <SectionShell
+    <section
       id="why"
-      eyebrow="Why"
-      title="There are 1000s of AI Agents out there. This one works for ME."
+      data-homer-section="why"
+      aria-labelledby="why-heading"
+      className="relative py-16 md:py-24 lg:py-32 px-4 md:px-12"
     >
-      <div className="border-t" style={{ borderColor: HOMER_THEME.divider }}>
-        {PAIRS.map((p, i) => (
-          <PairRow key={i} {...p} />
-        ))}
-      </div>
+      <div className="relative max-w-5xl mx-auto">
+        <header className="mb-10 md:mb-14">
+          <p
+            className="text-[13px] tracking-[0.26em] uppercase mb-4 md:mb-5"
+            style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.accent }}
+          >
+            Why
+          </p>
+          <h2
+            id="why-heading"
+            className="text-[2rem] sm:text-4xl md:text-5xl leading-[1.12] tracking-tight font-medium max-md:[text-wrap:balance] md:max-w-[780px]"
+            style={{
+              fontFamily: HOMER_THEME.fontSerif,
+              color: HOMER_THEME.text,
+            }}
+          >
+            There are 1000s of AI Agents out there. This one works for ME.
+          </h2>
+        </header>
 
-      <p
-        className="italic mt-12 md:mt-16 leading-tight"
-        style={{
-          fontFamily: HOMER_THEME.fontSerif,
-          color: HOMER_THEME.accent,
-          fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
-        }}
-      >
-        I&rsquo;m asleep. Homer isn&rsquo;t.
-      </p>
-    </SectionShell>
+        <ol className="space-y-5 md:space-y-6" aria-label="Before and after Homer">
+          {PAIRS.map((pair, index) => (
+            <li
+              key={index}
+              className="rounded-2xl border border-[rgba(232,228,220,0.10)] hover:border-[rgba(212,160,86,0.32)] overflow-hidden grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] transition-colors duration-200 motion-reduce:transition-none"
+              style={{
+                background: HOMER_THEME.bgSoft,
+              }}
+            >
+              {/* BEFORE — recessed, muted baseline */}
+              <div
+                className="p-5 sm:p-6 lg:p-8 flex flex-col justify-center"
+                style={{ background: 'rgba(11, 10, 8, 0.48)' }}
+              >
+                <div className="flex items-center gap-2 mb-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ background: 'rgba(154, 148, 137, 0.6)' }}
+                  />
+                  <span
+                    className="text-[13px] uppercase tracking-[0.16em] font-medium"
+                    style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.textMuted }}
+                  >
+                    Before
+                  </span>
+                </div>
+                <p
+                  className="text-base lg:text-[1.0625rem] leading-[1.55]"
+                  style={{ color: HOMER_THEME.textMuted }}
+                >
+                  {pair.before}
+                </p>
+              </div>
+
+              {/* AFTER — elevated warm-gold accent surface */}
+              <div
+                className="relative p-5 sm:p-6 lg:p-8 flex flex-col justify-center border-t lg:border-t-0 lg:border-l"
+                style={{
+                  background:
+                    'linear-gradient(135deg, rgba(212, 160, 86, 0.12) 0%, rgba(212, 160, 86, 0.03) 65%, rgba(20, 18, 16, 0.15) 100%)',
+                  borderColor: 'rgba(212, 160, 86, 0.22)',
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 bottom-0 w-[3px]"
+                  style={{
+                    background: `linear-gradient(180deg, ${HOMER_THEME.accent}, rgba(212, 160, 86, 0.35))`,
+                  }}
+                />
+                <div className="flex items-center gap-2 mb-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="text-[13px] leading-none lg:hidden"
+                    style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.accent }}
+                  >
+                    ↓
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="hidden lg:inline text-[13px] leading-none"
+                    style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.accent }}
+                  >
+                    →
+                  </span>
+                  <span
+                    className="text-[13px] uppercase tracking-[0.16em] font-semibold"
+                    style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.accent }}
+                  >
+                    After
+                  </span>
+                </div>
+                <p
+                  className="text-[1.1875rem] sm:text-[1.25rem] lg:text-[1.3125rem] leading-[1.38] font-normal"
+                  style={{
+                    fontFamily: HOMER_THEME.fontSerif,
+                    color: '#f4f0e8',
+                  }}
+                >
+                  {pair.after}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="mt-12 md:mt-16 flex flex-col items-start">
+          <span
+            aria-hidden="true"
+            className="block w-12 h-px mb-5"
+            style={{ background: 'rgba(212, 160, 86, 0.45)' }}
+          />
+          <p
+            className="italic leading-tight"
+            style={{
+              fontFamily: HOMER_THEME.fontSerif,
+              color: HOMER_THEME.accent,
+              fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
+            }}
+          >
+            I&rsquo;m asleep. Homer isn&rsquo;t.
+          </p>
+        </div>
+      </div>
+    </section>
   );
 };
 
