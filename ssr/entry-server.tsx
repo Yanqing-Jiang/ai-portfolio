@@ -21,11 +21,8 @@ export const FORTUNE_PAGE_ROUTES = [
 ];
 
 // Prerendered but deliberately NOT in the sitemap: noindex pages (/meet,
-// tag facets, the legacy ming-engine screen), non-canonical duplicates
-// (/supreme-metric canonicalizes to /project/supreme-metric), and the thin
-// Fortune intake forms.
+// tag facets, the legacy ming-engine screen) and the thin Fortune intake forms.
 export const NON_SITEMAP_ROUTES = new Set<string>([
-  '/supreme-metric',
   '/meet',
   '/project/ming-engine',
   ...FORTUNE_PAGE_ROUTES,
@@ -115,6 +112,12 @@ export const getSitemapEntries = (): { pages: SitemapUrl[]; projects: SitemapUrl
       sourceFiles: ['components/homer-lite'],
       changefreq: 'monthly',
       priority: 0.92,
+    },
+    {
+      loc: `${SITE_BASE_URL}/supreme-metric`,
+      sourceFiles: ['components/SupremeMetricPage.tsx', 'public/embed/supreme-metric'],
+      changefreq: 'monthly',
+      priority: 0.9,
     },
     {
       loc: `${SITE_BASE_URL}/blog`,

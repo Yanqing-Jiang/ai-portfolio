@@ -24,7 +24,7 @@ import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 
 import { PROJECT_DATA } from '../../constants';
 import { allPosts, allTags } from '../../lib/blog/mdx';
-import { DEFAULT_SAME_AS, PERSON_ID, PROJECT_CANONICAL_PATHS, SITE_BASE_URL } from '../../constants/seo';
+import { DEFAULT_SAME_AS, PERSON_ID, PROJECT_CANONICAL_PATHS, SITE_BASE_URL, projectCanonicalUrl } from '../../constants/seo';
 import {
   buildLandingSchemas,
   buildPersonSchema,
@@ -134,7 +134,7 @@ describe('Helmet injection — project pages', () => {
     const linkHtml = helmet?.link?.toString() ?? '';
     const slug = sampleProject.canonicalId ?? sampleProject.id;
     expect(linkHtml).toContain(`rel="canonical"`);
-    expect(linkHtml).toContain(`${SITE_BASE_URL}/project/${slug}`);
+    expect(linkHtml).toContain(projectCanonicalUrl(slug));
   });
 
   it('emits Article + Breadcrumb JSON-LD and no SoftwareApplication', () => {
@@ -299,8 +299,8 @@ describe('llms-full.txt build artifact', () => {
 
   skipIfNoDist('llms.txt has no non-canonical URLs and includes canonical supreme-metric', () => {
     const shortBody = readFileSync(DIST_LLMS_TXT, 'utf-8');
-    expect(shortBody).toContain(`${SITE_BASE_URL}/project/supreme-metric`);
-    expect(shortBody).not.toMatch(/https:\/\/yanqing\.app\/supreme-metric(?![\w-])/);
+    expect(shortBody).toContain(`${SITE_BASE_URL}/supreme-metric`);
+    expect(shortBody).not.toContain(`${SITE_BASE_URL}/project/supreme-metric`);
   });
 
   skipIfNoDist('llms-full.txt and ai-projects.json include FAQ entries when present', () => {

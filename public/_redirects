@@ -21,6 +21,8 @@
 # --- One canonical per product ---
 /project/homer   /homer  301
 /project/homer/  /homer  301
+/project/supreme-metric   /supreme-metric  301
+/project/supreme-metric/  /supreme-metric  301
 
 # --- Merged posts (frontmatter canonical -> the surviving post) ---
 /blog/the-end-of-static-dashboards-agents-will-generate-your-ui-in-2026   /blog/death-by-1000-dashboards-why-agents-will-replace-bi  301
