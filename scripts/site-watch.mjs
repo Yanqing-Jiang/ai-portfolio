@@ -421,9 +421,9 @@ export function scanCopyModelDrift(repoPath, policy) {
     const targets = [];
     const constFile = join(repoPath, "constants.ts");
     if (existsSync(constFile)) targets.push(constFile);
-    const compDir = join(repoPath, "components");
-    if (existsSync(compDir)) {
-      walkFiles(compDir, targets, /\.(ts|tsx)$/);
+    for (const dir of ["components", "constants"]) {
+      const full = join(repoPath, dir);
+      if (existsSync(full)) walkFiles(full, targets, /\.(ts|tsx)$/);
     }
     for (const full of targets) {
       const rel = relative(repoPath, full);
@@ -536,6 +536,23 @@ const PROJECT_SPECS = {
  * Derive the full project catalog directly from constants.ts at runtime (no hard-coded slug list)
  * plus /consult. Any new project added to constants.ts is automatically covered.
  */
+/** Evaluate a data-only `export const NAME: Type = {...}` module (e.g. constants split out of constants.ts). */
+function loadSplitRecord(repoPath, relFile, constName) {
+  const file = join(repoPath, relFile);
+  if (!existsSync(file)) return {};
+  try {
+    const js = readFileSync(file, "utf8")
+      .replace(/^\s*import\b[^;]+;\s*$/gm, "")
+      .replace(/^\s*export\s+interface\s+\w+\s*\{[\s\S]*?^\}\s*$/gm, "")
+      .replace(new RegExp(`export\\s+const\\s+${constName}\\s*:\\s*[^=]+=`), `const ${constName} =`)
+      + `\n;${constName};`;
+    const out = vm.runInNewContext(js, Object.create(null), { timeout: 1000 });
+    return out && typeof out === "object" ? out : {};
+  } catch {
+    return {};
+  }
+}
+
 export function extractProjectCatalog(repoPath) {
   const file = join(repoPath, "constants.ts");
   if (!existsSync(file)) throw new Error(`constants.ts not found at ${file}`);
@@ -565,13 +582,19 @@ export function extractProjectCatalog(repoPath) {
     });
   }
 
+  // Chat instructions and legacy HTML may live in split modules (perf route-splitting, 2026-12).
+  const chatDetails = loadSplitRecord(repoPath, "constants/projectChatDetails.ts", "PROJECT_CHAT_DETAILS");
+  const legacyHtml = loadSplitRecord(repoPath, "constants/projectLegacyHtml.ts", "PROJECT_LEGACY_HTML");
+
   const catalog = [];
   for (const group of projectYears ?? []) {
     for (const p of group.projects ?? []) {
       if (!p?.id) continue;
       const spec = PROJECT_SPECS[p.id] ?? {};
-      const hasContentHtml = Boolean(p.contentHtml && String(p.contentHtml).trim().length > 0);
-      const hasSystemInstruction = Boolean(p.systemInstruction && String(p.systemInstruction).trim().length > 0);
+      const contentHtml = p.contentHtml || legacyHtml[p.id] || "";
+      const systemInstruction = p.systemInstruction || chatDetails[p.id]?.systemInstruction || "";
+      const hasContentHtml = Boolean(String(contentHtml).trim().length > 0);
+      const hasSystemInstruction = Boolean(String(systemInstruction).trim().length > 0);
       const path = spec.path ?? `/project/${p.id}`;
       const kind = spec.kind ?? (hasContentHtml ? "static_legacy" : hasSystemInstruction ? "gemini_chat_shared" : "static_custom");
       const mediaUrls = [...new Set([p.coverUrl, p.videoUrl].filter((u) => typeof u === "string" && u.trim()))];
