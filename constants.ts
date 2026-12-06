@@ -38,8 +38,8 @@ The landing page shows the problem and the answer as two short films. The repo i
         coverUrl: '/media/covers/supreme-metric-800.webp',
         imageUrl: '/media/covers/supreme-metric-800.webp',
         ogImage: 'https://yanqing.app/embed/supreme-metric/cover.png',
-        seoTitle: 'Supreme Metric — Governed Metric Topology for Business Questions | Yanqing Jiang',
-        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer; Supreme Metric governs the topology.',
+        seoTitle: 'Supreme Metric — Governed Metric Topology | Yanqing Jiang',
+        seoDescription: 'A spec and linter that gives every business question one score metric, one owner, and a review before any number ships. Databricks stays the semantic layer.',
         seoKeywords: [
           'metric governance',
           'semantic layer',
@@ -246,7 +246,7 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
         ogImage: '/og/linkedin-photo.jpg',
         videoUrl: '/media/3-photo-rotate.mp4',
         posterUrl: '/media/3-photo-rotate-poster.webp',
-        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing | Yanqing Jiang',
+        seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing',
         seoDescription:
           'Upload a portrait, choose an executive style, and generate a LinkedIn-ready headshot with FastAPI + Gemini image editing and transparent prompts.',
         seoKeywords: [
@@ -278,7 +278,7 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero-poster.jpg',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-analytics-agent-hero.webm',
         posterUrl: '/media/covers/next-gen-analytics-agent-poster-800.webp',
-        seoTitle: 'Conversational Analytics Agent | Claude Tool Use + SQL + Charts | Yanqing Jiang',
+        seoTitle: 'Conversational Analytics Agent | Claude + SQL + Charts',
         seoDescription:
           'Conversational analytics agent that clarifies intent, queries a Postgres financial dataset, generates SQL and charts, and delivers analyst-grade explanations with traceable steps.',
         seoKeywords: [
@@ -368,7 +368,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/covers/next-gen-sql-800.webp',
         imageUrl: '/media/covers/next-gen-sql-800.webp',
         ogImage: 'https://yanqinghot.blob.core.windows.net/public-access/next-gen-sql.png',
-        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming Insights',
+        seoTitle: 'Next Gen Analytics SQL Copilot | LangGraph Streaming',
         seoDescription:
           'Streaming SQL copilot that pairs LangGraph orchestration with Supabase analytics to generate charts, commentary, and comparisons for semiconductor tickers in real time.',
         seoKeywords: [
@@ -482,7 +482,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         hasChat: true,
         imageUrl: '/media/covers/david-goggins-640.webp',
         coverUrl: '/media/covers/goggins-gpt-diagram-800.webp',
-        seoTitle: 'Goggins GPT | Motivational Companion with Gemini + ElevenLabs',
+        seoTitle: 'Goggins GPT | Motivational Companion, Gemini + ElevenLabs',
         seoDescription:
           'Voice-enabled motivational companion that streams Gemini responses through ElevenLabs while toggling “Goggins Mode” prompts for no-excuse coaching.',
         seoKeywords: [
@@ -565,7 +565,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/covers/global-inventory-dashboard-800.webp',
         imageUrl: '/media/covers/global-inventory-dashboard-800.webp',
         link: '/project/global-inventory-dashboard',
-        seoTitle: 'Global Inventory Control Tower | Power BI & Dataflow Automation',
+        seoTitle: 'Global Inventory Control Tower | Power BI + Dataflows',
         seoDescription:
           'Power BI control tower consolidating 20+ regional inventory feeds, action cards, and Dataflow automation so leaders mitigate stock risks within minutes.',
         seoKeywords: [
@@ -676,7 +676,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         videoUrl: '/media/Capex-Project.mp4',
         posterUrl: '/media/Capex-Project-poster.webp',
         link: '/project/capex-project-tracker',
-        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approval Automation',
+        seoTitle: 'Capex Project Tracker | Power Apps Intake & Approvals',
         seoDescription:
           'Power Apps tracker that merges headers and line items, introduces shopping-cart style approvals, and feeds Power BI for capital planning alignment.',
         seoKeywords: [
@@ -713,7 +713,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         videoUrl: '/media/Engagement-Intake.mp4',
         posterUrl: '/media/Engagement-Intake-poster.webp',
         link: '/project/engagement-intake-pre',
-        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules Automation',
+        seoTitle: 'Engagement Intake Portal | Power Platform Business Rules',
         seoDescription:
           'Power Platform portal enforcing thousands of procurement business rules, orchestrating approvals, and syncing status to Power BI dataflows for 100–200 daily users.',
         seoKeywords: [

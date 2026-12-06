@@ -137,7 +137,7 @@ export const LANDING_SERVICE_SUMMARY = [
 export const LANDING_SEO = {
   title: 'AI Agent System Builder · Book with me | Yanqing Jiang',
   description:
-    'AI agent system builder. Cut up to 90% of the work time in an enterprise workflow, build a personal agent OS, or train your team on the agentic stack. Free 30-minute call.',
+    'AI agent system builder. Cut up to 90% of the work time in an enterprise workflow, build a personal agent OS, or train your team. Free 30-minute call.',
   // Social share framing (overrides title/description for og: and twitter:).
   ogTitle: 'What It Takes to Make Agents Work in Production',
   ogDescription:
