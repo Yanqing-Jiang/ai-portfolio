@@ -20,7 +20,7 @@ export const LANDING_NAV = [
   { name: 'Writing', url: `${SITE_BASE_URL}/blog` },
   { name: 'Start a booking', url: `${SITE_BASE_URL}/consult` },
 ];
-export const DEFAULT_TWITTER_HANDLE = '@yanqing_j';
+export const DEFAULT_TWITTER_HANDLE = '@halfwayexpert';
 
 // The single sameAs list for the Person entity. Every Person/author block on
 // the site must use this list (no per-page copies with other LinkedIn slugs).
@@ -28,7 +28,7 @@ export const DEFAULT_SAME_AS = [
   'https://www.linkedin.com/in/jiangyanqing/',
   'https://github.com/Yanqing-Jiang',
   'https://medium.com/@yanqing_j',
-  'https://x.com/yanqing_j',
+  'https://x.com/halfwayexpert',
 ];
 
 // Products with a dedicated top-level page. /project/homer 301s to /homer

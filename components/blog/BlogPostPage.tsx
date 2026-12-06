@@ -134,7 +134,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post, Component }) => {
 
   const buildShareUrl = (network: 'x' | 'linkedin', text: string): string => {
     if (network === 'x') {
-      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${text}" — `)}&url=${encodeURIComponent(url)}&via=yanqing_j`;
+      return `https://twitter.com/intent/tweet?text=${encodeURIComponent(`"${text}" — `)}&url=${encodeURIComponent(url)}&via=halfwayexpert`;
     }
     return `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
   };

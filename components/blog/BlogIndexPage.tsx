@@ -12,6 +12,7 @@ import {
 import type { BlogPostMeta } from '../../lib/blog/meta';
 import type { BlogTag } from '../../content/blog/_schema';
 import { prefetchRoute } from '../../lib/routePrefetch';
+import { DEFAULT_TWITTER_HANDLE } from '../../constants/seo';
 
 /**
  * BlogIndexPage — editorial-v2 design.
@@ -61,7 +62,7 @@ const BlogIndexPage: React.FC = () => {
         <meta property="og:site_name" content="Yanqing Jiang" />
         <meta property="og:image" content="https://yanqing.app/og-default.png" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@yanqing_j" />
+        <meta name="twitter:site" content={DEFAULT_TWITTER_HANDLE} />
         <meta name="twitter:title" content={pageTitle} />
         <meta name="twitter:description" content={pageDescription} />
         {/* Tag pages are thin facet listings: keep them out of the index but
