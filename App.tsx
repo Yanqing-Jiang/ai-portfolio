@@ -198,7 +198,7 @@ const Layout: React.FC = () => {
   };
 
   // Function: goProject - used by SidebarV2 and LandingPageFlow; navigates to the requested project and treats repeat clicks as a full refresh; exists to centralize project navigation semantics.
-  // Routes to each project's canonical path (e.g. /homer for Homer, /project/supreme-metric for Supreme Metric).
+  // Routes to each project's canonical path (e.g. /homer for Homer, /supreme-metric for Supreme Metric).
   const goProject = (p: Project) => {
     const targetPath = projectCanonicalPath(p.canonicalId ?? p.id);
     if (isFullPageLink(targetPath)) {

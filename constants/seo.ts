@@ -31,10 +31,11 @@ export const DEFAULT_SAME_AS = [
   'https://x.com/halfwayexpert',
 ];
 
-// Products with a dedicated top-level page. /project/homer 301s to /homer
+// Products with a dedicated top-level page. /project/<id> 301s there
 // (public/_redirects) and is neither prerendered nor in the sitemap.
 export const PROJECT_CANONICAL_PATHS: Record<string, string> = {
   homer: '/homer',
+  'supreme-metric': '/supreme-metric',
 };
 
 export const projectCanonicalPath = (id: string) => PROJECT_CANONICAL_PATHS[id] ?? `/project/${id}`;

@@ -21,10 +21,12 @@
 /og-default.png
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
-# Static Supreme Metric film framed by /supreme-metric. The product's canonical
-# page is /project/supreme-metric; keep the raw embed files out of the index.
+# Static Supreme Metric film framed by /supreme-metric (the product's canonical
+# page); keep the raw embed files out of the index. Edge- and browser-cache them
+# for an hour and serve stale while revalidating so repeat visits open instantly.
 /embed/*
   X-Robots-Tag: noindex, indexifembedded
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
 # Thin tag facet listings: crawl through, do not index.
 /blog/tag/*

@@ -487,12 +487,11 @@ export function parseRedirectsFile(repoPath) {
 /** Route/behavior overrides for custom interactive projects; slugs still come from constants.ts at runtime. */
 const PROJECT_SPECS = {
   "supreme-metric": {
-    path: "/project/supreme-metric",
+    path: "/supreme-metric",
     expectedH1: "Supreme Metric",
     kind: "iframe",
-    extraPaths: ["/supreme-metric", "/embed/supreme-metric/"],
+    extraPaths: ["/embed/supreme-metric/"],
     embedNoindexPath: "/embed/supreme-metric/",
-    canonicalAliases: { "/supreme-metric": "/project/supreme-metric" },
   },
   homer: {
     path: "/homer",

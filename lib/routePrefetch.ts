@@ -57,6 +57,17 @@ const CHAT_IDS = new Set([
  * Prefetch the lazy JS chunk(s) for an internal route path on hover/focus.
  * Deduplicated per route and disabled on Save-Data / 2G connections.
  */
+const prefetchedDocs = new Set<string>();
+// Adds a low-priority <link rel="prefetch"> for a same-origin document (once).
+const prefetchDocument = (href: string) => {
+  if (typeof document === 'undefined' || prefetchedDocs.has(href)) return;
+  prefetchedDocs.add(href);
+  const link = document.createElement('link');
+  link.rel = 'prefetch';
+  link.href = href;
+  document.head.appendChild(link);
+};
+
 export function prefetchRoute(rawPath?: string): void {
   if (!rawPath || shouldSkipPrefetch()) return;
   if (/^https?:\/\//i.test(rawPath) || rawPath.startsWith('mailto:') || rawPath.startsWith('#')) {
@@ -81,8 +92,11 @@ export function prefetchRoute(rawPath?: string): void {
     runOnce('/homer', loadHomerLite);
     return;
   }
-  if (pathname === '/supreme-metric') {
+  if (pathname === '/supreme-metric' || pathname === '/project/supreme-metric') {
     runOnce('/supreme-metric', loadSupremeMetric);
+    // The page is an iframe around a static film: warm its document too, so the
+    // frame paints from cache right after the click.
+    prefetchDocument('/embed/supreme-metric/index.html');
     return;
   }
   if (pathname === '/blog' || pathname.startsWith('/blog/tag/')) {
