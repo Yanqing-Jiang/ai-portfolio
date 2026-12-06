@@ -71,5 +71,25 @@
       "matched": "GPT-4o-mini",
       "reason": "next-gen-analytics-sql is the historical LangGraph + GPT-4o-mini build; the copy is accurate"
     }
+  ],
+  "chat_leak_patterns": [
+    {
+      "id": "leak-understand-system-instruction",
+      "regex": "I understand the system instruction",
+      "severity": "high",
+      "reason": "Chat reply echoed system-instruction acknowledgement"
+    },
+    {
+      "id": "leak-acknowledge-system-instruction",
+      "regex": "acknowledge this system instruction",
+      "severity": "high",
+      "reason": "Chat reply leaked internal system-instruction acknowledgement prompt"
+    },
+    {
+      "id": "leak-ready-to-help-guidelines",
+      "regex": "ready to help you according to those guidelines",
+      "severity": "high",
+      "reason": "Chat reply echoed canned system-instruction readiness text"
+    }
   ]
 }
