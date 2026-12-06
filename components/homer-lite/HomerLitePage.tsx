@@ -1,5 +1,5 @@
 import './fonts.css';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
@@ -136,6 +136,27 @@ const HomerLitePage: React.FC = () => {
     };
   }, []);
 
+  const handleTryHomer = useCallback(() => {
+    const target = document.getElementById('architecture');
+    if (!target) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.scrollTo(target, {
+        offset: 0,
+        immediate: prefersReduced,
+        duration: prefersReduced ? 0 : 0.9,
+      });
+    } else {
+      target.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }
+  }, []);
+
   return (
     <>
       <Helmet>
@@ -189,7 +210,7 @@ const HomerLitePage: React.FC = () => {
         }}
       >
         <div className="relative z-10">
-          <Hero />
+          <Hero onTryHomer={handleTryHomer} />
           <Why />
           <Architecture />
           <Lessons />
