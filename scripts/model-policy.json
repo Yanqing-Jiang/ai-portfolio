@@ -64,5 +64,12 @@
       "regex": "\\b(?:Gemini\\s+(?:1\\.5|2\\.0|2\\.5)\\s+(?:Flash|Pro)(?:-Lite)?|gemini-(?:1\\.5|2\\.0|2\\.5)-(?:flash|pro)[a-z0-9.-]*)\\b",
       "replacement": "Gemini 3.5 Flash-Lite / Gemini 3 Pro Image"
     }
+  ],
+  "copy_allow": [
+    {
+      "file": "constants/projectChatDetails.ts",
+      "matched": "GPT-4o-mini",
+      "reason": "next-gen-analytics-sql is the historical LangGraph + GPT-4o-mini build; the copy is accurate"
+    }
   ]
 }

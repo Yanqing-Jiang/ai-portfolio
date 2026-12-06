@@ -435,6 +435,8 @@ export function scanCopyModelDrift(repoPath, policy) {
         for (const pat of patterns) {
           const m = line.match(pat.re);
           if (!m) continue;
+          // Historical projects may legitimately name the model they were built with.
+          if ((policy?.copy_allow ?? []).some((a) => a.file === rel && a.matched === m[0])) continue;
           seen.add(lineKey);
           hits.push({
             rule_id: pat.id ?? "stale-model-copy",
@@ -1753,7 +1755,8 @@ export async function runSweep(args) {
       const h1s = parsed?.h1s ?? [];
       const h1 = h1s[0] ?? null;
       const h1Count = h1s.length;
-      const h1Matches = h1Count >= 1 && normalizeH1(h1) === normalizeH1(proj.expectedH1);
+      // The H1 may extend the project title (e.g. "Fortune Agent — BaZi Fortune Reading"); it must contain it.
+      const h1Matches = h1Count >= 1 && normalizeH1(h1).includes(normalizeH1(proj.expectedH1));
       const expectedCanon = `${BASE}${proj.path}`;
       const canonUrl = parsed?.canonical ? new URL(parsed.canonical, url).toString() : null;
       const canonicalOk = Boolean(canonUrl && canonUrl === expectedCanon);
