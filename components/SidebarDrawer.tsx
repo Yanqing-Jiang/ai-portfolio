@@ -10,6 +10,7 @@ import { AuthModal } from './AuthModal';
 import { listedPosts, formatPostDateShort } from '../lib/blog/meta';
 import type { BlogPostMeta } from '../lib/blog/meta';
 import { isFullPageLink } from '../lib/links';
+import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion';
 
 export interface SidebarDrawerProps {
   open: boolean;
@@ -51,6 +52,7 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
   const [collapsedYears, setCollapsedYears] = useState<Record<number, boolean>>(() => ({
     2021: true,
   }));
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const toggleYear = (year: number) => {
     setCollapsedYears((prev) => ({
@@ -92,17 +94,18 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
         {open && (
           <>
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={prefersReducedMotion ? { duration: 0 } : undefined}
               onClick={onClose}
               className="fixed inset-0 z-[60] bg-[#12110F]/70 backdrop-blur-sm"
             />
             <motion.aside
-              initial={{ x: '-100%' }}
+              initial={prefersReducedMotion ? false : { x: '-100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
+              transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="fixed inset-y-0 left-0 z-[70] flex w-[85vw] flex-col border-r border-[#37332E] bg-[#12110F] px-7 pb-4 sm:w-80"
               style={{ colorScheme: 'dark' }}
             >
@@ -191,48 +194,75 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                 )}
 
                 {tab === 'projects' && (
-                  <div className="flex flex-col gap-4 py-1">
+                  <div className="flex flex-col gap-5 py-1">
                     {projectData.map(({ year, projects, label }) => {
-                      const isCollapsed = collapsedYears[year];
+                      const isCollapsed = Boolean(collapsedYears[year]);
+                      const listId = `drawer-projects-${year}`;
+                      const headingId = `drawer-year-heading-${year}`;
+                      const projectNoun = projects.length === 1 ? 'project' : 'projects';
+                      const groupLabel =
+                        year === 2021 ? `Pre-AI ${projectNoun}` : `${year} ${projectNoun}`;
+
                       return (
-                        <div key={year} className="mb-1">
-                          <div
-                            onClick={() => toggleYear(year)}
-                            className="flex items-center justify-between mb-3 group/header cursor-pointer"
-                          >
-                            <div className="flex items-baseline gap-2">
-                              <h3 className={`font-black tracking-[-0.03em] text-[#F1EADF] ${year === 2021 ? 'text-[15px]' : 'text-xl'}`}>
+                        <section
+                          key={year}
+                          aria-labelledby={headingId}
+                          className="flex flex-col border-b border-[#37332E]/80 pb-5 last:border-b-0 last:pb-2"
+                        >
+                          <div className="mb-2 flex items-baseline justify-between gap-2">
+                            <div className="flex min-w-0 items-baseline gap-2">
+                              <h3
+                                id={headingId}
+                                className={`shrink-0 font-black tracking-[-0.03em] text-[#F1EADF] ${
+                                  year === 2021 ? 'text-[16px]' : 'text-xl'
+                                }`}
+                              >
                                 {year === 2021 ? 'Pre-AI Projects' : year}
                               </h3>
                               {year !== 2021 && label && (
-                                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A096] truncate max-w-[150px]">
+                                <span className="max-w-[140px] truncate font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A096]">
                                   {label}
                                 </span>
                               )}
                             </div>
-                            <ChevronDown
-                              className={`w-4 h-4 text-[#A8A096] transition-transform duration-300 group-hover/header:text-[#F1EADF] ${isCollapsed ? '-rotate-90' : 'rotate-0'}`}
-                            />
+                            <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A096]">
+                              {projects.length} {projectNoun}
+                            </span>
                           </div>
 
-                          <AnimatePresence>
+                          <AnimatePresence initial={false}>
                             {!isCollapsed && (
                               <motion.ul
-                                initial={{ height: 0, opacity: 0 }}
+                                id={listId}
+                                initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
                                 animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.3, ease: 'easeInOut' }}
-                                className="relative space-y-0.5 border-l border-[#37332E] ml-1 pl-4 overflow-hidden"
+                                exit={
+                                  prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                                }
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : { duration: 0.3, ease: 'easeInOut' }
+                                }
+                                className="relative ml-1 space-y-0.5 overflow-hidden border-l border-[#37332E] pl-4"
                               >
                                 {projects.map((project, idx) => {
                                   const isActive = selectedProject?.id === project.id;
-                                  const targetPath = projectCanonicalPath(project.canonicalId ?? project.id);
+                                  const targetPath = projectCanonicalPath(
+                                    project.canonicalId ?? project.id
+                                  );
                                   return (
                                     <motion.li
                                       key={project.id}
-                                      initial={{ opacity: 0, x: -8 }}
+                                      initial={
+                                        prefersReducedMotion ? false : { opacity: 0, x: -8 }
+                                      }
                                       animate={{ opacity: 1, x: 0 }}
-                                      transition={{ delay: idx * 0.03 }}
+                                      transition={
+                                        prefersReducedMotion
+                                          ? { duration: 0 }
+                                          : { delay: idx * 0.03 }
+                                      }
                                     >
                                       <Link
                                         to={targetPath}
@@ -245,19 +275,23 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                                         onFocus={() => onPrefetchRoute?.(targetPath)}
                                         onMouseLeave={() => setHoveredProject(null)}
                                         className={`
-                                          group/link relative block py-1.5 px-3 -ml-px rounded-[4px] transition-colors duration-200
+                                          group/link relative -ml-px block rounded-[4px] px-3 py-1.5 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]
                                           ${isActive ? 'bg-[#191816]' : 'hover:bg-[#191816]'}
                                         `}
                                       >
                                         {isActive && (
                                           <motion.div
                                             layoutId="active-pill"
-                                            className="absolute left-[-1px] top-1 bottom-1 w-0.5 bg-[#F04A32]"
-                                            transition={{ type: 'spring', damping: 20, stiffness: 260 }}
+                                            className="absolute bottom-1 left-[-1px] top-1 w-0.5 bg-[#F04A32]"
+                                            transition={
+                                              prefersReducedMotion
+                                                ? { duration: 0 }
+                                                : { type: 'spring', damping: 20, stiffness: 260 }
+                                            }
                                           />
                                         )}
                                         <span
-                                          className={`text-[14px] font-medium tracking-tight transition-colors duration-200 block ${
+                                          className={`block text-[14px] font-medium tracking-tight transition-colors duration-200 ${
                                             isActive
                                               ? 'text-[#F1EADF]'
                                               : 'text-[#A8A096] group-hover/link:text-[#F1EADF]'
@@ -272,7 +306,29 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                               </motion.ul>
                             )}
                           </AnimatePresence>
-                        </div>
+
+                          <div className="mt-2.5 flex justify-center">
+                            <button
+                              type="button"
+                              onClick={() => toggleYear(year)}
+                              aria-expanded={!isCollapsed}
+                              aria-controls={listId}
+                              className="inline-flex min-h-[44px] max-w-full items-center justify-center gap-2 rounded-full bg-[#F04A32] px-4 py-2.5 text-[12px] font-semibold tracking-[0.01em] text-[#12110F] transition-colors duration-200 hover:bg-[#F35B44] active:bg-[#E3452E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F1EADF] motion-reduce:transition-none motion-reduce:duration-0"
+                            >
+                              <ChevronDown
+                                aria-hidden="true"
+                                className={`h-4 w-4 shrink-0 stroke-[2.5] transition-transform duration-200 motion-reduce:transition-none motion-reduce:duration-0 ${
+                                  isCollapsed ? 'rotate-0' : 'rotate-180'
+                                }`}
+                              />
+                              <span className="leading-tight">
+                                {isCollapsed
+                                  ? `Show ${groupLabel} · ${projects.length}`
+                                  : `Hide ${groupLabel}`}
+                              </span>
+                            </button>
+                          </div>
+                        </section>
                       );
                     })}
                   </div>
