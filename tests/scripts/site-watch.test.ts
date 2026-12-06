@@ -241,11 +241,11 @@ describe('site-watch runtime env safety, catalog derivation, copy drift & demo p
       mkdirSync(join(dir, 'components/blog'), { recursive: true });
       mkdirSync(join(dir, 'constants'), { recursive: true });
       writeFileSync(join(dir, 'constants.ts'), "export const a = 'Built with Claude Haiku 4.5 tool use';\n");
-      writeFileSync(join(dir, 'constants/projectChatDetails.ts'), "export const b = 'LLM: GPT-4o-mini';\n");
+      writeFileSync(join(dir, 'constants/otherCopy.ts'), "export const b = 'LLM: GPT-4o-mini';\n");
       writeFileSync(join(dir, 'components/blog/BlogIndexPage.tsx'), "// was Claude Haiku 4.5 before the swap\nexport const c = 1;\n");
       const hits = scanCopyModelDrift(dir, policy);
       expect(hits.some((h) => h.file === 'constants.ts' && h.matched === 'Claude Haiku 4.5')).toBe(true);
-      expect(hits.some((h) => h.file === 'constants/projectChatDetails.ts' && h.matched === 'GPT-4o-mini')).toBe(true);
+      expect(hits.some((h) => h.file === 'constants/otherCopy.ts' && h.matched === 'GPT-4o-mini')).toBe(true);
       expect(hits.some((h) => h.file.includes('BlogIndexPage.tsx'))).toBe(false);
     } finally {
       rmSync(dir, { recursive: true, force: true });
