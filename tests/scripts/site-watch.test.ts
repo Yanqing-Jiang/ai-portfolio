@@ -1,3 +1,5 @@
+// @ts-nocheck -- exercises the untyped scripts/site-watch.mjs; vitest covers behaviour.
+
 import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
