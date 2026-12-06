@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "pins": {
+    "gemini-embedding-001": {
+      "reason": "PLAN.md decision: keep until corpus re-embed; shutdown >= 2028-05-14",
+      "review_after": "2027-06-01"
+    },
+    "gpt-5.6-terra": {
+      "reason": "Unused heavy lane (FORTUNE_HEAVY_REASONING_MODEL); upgrade to gpt-6.1-terra when activated",
+      "review_after": "2027-03-01"
+    }
+  },
+  "watch_families": {
+    "gemini-3-pro-image": {
+      "provider": "google",
+      "pattern": "^gemini-(?:\\d+(?:\\.\\d+)?-[a-z0-9-]*image|nano-banana[a-z0-9.-]*)$",
+      "note": "Watch cross-tier / renamed Gemini image models for linkedin-photo"
+    },
+    "gpt-6-luna": {
+      "provider": "openai",
+      "pattern": "^gpt-\\d+(?:\\.\\d+)?-(?:luna|mini)(?:-[a-z0-9.]+)?$",
+      "note": "Watch lower-tier OpenAI reasoning lines for Fortune Agent"
+    },
+    "eleven_multilingual_v2": {
+      "provider": "elevenlabs",
+      "pattern": "^eleven_(?:multilingual|flash|turbo|v\\d)[a-z0-9_]*$",
+      "note": "Watch newer ElevenLabs multilingual/low-latency TTS models"
+    }
+  },
+  "copy_expectations": [
+    {
+      "id": "constants-haiku-4-5",
+      "file": "constants.ts",
+      "stale_regex": "Claude Haiku 4\\.5",
+      "replacement": "Claude Haiku 5.5",
+      "reason": "Backend routes (A2UI, Conversational Analytics, Intake UI) moved to claude-haiku-5-5"
+    },
+    {
+      "id": "linkedin-photo-experimental-tooltip",
+      "file": "components/linkedinPhoto/Page.tsx",
+      "stale_regex": "experimental image generation model",
+      "replacement": "Gemini 3 Pro Image",
+      "reason": "Backend moved from gemini-3-pro-image-preview to GA gemini-3-pro-image"
+    }
+  ],
+  "stale_copy_patterns": [
+    {
+      "id": "stale-claude-haiku-legacy",
+      "regex": "\\b(?:Claude\\s+Haiku\\s+(?:3(?:\\.5)?|4(?:\\.5)?)|claude-haiku-(?:3|4)-[0-9-]+)\\b",
+      "replacement": "Claude Haiku 5.5"
+    },
+    {
+      "id": "stale-claude-sonnet-legacy",
+      "regex": "\\b(?:Claude\\s+Sonnet\\s+(?:3(?:\\.[57])?|4(?:\\.5)?)|claude-sonnet-(?:3|4)-[0-9-]+)\\b",
+      "replacement": "Claude Sonnet 5.5"
+    },
+    {
+      "id": "stale-gpt-4o",
+      "regex": "\\bGPT-4o(?:-mini)?\\b",
+      "replacement": "current production model (Gemini 3.5 Flash-Lite / GPT-6 Luna) or mark historical"
+    },
+    {
+      "id": "stale-gemini-2",
+      "regex": "\\b(?:Gemini\\s+(?:1\\.5|2\\.0|2\\.5)\\s+(?:Flash|Pro)(?:-Lite)?|gemini-(?:1\\.5|2\\.0|2\\.5)-(?:flash|pro)[a-z0-9.-]*)\\b",
+      "replacement": "Gemini 3.5 Flash-Lite / Gemini 3 Pro Image"
+    }
+  ]
+}

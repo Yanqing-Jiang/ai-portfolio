@@ -327,8 +327,10 @@ def probe_supabase_jwt(env: dict, client: httpx.Client) -> Probe:
     if not secret or not key or not url:
         return Probe("supabase_jwt", MISSING, "config")
     token = mint_anon_jwt(secret, _now())
+    # Supabase now restricts the PostgREST root (/rest/v1/) to the service_role key, so a
+    # valid anon JWT gets 401 there. Read a real table instead; a wrong secret still 401s.
     st, code, lat, _ = _timed(
-        client, "GET", f"{url}/rest/v1/", "rest.jwt",
+        client, "GET", f"{url}/rest/v1/bookings?select=id&limit=0", "rest.jwt",
         headers={"apikey": key, "Authorization": f"Bearer {token}"},
     )
     return Probe("supabase_jwt", st, "rest.jwt", code, lat)
