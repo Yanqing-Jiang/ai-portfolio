@@ -56,7 +56,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post, Component }) => {
   const { frontmatter, readingMinutes } = post;
   const articleRef = useRef<HTMLElement>(null);
   const related = getRelatedPosts(post.slug, 3);
-  const publishedYear = new Date(frontmatter.publishedAt).getFullYear();
+  const publishedYear = new Date(frontmatter.publishedAt).getUTCFullYear();
   const yearAccent = getYearAccent(publishedYear);
   const url = `https://yanqing.app/blog/${post.slug}`;
   const offer = OFFERS[offerForPost(frontmatter)];
@@ -378,7 +378,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post, Component }) => {
           </header>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {related.map((p) => {
-              const accent = getYearAccent(new Date(p.frontmatter.publishedAt).getFullYear());
+              const accent = getYearAccent(new Date(p.frontmatter.publishedAt).getUTCFullYear());
               return (
                 <Link
                   key={p.slug}
@@ -397,7 +397,7 @@ const ArticleShell: React.FC<ShellProps> = ({ post, Component }) => {
                       className="text-[10px] font-mono tracking-[0.3em] uppercase"
                       style={{ color: accent.hex }}
                     >
-                      {new Date(p.frontmatter.publishedAt).getFullYear()}
+                      {new Date(p.frontmatter.publishedAt).getUTCFullYear()}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-white leading-snug mb-3 group-hover:text-sky-300 transition">

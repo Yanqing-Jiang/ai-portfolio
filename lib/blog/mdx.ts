@@ -127,11 +127,11 @@ export function getYearAccent(year: number): { hex: string; rgba: string; label:
 /** Format a date as "Apr 15, 2026" for display. */
 export function formatPostDate(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
 /** Format a date as "Apr 15" (no year) for compact metadata. */
 export function formatPostDateShort(iso: string): string {
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 }

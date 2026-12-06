@@ -38,7 +38,7 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
   const postsByYear = useMemo(() => {
     const grouped: Record<number, BlogPostMeta[]> = {};
     for (const post of listedPosts) {
-      const year = new Date(post.frontmatter.publishedAt).getFullYear();
+      const year = new Date(post.frontmatter.publishedAt).getUTCFullYear();
       if (!grouped[year]) grouped[year] = [];
       grouped[year].push(post);
     }

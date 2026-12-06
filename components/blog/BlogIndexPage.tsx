@@ -176,7 +176,7 @@ interface HeroProps {
 
 const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
   const { frontmatter, slug, readingMinutes } = post;
-  const year = new Date(frontmatter.publishedAt).getFullYear();
+  const year = new Date(frontmatter.publishedAt).getUTCFullYear();
   const accent = getYearAccent(year);
   const heroSrc = frontmatter.hero?.src ??
     `https://picsum.photos/seed/${encodeURIComponent(slug)}/1200/800`;
@@ -245,7 +245,7 @@ interface RowProps {
  */
 const ArchiveRow: React.FC<RowProps> = ({ post }) => {
   const { frontmatter, slug, readingMinutes } = post;
-  const year = new Date(frontmatter.publishedAt).getFullYear();
+  const year = new Date(frontmatter.publishedAt).getUTCFullYear();
   const accent = getYearAccent(year);
   const thumbSrc = frontmatter.hero?.src ??
     `https://picsum.photos/seed/${encodeURIComponent(slug)}/200/200`;

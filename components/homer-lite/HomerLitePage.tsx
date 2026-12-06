@@ -204,6 +204,7 @@ const HomerLitePage: React.FC = () => {
             <div
               className="text-xs"
               style={{ fontFamily: HOMER_THEME.fontMono, color: HOMER_THEME.textMuted }}
+              suppressHydrationWarning
             >
               homer · live · &copy; {new Date().getFullYear()} yanqing jiang
             </div>
