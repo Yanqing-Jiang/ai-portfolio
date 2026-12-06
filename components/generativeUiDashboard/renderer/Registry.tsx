@@ -27,32 +27,32 @@ import { A2UIDateTimeInput } from './standard/DateTimeInput';
 import { A2UIMultipleChoice } from './standard/MultipleChoice';
 import { A2UISlider } from './standard/Slider';
 
-// Financial widgets
-import { PriceChart } from './widgets/PriceChart';
-import { KpiCard } from './widgets/KpiCard';
-import { DataTable } from './widgets/DataTable';
-import { NewsTimeline } from './widgets/NewsTimeline';
-import { CorrelationMatrix } from './widgets/CorrelationMatrix';
-import { ExplainMovePanel } from './widgets/ExplainMovePanel';
-import { PeerComparePanel } from './widgets/PeerComparePanel';
-import { ErrorPanel } from './widgets/ErrorPanel';
-import { MetricChart } from './widgets/MetricChart';
+// Financial widgets (lazy-loaded so Fortune routes never download Financial widgets)
+const PriceChart = React.lazy(() => import('./widgets/PriceChart').then((m) => ({ default: m.PriceChart })));
+const KpiCard = React.lazy(() => import('./widgets/KpiCard').then((m) => ({ default: m.KpiCard })));
+const DataTable = React.lazy(() => import('./widgets/DataTable').then((m) => ({ default: m.DataTable })));
+const NewsTimeline = React.lazy(() => import('./widgets/NewsTimeline').then((m) => ({ default: m.NewsTimeline })));
+const CorrelationMatrix = React.lazy(() => import('./widgets/CorrelationMatrix').then((m) => ({ default: m.CorrelationMatrix })));
+const ExplainMovePanel = React.lazy(() => import('./widgets/ExplainMovePanel').then((m) => ({ default: m.ExplainMovePanel })));
+const PeerComparePanel = React.lazy(() => import('./widgets/PeerComparePanel').then((m) => ({ default: m.PeerComparePanel })));
+const ErrorPanel = React.lazy(() => import('./widgets/ErrorPanel').then((m) => ({ default: m.ErrorPanel })));
+const MetricChart = React.lazy(() => import('./widgets/MetricChart').then((m) => ({ default: m.MetricChart })));
 
-// Ming Engine fortune widgets
-import { FourPillarsCard } from './widgets/FourPillarsCard';
-import { ElementBalanceRadar } from './widgets/ElementBalanceRadar';
-import { ElementBalanceStacked } from './widgets/ElementBalanceStacked';
-import { InteractionGraph } from './widgets/InteractionGraph';
-import { TenGodsTable } from './widgets/TenGodsTable';
-import { LifeTimeline } from './widgets/LifeTimeline';
-import { ClassicalReferenceCard } from './widgets/ClassicalReferenceCard';
-import { FortuneReadingPanel } from './widgets/FortuneReadingPanel';
-import { InsightAccordion } from './widgets/InsightAccordion';
-import { DisclaimerBanner } from './widgets/DisclaimerBanner';
-import { AgentTraceSidebar } from './widgets/AgentTraceSidebar';
-import { SpookyAccuracyCard } from './widgets/SpookyAccuracyCard';
-import { PipelineDag } from './widgets/PipelineDag';
-import { CitationViewer } from './widgets/CitationViewer';
+// Ming Engine fortune widgets (lazy-loaded so Agent-to-UI never downloads Fortune widgets)
+const FourPillarsCard = React.lazy(() => import('./widgets/FourPillarsCard').then((m) => ({ default: m.FourPillarsCard })));
+const ElementBalanceRadar = React.lazy(() => import('./widgets/ElementBalanceRadar').then((m) => ({ default: m.ElementBalanceRadar })));
+const ElementBalanceStacked = React.lazy(() => import('./widgets/ElementBalanceStacked').then((m) => ({ default: m.ElementBalanceStacked })));
+const InteractionGraph = React.lazy(() => import('./widgets/InteractionGraph').then((m) => ({ default: m.InteractionGraph })));
+const TenGodsTable = React.lazy(() => import('./widgets/TenGodsTable').then((m) => ({ default: m.TenGodsTable })));
+const LifeTimeline = React.lazy(() => import('./widgets/LifeTimeline').then((m) => ({ default: m.LifeTimeline })));
+const ClassicalReferenceCard = React.lazy(() => import('./widgets/ClassicalReferenceCard').then((m) => ({ default: m.ClassicalReferenceCard })));
+const FortuneReadingPanel = React.lazy(() => import('./widgets/FortuneReadingPanel').then((m) => ({ default: m.FortuneReadingPanel })));
+const InsightAccordion = React.lazy(() => import('./widgets/InsightAccordion').then((m) => ({ default: m.InsightAccordion })));
+const DisclaimerBanner = React.lazy(() => import('./widgets/DisclaimerBanner').then((m) => ({ default: m.DisclaimerBanner })));
+const AgentTraceSidebar = React.lazy(() => import('./widgets/AgentTraceSidebar').then((m) => ({ default: m.AgentTraceSidebar })));
+const SpookyAccuracyCard = React.lazy(() => import('./widgets/SpookyAccuracyCard').then((m) => ({ default: m.SpookyAccuracyCard })));
+const PipelineDag = React.lazy(() => import('./widgets/PipelineDag').then((m) => ({ default: m.PipelineDag })));
+const CitationViewer = React.lazy(() => import('./widgets/CitationViewer').then((m) => ({ default: m.CitationViewer })));
 
 /**
  * Common props passed to all A2UI component implementations.

@@ -3,10 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
 import type { Project } from '../types';
-import { allPosts } from '../lib/blog/mdx';
+import { allPostsMeta as allPosts } from '../lib/blog/meta';
 import { CONTACT_EMAIL, OFFERS } from '../lib/offers';
 import { buildFaqSchema } from '../constants/structuredData';
-import { isFullPageLink } from '../lib/utils';
+import { isFullPageLink } from '../lib/links';
 
 /*
  * ProjectExtras — the shared, crawlable lower half of every project page.

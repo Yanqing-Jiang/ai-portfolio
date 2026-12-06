@@ -1,18 +1,56 @@
 /**
- * Component: LazyECharts — shared Suspense loader for `echarts-for-react`.
- * Used by: Conversational Analytics MessageBubble and A2UI widgets (MetricChart, PeerComparePanel, CorrelationMatrix).
- * Invokes: React.lazy(() => import('echarts-for-react')) and wraps it in <Suspense> with a lightweight skeleton.
- * Purpose: Code-split the heavy ECharts bundle for both projects while keeping a consistent loading state and avoiding initial bundle bloat.
+ * Component: LazyECharts — shared Suspense loader for tree-shaken `echarts/core`.
+ * Used by: Conversational Analytics MessageBubble and A2UI widgets (MetricChart, PeerComparePanel, CorrelationMatrix, ElementBalanceRadar, ElementBalanceStacked, InteractionGraph, PipelineDag).
+ * Invokes: Tree-shaken `echartsCore` for all registered chart types (line, bar, pie, scatter, heatmap, radar, graph) and falls back dynamically to full `echarts` only if an unknown/exotic chart type appears.
  */
 import React, { Suspense, lazy, useMemo } from 'react';
 import type { EChartsReactProps } from 'echarts-for-react';
 
-const ReactEChartsLazy = lazy(async () => {
-  const mod = await import('echarts-for-react');
-  return {
-    default: ((mod as any).default ?? mod) as React.ComponentType<EChartsReactProps>,
-  };
-});
+const EChartsCoreLazy = lazy(() => import('./echartsCore'));
+const EChartsFullLazy = lazy(() => import('./echartsFull'));
+
+const CORE_SERIES_TYPES = new Set([
+  'line',
+  'bar',
+  'pie',
+  'heatmap',
+  'radar',
+  'graph',
+]);
+
+const EXOTIC_OPTION_KEYS = [
+  'geo',
+  'parallel',
+  'calendar',
+  'polar',
+  'singleAxis',
+  'timeline',
+  'toolbox',
+  'dataZoom',
+  'dataset',
+];
+
+function needsFullECharts(option: unknown): boolean {
+  if (!option || typeof option !== 'object') return false;
+  const opt = option as Record<string, unknown>;
+  for (const key of EXOTIC_OPTION_KEYS) {
+    if (opt[key] != null) return true;
+  }
+  const series = opt.series;
+  const list = Array.isArray(series) ? series : series ? [series] : [];
+  for (const item of list) {
+    if (item && typeof item === 'object') {
+      const s = item as Record<string, unknown>;
+      if (typeof s.type === 'string' && !CORE_SERIES_TYPES.has(s.type)) {
+        return true;
+      }
+      if (s.markLine != null || s.markArea != null) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 type LazyEChartsProps = EChartsReactProps & {
   fallbackHeight?: number | string;
@@ -67,10 +105,15 @@ const LazyECharts: React.FC<LazyEChartsProps> = ({
     () => buildSkeleton(fallback, fallbackHeight, style),
     [fallback, fallbackHeight, style],
   );
+  const useFull = useMemo(() => needsFullECharts(rest.option), [rest.option]);
 
   return (
     <Suspense fallback={skeleton}>
-      <ReactEChartsLazy {...rest} style={style} />
+      {useFull ? (
+        <EChartsFullLazy {...rest} style={style} />
+      ) : (
+        <EChartsCoreLazy {...rest} style={style} />
+      )}
     </Suspense>
   );
 };

@@ -8,9 +8,10 @@ import {
   formatPostDate,
   formatPostDateShort,
   getYearAccent,
-} from '../../lib/blog/mdx';
-import type { BlogPost } from '../../lib/blog/mdx';
+} from '../../lib/blog/meta';
+import type { BlogPostMeta } from '../../lib/blog/meta';
 import type { BlogTag } from '../../content/blog/_schema';
+import { prefetchRoute } from '../../lib/routePrefetch';
 
 /**
  * BlogIndexPage — editorial-v2 design.
@@ -32,7 +33,7 @@ import type { BlogTag } from '../../content/blog/_schema';
  */
 const BlogIndexPage: React.FC = () => {
   const { tag } = useParams<{ tag?: BlogTag }>();
-  const filtered = useMemo<BlogPost[]>(
+  const filtered = useMemo<BlogPostMeta[]>(
     () => (tag ? listedPosts.filter((p) => p.frontmatter.tags.includes(tag)) : listedPosts),
     [tag]
   );
@@ -158,7 +159,7 @@ const BlogIndexPage: React.FC = () => {
 /* -------------------------------------------------------------------------- */
 
 interface HeroProps {
-  post: BlogPost;
+  post: BlogPostMeta;
   isFiltered: boolean;
 }
 
@@ -170,7 +171,12 @@ const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
     `https://picsum.photos/seed/${encodeURIComponent(slug)}/1200/800`;
 
   return (
-    <Link to={`/blog/${slug}`} className="group block mb-24">
+    <Link
+      to={`/blog/${slug}`}
+      onMouseEnter={() => prefetchRoute(`/blog/${slug}`)}
+      onFocus={() => prefetchRoute(`/blog/${slug}`)}
+      className="group block mb-24"
+    >
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
         <div className="md:col-span-7 order-2 md:order-1">
           {/* Meta ABOVE title — year · date · min · tag, mono uppercase, sky
@@ -219,7 +225,7 @@ const HeroEntry: React.FC<HeroProps> = ({ post, isFiltered }) => {
 /* -------------------------------------------------------------------------- */
 
 interface RowProps {
-  post: BlogPost;
+  post: BlogPostMeta;
 }
 
 /**
@@ -237,6 +243,8 @@ const ArchiveRow: React.FC<RowProps> = ({ post }) => {
     <li className="group">
       <Link
         to={`/blog/${slug}`}
+        onMouseEnter={() => prefetchRoute(`/blog/${slug}`)}
+        onFocus={() => prefetchRoute(`/blog/${slug}`)}
         className="flex gap-5 py-6 border-b border-white/5 hover:border-sky-400/30 transition-colors"
       >
         {/* 80x80 thumbnail — hover scale inside an overflow-hidden wrapper so

@@ -1,13 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import type { Project } from '../types';
-import Chat from './Chat';
-import { Page as LinkedInPhotoPage } from './linkedinPhoto/Page';
-import { ConversationalAnalyticsPage } from './conversationalAnalytics';
-import LegacyProjectPage from './LegacyProjectPage';
 import ProjectHelmet from './ProjectHelmet';
 import ProjectMedia from './ProjectMedia';
 import ProjectExtras from './ProjectExtras';
+
+const Chat = React.lazy(() => import('./Chat'));
+const LinkedInPhotoPage = React.lazy(() =>
+  import('./linkedinPhoto/Page').then((m) => ({ default: m.Page }))
+);
+const ConversationalAnalyticsPage = React.lazy(
+  () => import('./conversationalAnalytics/ConversationalAnalyticsPage')
+);
+const LegacyProjectPage = React.lazy(() => import('./LegacyProjectPage'));
 
 interface ProjectViewProps {
   project: Project;
@@ -36,7 +41,9 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
       <>
         <ProjectHelmet project={project} />
         <article className="h-full" aria-label={project.title}>
-          <ConversationalAnalyticsPage />
+          <Suspense fallback={<div className="h-full min-h-[60vh] bg-[#0B1120]" />}>
+            <ConversationalAnalyticsPage />
+          </Suspense>
         </article>
         <ProjectExtras project={project} />
       </>
@@ -48,21 +55,27 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
       <>
         <ProjectHelmet project={project} />
         <article className="h-full" aria-label={project.title}>
-          <LinkedInPhotoPage />
+          <Suspense fallback={<div className="h-full min-h-[60vh] bg-slate-950" />}>
+            <LinkedInPhotoPage />
+          </Suspense>
         </article>
         <ProjectExtras project={project} />
       </>
     );
   }
 
-  if (project.contentHtml) {
-    return <LegacyProjectPage project={project} />;
+  if (project.isLegacy || project.contentHtml) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+        <LegacyProjectPage project={project} />
+      </Suspense>
+    );
   }
 
   // Projects with no chat instructions (e.g. Homer, Supreme Metric, whose live
   // experience is a dedicated page) render as a plain document: header + the
   // crawlable extras, no context-free chatbot.
-  const hasChat = project.systemInstruction.trim().length > 0;
+  const hasChat = Boolean(project.hasChat || project.systemInstruction?.trim());
 
   return (
     <>
@@ -181,6 +194,8 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
                     videoUrl={project.videoUrl}
                     posterUrl={project.posterUrl}
                     alt={project.title}
+                    loading="lazy"
+                    sizes="(min-width: 1024px) 40vw, (min-width: 768px) 33vw, 1px"
                     className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                   />
                 </div>
@@ -212,7 +227,9 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
       </motion.header>
       {hasChat && (
         <section className="flex-1 min-h-0 bg-gray-900" aria-label={`${project.title} interactive workspace`}>
-          <Chat project={project} onFirstMessage={handleFirstMessage} />
+          <Suspense fallback={<div className="h-full min-h-[320px] bg-gray-900" />}>
+            <Chat project={project} onFirstMessage={handleFirstMessage} />
+          </Suspense>
         </section>
       )}
     </article>

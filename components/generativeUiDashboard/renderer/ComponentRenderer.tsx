@@ -364,7 +364,9 @@ export function ComponentRenderer({
                 )}
                 {/* Preview Overlay */}
                 {isPreview && <SwapPreviewOverlay componentId={componentId} />}
-                <Component {...rendererProps} />
+                <React.Suspense fallback={null}>
+                    <Component {...rendererProps} />
+                </React.Suspense>
             </motion.div>
         </WidgetErrorBoundary>
     );

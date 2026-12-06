@@ -32,6 +32,14 @@ const truncate = (value: string, maxLength = 160) => {
   return `${value.slice(0, maxLength - 3).trimEnd()}...`;
 };
 
+const LIVE_DEMO_API_PROJECTS = new Set([
+  'next-gen-analytics-agent',
+  'conversational-analytics',
+  'agent-to-ui',
+  'linkedin-photo',
+  'fortune-agent',
+]);
+
 export const ProjectHelmet: React.FC<ProjectHelmetProps> = ({ project }) => {
   const canonicalSlug = project.canonicalId ?? project.id;
   const title = project.seoTitle ?? `${project.title} - ${SITE_NAME}`;
@@ -68,6 +76,9 @@ export const ProjectHelmet: React.FC<ProjectHelmetProps> = ({ project }) => {
       <meta name="theme-color" content={DEFAULT_THEME_COLOR} />
 
       <link rel="canonical" href={canonicalUrl} />
+      {LIVE_DEMO_API_PROJECTS.has(project.id) && (
+        <link rel="preconnect" href="https://portfolio-api.yanqing.app" crossOrigin="anonymous" />
+      )}
 
       <meta property="og:type" content="article" />
       <meta property="og:title" content={title} />

@@ -1,3 +1,4 @@
+import './fonts.css';
 import React, { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 // @ts-ignore

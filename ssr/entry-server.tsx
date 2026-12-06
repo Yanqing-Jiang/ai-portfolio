@@ -1,4 +1,4 @@
-import { renderToString, renderToStaticMarkup } from 'react-dom/server';
+import { renderToReadableStream, renderToStaticMarkup, renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { AppRoutes } from '../App';
@@ -281,18 +281,39 @@ export const getLlmsCorpus = (): LlmsCorpus => {
   return { projects, posts };
 };
 
-export const render = (url: string): RenderResult => {
-  const helmetContext: { helmet?: HelmetServerState } = {};
+export const render = async (url: string): Promise<RenderResult> => {
+  // Pass 1: resolve all React.lazy boundaries (route + nested demos/MDX) into
+  // Fulfilled state via streaming SSR so Pass 2 renders synchronously in-order
+  // with zero out-of-order `<div hidden id="S:0">` / `$RC` streaming placeholders.
+  const warmupContext: { helmet?: HelmetServerState } = {};
+  let streamError: unknown = null;
+  const warmupStream = await renderToReadableStream(
+    <HelmetProvider context={warmupContext}>
+      <StaticRouter location={url}>
+        <AppRoutes />
+      </StaticRouter>
+    </HelmetProvider>,
+    {
+      onError(error) {
+        streamError = error;
+      },
+    }
+  );
+  await warmupStream.allReady;
+  if (streamError) {
+    throw streamError;
+  }
 
-  const app = (
+  // Pass 2: synchronous renderToString emits clean, inline, document-ordered HTML
+  // with matching `<!--$-->...<!--/$-->` Suspense markers for hydrateRoot.
+  const helmetContext: { helmet?: HelmetServerState } = {};
+  const html = renderToString(
     <HelmetProvider context={helmetContext}>
       <StaticRouter location={url}>
         <AppRoutes />
       </StaticRouter>
     </HelmetProvider>
   );
-
-  const html = renderToString(app);
   const helmet = helmetContext.helmet;
 
   const headTags = [

@@ -18,8 +18,8 @@ export const HOMER_THEME = {
   textMuted: '#9a9489',
   divider: 'rgba(232, 228, 220, 0.08)',
   // Inline font-family strings — kept here so sections don't need a global Tailwind extend.
-  fontSerif: '"Fraunces", "Source Serif Pro", Georgia, serif',
-  fontMono: '"JetBrains Mono", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
+  fontSerif: '"Fraunces", "Fraunces Fallback", "Source Serif Pro", Georgia, serif',
+  fontMono: '"JetBrains Mono", "JetBrains Mono Fallback", "Geist Mono", ui-monospace, SFMono-Regular, monospace',
 } as const;
 
 export type HomerTheme = typeof HOMER_THEME;

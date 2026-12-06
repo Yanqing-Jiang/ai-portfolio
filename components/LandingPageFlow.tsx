@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
 import ProjectMedia from './ProjectMedia';
+import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion';
 import type { Project, ProjectYear } from '../types';
 import {
     DEFAULT_OG_IMAGE,
@@ -14,8 +14,9 @@ import {
     SITE_NAME,
 } from '../constants/seo';
 import { buildLandingSchemas, buildPersonSchema } from '../constants/structuredData';
-import { isFullPageLink } from '../lib/utils';
-import { listedPosts, formatPostDateShort } from '../lib/blog/mdx';
+import { isFullPageLink } from '../lib/links';
+import { listedPosts, formatPostDateShort } from '../lib/blog/meta';
+import { prefetchRoute } from '../lib/routePrefetch';
 
 /*
  * Landing refactor Phase 1 — the commercial front door.
@@ -34,29 +35,14 @@ import { listedPosts, formatPostDateShort } from '../lib/blog/mdx';
 const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({
     children,
     className,
-    delay = 0,
-}) => {
-    const reduce = useReducedMotion();
-    if (reduce) return <div className={className}>{children}</div>;
-    return (
-        <motion.div
-            className={className}
-            initial={false}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-20px' }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay }}
-        >
-            {children}
-        </motion.div>
-    );
-};
+}) => <div className={className}>{children}</div>;
 
 // Fires once when the element scrolls into view. Reduced-motion (or no
 // IntersectionObserver) resolves to `true` immediately so the lit/final state
 // is shown without waiting for a scroll.
 const useInViewOnce = <T extends HTMLElement>(threshold = 0.35): [React.RefObject<T | null>, boolean] => {
     const ref = useRef<T>(null);
-    const reduce = useReducedMotion();
+    const reduce = usePrefersReducedMotion();
     const [inView, setInView] = useState(false);
     useEffect(() => {
         if (reduce || typeof IntersectionObserver === 'undefined') {
@@ -90,6 +76,8 @@ const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: ()
     <Link
         to={to}
         onClick={onClick}
+        onMouseEnter={() => prefetchRoute(to)}
+        onFocus={() => prefetchRoute(to)}
         className={`group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[#F04A32] px-6 py-3 text-[15px] font-semibold text-[#12110F] transition-colors duration-200 hover:bg-[#D63B27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${className}`}
     >
         <span>{children}</span>
@@ -110,7 +98,7 @@ const AnimatedStat: React.FC<{ n: string; l: string; index: number; className?: 
     index,
     className = '',
 }) => {
-    const reduce = useReducedMotion();
+    const reduce = usePrefersReducedMotion();
     const [ref, inView] = useInViewOnce<HTMLDivElement>(0.3);
     // '4,000+' → ['', '4,000', '+'] · '$150M' → ['$', '150', 'M']
     const [, prefix = '', digits = '0', suffix = ''] = n.match(/^([^\d]*)([\d,]+)([^\d]*)$/) ?? [];
@@ -352,6 +340,8 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 <Link
                                     key={o.t}
                                     to={o.to}
+                                    onMouseEnter={() => prefetchRoute(o.to)}
+                                    onFocus={() => prefetchRoute(o.to)}
                                     className="group block rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F04A32]/60 hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                                 >
                                     <div className="flex items-start justify-between gap-2">
@@ -503,7 +493,14 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 // Covers that were GIFs now ship as /media/<name>.mp4 + -poster.webp (see the
 // SEO agent's media conversion); play those as muted looping video instead of
 // downloading a multi-MB animated image. Other covers stay plain images.
-const CoverMedia: React.FC<{ src?: string; alt: string; className: string; videoUrl?: string; posterUrl?: string }> = ({ src, alt, className, videoUrl, posterUrl }) => {
+const CoverMedia: React.FC<{
+    src?: string;
+    alt: string;
+    className: string;
+    videoUrl?: string;
+    posterUrl?: string;
+    sizes?: string;
+}> = ({ src, alt, className, videoUrl, posterUrl, sizes }) => {
     if (!src) {
         return (
             <div className={`${className} flex items-center justify-center bg-[#191816]`}>
@@ -518,6 +515,8 @@ const CoverMedia: React.FC<{ src?: string; alt: string; className: string; video
             alt={alt}
             className={className}
             loading="lazy"
+            eager={false}
+            sizes={sizes}
             videoUrl={localVideo}
             posterUrl={localVideo ? posterUrl : undefined}
         />
@@ -611,6 +610,8 @@ const ProjectCard: React.FC<{
             <Link
                 to={to}
                 onClick={() => onSelect(project)}
+                onMouseEnter={() => prefetchRoute(to)}
+                onFocus={() => prefetchRoute(to)}
                 aria-label={`View ${project.title}`}
                 className={`block overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${litMedia}`}
             >
@@ -619,6 +620,7 @@ const ProjectCard: React.FC<{
                     videoUrl={project.videoUrl}
                     posterUrl={project.posterUrl}
                     alt={project.title}
+                    sizes={isPre ? '(min-width: 768px) 320px, 100vw' : '(min-width: 768px) 420px, 100vw'}
                     className={`aspect-[16/10] w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0 ${litCover}`}
                 />
             </Link>
@@ -713,6 +715,8 @@ const WorkRow: React.FC<{
                     to={to}
                     reloadDocument={isFullPageLink(to)}
                     onClick={() => onSelect(project)}
+                    onMouseEnter={() => prefetchRoute(to)}
+                    onFocus={() => prefetchRoute(to)}
                     aria-label={`View ${project.title}`}
                     className={`block w-full max-w-[600px] shrink-0 overflow-hidden rounded-[6px] border border-[#37332E] transition-[transform,border-color,box-shadow] duration-300 ease-out group-hover:-translate-y-1 group-hover:border-[#F04A32]/60 group-hover:shadow-[0_16px_40px_rgba(0,0,0,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] lg:w-[44%] lg:max-w-none ${litMedia}`}
                 >
@@ -721,6 +725,7 @@ const WorkRow: React.FC<{
                         videoUrl={project.videoUrl}
                         posterUrl={project.posterUrl}
                         alt={project.title}
+                        sizes="(min-width: 1024px) 540px, (min-width: 640px) 600px, 100vw"
                         className={`aspect-[2/1] w-full object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0 ${litCover}`}
                     />
                 </Link>
@@ -776,6 +781,8 @@ const WritingSection: React.FC = () => {
                         <li key={post.slug}>
                             <Link
                                 to={`/blog/${post.slug}`}
+                                onMouseEnter={() => prefetchRoute(`/blog/${post.slug}`)}
+                                onFocus={() => prefetchRoute(`/blog/${post.slug}`)}
                                 className="group grid gap-1 py-5 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                             >
                                 <span>

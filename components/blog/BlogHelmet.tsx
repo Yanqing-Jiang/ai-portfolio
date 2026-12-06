@@ -1,7 +1,7 @@
 import React from 'react';
 // @ts-ignore — react-helmet-async types not bundled cleanly with ESM
 import { Helmet } from 'react-helmet-async';
-import type { BlogPost } from '../../lib/blog/mdx';
+import type { BlogPostMeta } from '../../lib/blog/meta';
 import { buildFaqSchema } from '../../constants/structuredData';
 import {
   DEFAULT_OG_IMAGE,
@@ -35,7 +35,7 @@ function tagLabel(t: string): string {
 }
 
 interface Props {
-  post: BlogPost;
+  post: BlogPostMeta;
 }
 
 /**

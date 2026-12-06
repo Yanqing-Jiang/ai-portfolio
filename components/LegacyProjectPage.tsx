@@ -1,14 +1,53 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import type { Project } from '../types';
 import ProjectHelmet from './ProjectHelmet';
 import ProjectMedia from './ProjectMedia';
 import ProjectExtras from './ProjectExtras';
+import { PROJECT_LEGACY_HTML } from '../constants/projectLegacyHtml';
 
 interface LegacyProjectPageProps {
   project: Project;
 }
 
 const LegacyProjectPage: React.FC<LegacyProjectPageProps> = ({ project }) => {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const contentHtml = project.contentHtml ?? PROJECT_LEGACY_HTML[project.id];
+
+  useEffect(() => {
+    const container = contentRef.current;
+    if (!container || typeof IntersectionObserver === 'undefined') return;
+    const videos = Array.from(container.querySelectorAll<HTMLVideoElement>('video[data-lazy-video]'));
+    if (videos.length === 0) return;
+
+    const loaded = new WeakSet<HTMLVideoElement>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const video = entry.target as HTMLVideoElement;
+          if (entry.isIntersecting) {
+            if (!loaded.has(video)) {
+              loaded.add(video);
+              const sources = video.querySelectorAll<HTMLSourceElement>('source[data-src]');
+              sources.forEach((source) => {
+                if (source.dataset.src && !source.src) {
+                  source.src = source.dataset.src;
+                }
+              });
+              video.load();
+            }
+            video.play().catch(() => {});
+          } else if (loaded.has(video)) {
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+
+    videos.forEach((video) => observer.observe(video));
+    return () => observer.disconnect();
+  }, [project.id, contentHtml]);
+
   return (
     <>
       <ProjectHelmet project={project} />
@@ -115,9 +154,9 @@ const LegacyProjectPage: React.FC<LegacyProjectPageProps> = ({ project }) => {
         }
       `}</style>
 
-          <div className="legacy-content-wrapper mx-auto max-w-4xl px-4 py-10 sm:py-14 prose prose-invert prose-img:rounded-xl prose-headings:text-white">
-            {project.contentHtml ? (
-              <div className="legacy-content" dangerouslySetInnerHTML={{ __html: project.contentHtml }} />
+          <div ref={contentRef} className="legacy-content-wrapper mx-auto max-w-4xl px-4 py-10 sm:py-14 prose prose-invert prose-img:rounded-xl prose-headings:text-white">
+            {contentHtml ? (
+              <div className="legacy-content" dangerouslySetInnerHTML={{ __html: contentHtml }} />
             ) : (
               <p className="text-slate-300">Detailed content coming soon.</p>
             )}

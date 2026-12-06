@@ -18,6 +18,135 @@ const ssrEntryPath = path.resolve(__dirname, '../dist-ssr/entry-server.js');
 
 const template = await readFile(path.join(distDir, 'index.html'), 'utf-8');
 
+let manifest = {};
+try {
+  manifest = JSON.parse(await readFile(path.join(distDir, '.vite', 'manifest.json'), 'utf-8'));
+} catch {
+  manifest = {};
+}
+
+// Legacy Pre-AI project slugs (rendered by LegacyProjectPage)
+const LEGACY_PROJECT_IDS = new Set([
+  'global-inventory-dashboard',
+  'time-series-forecasting-pre',
+  'supplier-review-system',
+  'capex-project-tracker',
+  'engagement-intake-pre',
+]);
+
+// Projects with generic Chat workspace
+const CHAT_PROJECT_IDS = new Set([
+  'agentic-trade-bot',
+  'next-gen-analytics-sql',
+  'llm-invoice-processor',
+  'ask-my-resume',
+  'goggins-gpt',
+  'research-gpt',
+]);
+
+/** Map a prerendered route URL to the Vite manifest entry keys it needs eagerly. */
+function getRouteManifestKeys(route) {
+  if (route === '/') return ['components/LandingPageFlow.tsx'];
+  if (route === '/consult') return ['components/consulting/ConsultingPage.tsx'];
+  if (route === '/meet') return ['components/consulting/MeetPage.tsx'];
+  if (route === '/homer') return ['components/homer-lite/HomerLitePage.tsx'];
+  if (route === '/supreme-metric') return ['components/SupremeMetricPage.tsx'];
+  if (route === '/blog' || route.startsWith('/blog/tag/')) {
+    return ['components/blog/BlogIndexPage.tsx'];
+  }
+  if (route.startsWith('/blog/')) {
+    const slug = route.slice('/blog/'.length);
+    return ['components/blog/BlogPostPage.tsx', `content/blog/${slug}.mdx`];
+  }
+  if (route === '/project/agent-to-ui') {
+    return ['components/generativeUiDashboard/GenerativeUIPage.tsx'];
+  }
+  if (route === '/project/ming-engine') {
+    return ['components/generativeUiDashboard/MingEnginePage.tsx'];
+  }
+  if (route === '/project/fortune-agent') {
+    return ['components/FortuneAgentIntroRoute.tsx'];
+  }
+  if (route === '/project/fortune-agent/explore') {
+    return ['components/generativeUiDashboard/FortuneAgentHub.tsx'];
+  }
+  if (route === '/project/fortune-agent/compatibility') {
+    return ['components/generativeUiDashboard/FortuneAgentCompatibility.tsx'];
+  }
+  if (route === '/project/fortune-agent/lucky-day') {
+    return ['components/generativeUiDashboard/FortuneAgentLuckyDay.tsx'];
+  }
+  if (route === '/project/fortune-agent/luck-draw') {
+    return ['components/generativeUiDashboard/FortuneAgentLuckDraw.tsx'];
+  }
+  if (route === '/project/fortune-agent/custom-wish') {
+    return ['components/generativeUiDashboard/FortuneAgentCustomWish.tsx'];
+  }
+  if (route.startsWith('/project/')) {
+    const id = route.slice('/project/'.length);
+    if (id === 'conversational-analytics' || id === 'next-gen-analytics-agent') {
+      return [
+        'components/ProjectView.tsx',
+        'components/conversationalAnalytics/ConversationalAnalyticsPage.tsx',
+      ];
+    }
+    if (id === 'linkedin-photo') {
+      return ['components/ProjectView.tsx', 'components/linkedinPhoto/Page.tsx'];
+    }
+    if (LEGACY_PROJECT_IDS.has(id)) {
+      return ['components/ProjectView.tsx', 'components/LegacyProjectPage.tsx'];
+    }
+    if (CHAT_PROJECT_IDS.has(id)) {
+      return ['components/ProjectView.tsx', 'components/Chat.tsx'];
+    }
+    return ['components/ProjectView.tsx'];
+  }
+  return [];
+}
+
+/** Collect static JS modulepreload and CSS stylesheet links for a route from Vite's manifest. */
+function buildRouteAssetTags(route, baseTemplate) {
+  const keys = getRouteManifestKeys(route);
+  if (!keys.length || !manifest || Object.keys(manifest).length === 0) return '';
+
+  const visited = new Set();
+  const jsFiles = new Set();
+  const cssFiles = new Set();
+
+  const walk = (key) => {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const chunk = manifest[key];
+    if (!chunk) return;
+    if (chunk.file && chunk.file.endsWith('.js')) {
+      jsFiles.add(chunk.file);
+    }
+    if (Array.isArray(chunk.css)) {
+      for (const css of chunk.css) cssFiles.add(css);
+    }
+    if (Array.isArray(chunk.imports)) {
+      for (const imp of chunk.imports) walk(imp);
+    }
+  };
+
+  for (const key of keys) walk(key);
+
+  const tags = [];
+  for (const css of cssFiles) {
+    const href = `/${css}`;
+    if (!baseTemplate.includes(href)) {
+      tags.push(`<link rel="stylesheet" crossorigin href="${href}">`);
+    }
+  }
+  for (const js of jsFiles) {
+    const href = `/${js}`;
+    if (!baseTemplate.includes(href)) {
+      tags.push(`<link rel="modulepreload" crossorigin href="${href}">`);
+    }
+  }
+  return tags.join('\n  ');
+}
+
 const { render, getRoutes, getSitemapEntries, getRssEntries } = await import(pathToFileURL(ssrEntryPath).href);
 const { writeRssFeed } = await import(pathToFileURL(path.resolve(__dirname, 'generate-rss.mjs')).href);
 
@@ -91,12 +220,14 @@ function replaceRootDivContents(tpl, newInner) {
 }
 
 for (const route of routes) {
-  const { html, headTags } = render(route);
+  const { html, headTags } = await render(route);
+  const routeAssetTags = buildRouteAssetTags(route, template);
 
   // Cleaned template per-route (cheap; pure string ops on a ~100-line file).
   const cleanTemplate = headTags ? stripTemplateSeoDefaults(template) : template;
 
-  const withHead = cleanTemplate.replace('</head>', `${headTags}\n</head>`);
+  const injectedHead = [routeAssetTags, headTags].filter(Boolean).join('\n  ');
+  const withHead = cleanTemplate.replace('</head>', `${injectedHead}\n</head>`);
   const deduped = dedupeHeadTags(withHead);
   const withAppHtml = replaceRootDivContents(deduped, html);
 

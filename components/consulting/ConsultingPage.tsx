@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
 import { ConsultHelmet } from './ConsultHelmet';
@@ -95,12 +95,11 @@ const OFFER_LABELS: Record<string, string> = {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Synchronously read landing intent from the live URL. SSR/prerender-safe:
-// returns nulls when `window` is absent (the prerendered /consult has no query
-// string, so it renders the fork). The app mounts with createRoot (see
-// index.tsx) — NOT hydrateRoot — so the first client render can depend on the
-// real URL without any hydration reconciliation/mismatch, and param'd entries
-// render their preselect immediately with no chooser flash.
+// Read landing intent from the live URL inside useLayoutEffect (runs
+// synchronously before browser paint after hydrateRoot — zero chooser flash
+// and zero SSR/client hydration mismatch).
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
 const readIntent = (): { path: string | null; offer: string | null; context: string | null } => {
     if (typeof window === 'undefined') return { path: null, offer: null, context: null };
     const p = new URLSearchParams(window.location.search);
@@ -120,17 +119,10 @@ const intentToOffering = (path: string | null, offer: string | null): Offering |
 };
 
 export const ConsultingPage: React.FC = () => {
-    const initialIntent = readIntent();
-    const initialSelected = intentToOffering(initialIntent.path, initialIntent.offer);
-
-    const [selected, setSelected] = useState<Offering | null>(initialSelected);
+    const [selected, setSelected] = useState<Offering | null>(null);
 
     // Required context form
-    const [improve, setImprove] = useState(
-        initialIntent.context === 'invoice-reconciliation'
-            ? 'An invoice reconciliation / AP workflow similar to the case study.'
-            : ''
-    );
+    const [improve, setImprove] = useState('');
     const [today, setToday] = useState('');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -138,8 +130,19 @@ export const ConsultingPage: React.FC = () => {
 
     // Buyer intent from landing (?path=&offer=), preserved into notes/preselect.
     // A param-less entry starts null and is filled by the chat's own path fork.
-    const [pathIntent, setPathIntent] = useState<string | null>(initialIntent.path);
-    const offerIntent = initialIntent.offer; // never changes after mount
+    const [pathIntent, setPathIntent] = useState<string | null>(null);
+    const [offerIntent, setOfferIntent] = useState<string | null>(null);
+
+    useIsomorphicLayoutEffect(() => {
+        const intent = readIntent();
+        const initialSelected = intentToOffering(intent.path, intent.offer);
+        if (initialSelected) setSelected(initialSelected);
+        if (intent.path) setPathIntent(intent.path);
+        if (intent.offer) setOfferIntent(intent.offer);
+        if (intent.context === 'invoice-reconciliation') {
+            setImprove('An invoice reconciliation / AP workflow similar to the case study.');
+        }
+    }, []);
 
     // Phase 2 — AI Brief Agent. Chat-first when a path is known; falls back to
     // the guided form on agent failure (progressive enhancement). `briefNotes`
