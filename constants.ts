@@ -139,7 +139,7 @@ Ask a question about any stock, and watch as Claude analyzes your query and stre
 • Binds live data from SQL queries and research APIs
 • Supports interactive actions like timeframe changes and ticker additions
 
-Built with the Anthropic Messages API (Claude Haiku 4.5 tool use), FastAPI SSE streaming, and a custom React A2UI renderer.`,
+Built with the Anthropic Messages API (Claude Haiku 5.5 tool use), FastAPI SSE streaming, and a custom React A2UI renderer.`,
         cardDescription: 'Agent generating UI to fill up a full dashboard on the go with exchangeable widgets using Google A2UI.',
         technologies: ['A2UI Protocol', 'Claude API Tool Use', 'React Renderer', 'SSE Streaming', 'Generative UX'],
         coverUrl: '/media/a2ui-hero-poster.webp',
@@ -231,13 +231,13 @@ Built with the Anthropic Messages API (Claude Haiku 4.5 tool use), FastAPI SSE s
         description: `Three-step UX flow that turns a casual portrait into a LinkedIn-ready headshot.
 Step 1 — Upload: validate JPEG or PNG up to 8 MB, show an inline preview, and prep metadata.
 Step 2 — Describe: capture a single style sentence and expand it with Gemini into a photography-grade brief (lighting, background, wardrobe) that preserves identity.
-Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini Nano Banana image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
+Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemini 3 Pro Image editing, and returns the professional headshot alongside the transparent prompt display with download/share actions.`,
         cardDescription:
           'Upload any photo, get instant AI quality feedback, choose an Executive Suite style, and generate a premium professional headshot.',
         technologies: [
           'Google Gemini 3',
           'Dynamic Prompts',
-          'Gemini Nano Banana',
+          'Gemini 3 Pro Image',
           'Prompt Engineering',
           'Gemini SDK',
         ],

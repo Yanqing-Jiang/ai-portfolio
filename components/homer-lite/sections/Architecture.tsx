@@ -351,12 +351,8 @@ export const Architecture: React.FC = () => {
   const chipStripRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
-  const activeSub = LIVE_SUBSYSTEMS.find((s) => s.id === activeId) || LIVE_SUBSYSTEMS[0];
-  const play = PLAY[activeSub.id as PlayTab]!;
   const allLive = LIVE_SUBSYSTEMS.length === SUBSYSTEMS.length;
   const liveNote = allLive ? '' : ` ${LIVE_SUBSYSTEMS.length} of ${SUBSYSTEMS.length} are live; the rest come online as their sandboxes ship.`;
-  const ActiveViz = activeSub.viz;
-  const ActiveIcon = activeSub.icon;
 
   // Auto-center the active chip in the horizontal strip when activeId changes.
   // Mirrors the concept-B prototype detail (`scrollIntoView` on tap) but driven
@@ -431,6 +427,8 @@ export const Architecture: React.FC = () => {
 
         <div
           ref={chipStripRef}
+          role="tablist"
+          aria-label="Homer architecture subsystems"
           className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           // Inline keyframes for the pulse — keeps this section self-contained
           // without touching globals.css (which is governed by the Tailwind
@@ -443,6 +441,11 @@ export const Architecture: React.FC = () => {
             return (
               <button
                 key={sub.id}
+                id={`homer-tab-${sub.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`homer-panel-${sub.id}`}
                 data-chip-id={sub.id}
                 onClick={() => setActiveId(sub.id)}
                 className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border whitespace-nowrap"
@@ -462,78 +465,99 @@ export const Architecture: React.FC = () => {
         </div>
       </div>
 
-      {/* Card — viz on top (mobile), viz-left/content-right (md+). Re-mounts on
-          activeId change to play the fade-in via key + initial/animate. */}
-      <motion.div
-        key={activeSub.id}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="rounded-2xl border overflow-hidden flex flex-col md:flex-row"
-        style={{ background: HOMER_THEME.bgSoft, borderColor: HOMER_THEME.divider }}
-      >
-        {/* Left: identity + viz + receipts. Right: the console. */}
-        <div className="md:w-[38%] md:border-r p-6 md:p-7 flex flex-col gap-4" style={{ borderColor: HOMER_THEME.divider }}>
-          <div>
-            <div className="flex items-center gap-3 mb-1">
-              <div
-                className="p-2 rounded-lg"
-                style={{ background: HOMER_THEME.accentSoft, color: HOMER_THEME.accent }}
-              >
-                <ActiveIcon size={18} />
-              </div>
-              <h3
-                className="text-2xl md:text-3xl"
-                style={{ fontFamily: HOMER_THEME.fontSerif, color: HOMER_THEME.text }}
-              >
-                {activeSub.label}
-              </h3>
-            </div>
-            <p
-              className="text-lg italic mt-1 ml-12"
-              style={{ fontFamily: HOMER_THEME.fontSerif, color: HOMER_THEME.accent }}
+      {/* Render all subsystem panels in prerendered HTML so crawlers can read
+          every subsystem's copy, receipts and prompts; inactive panels stay
+          hidden with the HTML `hidden` attribute (plus Tailwind `hidden` so
+          inner flex layout stays visually unchanged). */}
+      {LIVE_SUBSYSTEMS.map((sub) => {
+        const isActive = sub.id === activeId;
+        const subPlay = PLAY[sub.id as PlayTab]!;
+        const SubViz = sub.viz;
+        const SubIcon = sub.icon;
+
+        return (
+          <div
+            key={sub.id}
+            role="tabpanel"
+            id={`homer-panel-${sub.id}`}
+            aria-labelledby={`homer-tab-${sub.id}`}
+            hidden={!isActive}
+            className={isActive ? undefined : 'hidden'}
+          >
+            {/* Card — viz on top (mobile), viz-left/content-right (md+).
+                Re-mounts on active toggle to play the fade-in via key + initial/animate. */}
+            <motion.div
+              key={isActive ? `${sub.id}-active` : `${sub.id}-idle`}
+              initial={isActive ? { opacity: 0, y: 10 } : false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-2xl border overflow-hidden flex flex-col md:flex-row"
+              style={{ background: HOMER_THEME.bgSoft, borderColor: HOMER_THEME.divider }}
             >
-              {activeSub.headline}
-            </p>
-          </div>
+              {/* Left: identity + viz + receipts. Right: the console. */}
+              <div className="md:w-[38%] md:border-r p-6 md:p-7 flex flex-col gap-4" style={{ borderColor: HOMER_THEME.divider }}>
+                <div>
+                  <div className="flex items-center gap-3 mb-1">
+                    <div
+                      className="p-2 rounded-lg"
+                      style={{ background: HOMER_THEME.accentSoft, color: HOMER_THEME.accent }}
+                    >
+                      <SubIcon size={18} />
+                    </div>
+                    <h3
+                      className="text-2xl md:text-3xl"
+                      style={{ fontFamily: HOMER_THEME.fontSerif, color: HOMER_THEME.text }}
+                    >
+                      {sub.label}
+                    </h3>
+                  </div>
+                  <p
+                    className="text-lg italic mt-1 ml-12"
+                    style={{ fontFamily: HOMER_THEME.fontSerif, color: HOMER_THEME.accent }}
+                  >
+                    {sub.headline}
+                  </p>
+                </div>
 
-          <ActiveViz phase={phase} />
+                <SubViz phase={isActive ? phase : 0} />
 
-          <div className="flex flex-wrap gap-2 mt-auto">
-            {activeSub.receipts.map((r, i) => (
-              <div
-                key={i}
-                className="px-2.5 py-1 rounded text-[11px] whitespace-nowrap"
-                style={{
-                  background: HOMER_THEME.bg,
-                  color: HOMER_THEME.accent,
-                  border: `1px solid ${HOMER_THEME.accentSoft}`,
-                  fontFamily: HOMER_THEME.fontMono,
-                }}
-              >
-                {r}
+                <div className="flex flex-wrap gap-2 mt-auto">
+                  {sub.receipts.map((r, i) => (
+                    <div
+                      key={i}
+                      className="px-2.5 py-1 rounded text-[11px] whitespace-nowrap"
+                      style={{
+                        background: HOMER_THEME.bg,
+                        color: HOMER_THEME.accent,
+                        border: `1px solid ${HOMER_THEME.accentSoft}`,
+                        fontFamily: HOMER_THEME.fontMono,
+                      }}
+                    >
+                      {r}
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
 
-        <div
-          className="md:w-[62%] p-6 md:p-7"
-          style={{ background: 'linear-gradient(180deg, rgba(212,160,86,0.05), transparent 40%)' }}
-        >
-          <PlayConsole
-            key={activeSub.id}
-            tab={activeSub.id as PlayTab}
-            label={play.label}
-            placeholder={play.placeholder}
-            suggestions={play.suggestions}
-            route={play.route}
-            render={play.render}
-            maxLength={play.maxLength}
-            recordingsManifest={play.recordingsManifest}
-          />
-        </div>
-      </motion.div>
+              <div
+                className="md:w-[62%] p-6 md:p-7"
+                style={{ background: 'linear-gradient(180deg, rgba(212,160,86,0.05), transparent 40%)' }}
+              >
+                <PlayConsole
+                  tab={sub.id as PlayTab}
+                  label={subPlay.label}
+                  placeholder={subPlay.placeholder}
+                  suggestions={subPlay.suggestions}
+                  route={subPlay.route}
+                  render={subPlay.render}
+                  maxLength={subPlay.maxLength}
+                  recordingsManifest={isActive ? subPlay.recordingsManifest : undefined}
+                />
+              </div>
+            </motion.div>
+          </div>
+        );
+      })}
     </SectionShell>
   );
 };

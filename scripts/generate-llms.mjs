@@ -24,7 +24,18 @@ import path from 'node:path';
 
 const SITE = 'https://yanqing.app';
 
-function formatProjectSection(p, full) {
+function dedupeByUrl(items) {
+  const seen = new Set();
+  const out = [];
+  for (const item of items ?? []) {
+    if (!item?.url || seen.has(item.url)) continue;
+    seen.add(item.url);
+    out.push(item);
+  }
+  return out;
+}
+
+export function formatProjectSection(p, full) {
   const lines = [];
   lines.push(`## ${p.title}`);
   lines.push(`- URL: ${p.url}`);
@@ -56,6 +67,30 @@ function formatProjectSection(p, full) {
     lines.push(
       `**Primary metric:** ${value}${unitText ? ` ${unitText}` : ''}${label ? ` (${label})` : ''}`
     );
+  }
+  if (p.caseStudy?.sections?.length) {
+    lines.push('');
+    lines.push('**Case study:**');
+    if (p.caseStudy.summary) {
+      lines.push(p.caseStudy.summary);
+    }
+    for (const section of p.caseStudy.sections) {
+      lines.push('');
+      lines.push(`### ${section.heading}`);
+      for (const para of section.paragraphs ?? []) {
+        lines.push(para);
+      }
+      for (const bullet of section.bullets ?? []) {
+        lines.push(`- ${bullet}`);
+      }
+    }
+  }
+  if (p.faq?.length) {
+    lines.push('');
+    lines.push('**FAQ:**');
+    for (const item of p.faq) {
+      lines.push(`- **${item.question}** ${item.answer}`);
+    }
   }
   return lines.join('\n');
 }
@@ -101,7 +136,7 @@ function formatPostSection(post, full) {
  * PROJECT_DATA (the old static public/ai-projects.json listed 14 of 17).
  */
 export function buildAiProjectsJson(corpus) {
-  return corpus.projects.map((p) => ({
+  return dedupeByUrl(corpus.projects).map((p) => ({
     id: p.id,
     title: p.title,
     description: p.description,
@@ -112,6 +147,8 @@ export function buildAiProjectsJson(corpus) {
     ...(p.primaryMetric ? { primaryMetric: p.primaryMetric } : {}),
     ...(p.datePublished ? { datePublished: p.datePublished } : {}),
     ...(p.dateModified ? { dateModified: p.dateModified } : {}),
+    ...(p.caseStudy?.sections?.length ? { caseStudy: p.caseStudy } : {}),
+    ...(p.faq?.length ? { faq: p.faq } : {}),
   }));
 }
 
@@ -127,14 +164,16 @@ export function buildAiProjectsJson(corpus) {
 export async function writeLlmsArtifacts(corpus, preludeMd, distDir) {
   const today = new Date().toISOString().split('T')[0];
   const footer = `\n\nUpdated: ${today}\n`;
+  const projects = dedupeByUrl(corpus.projects);
+  const posts = dedupeByUrl(corpus.posts);
 
   // ---- llms.txt (summary) ----
   const shortParts = [preludeMd.trim(), '\n', '## Projects', ''];
-  for (const p of corpus.projects) {
+  for (const p of projects) {
     shortParts.push(`- [${p.title}](${p.url}) — ${p.description}`);
   }
   shortParts.push('', '## Blog Posts', '');
-  for (const post of corpus.posts) {
+  for (const post of posts) {
     shortParts.push(`- [${post.title}](${post.url}) — ${post.description}`);
   }
   const shortDoc = shortParts.join('\n') + footer;
@@ -142,12 +181,12 @@ export async function writeLlmsArtifacts(corpus, preludeMd, distDir) {
 
   // ---- llms-full.txt (long form, target 30-60KB) ----
   const fullParts = [preludeMd.trim(), '\n', '## Project Catalog', ''];
-  for (const p of corpus.projects) {
+  for (const p of projects) {
     fullParts.push(formatProjectSection(p, true));
     fullParts.push('');
   }
   fullParts.push('## Blog Articles', '');
-  for (const post of corpus.posts) {
+  for (const post of posts) {
     fullParts.push(formatPostSection(post, true));
     fullParts.push('');
     fullParts.push('---');

@@ -4,6 +4,7 @@ import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
 import { AppRoutes } from '../App';
 import { PROJECT_DATA } from '../constants';
 import { PROJECT_CANONICAL_PATHS, SITE_BASE_URL, projectCanonicalUrl } from '../constants/seo';
+import type { ProjectCaseStudy, ProjectFaqItem } from '../types';
 import { FORTUNE_ROUTE_SLUGS } from '../lib/fortuneRoutes';
 import { allPosts, allTags } from '../lib/blog/mdx';
 
@@ -204,6 +205,8 @@ export interface LlmsCorpusProject {
   primaryMetric?: { label?: string; value: number; unitText?: string };
   datePublished?: string;
   dateModified?: string;
+  caseStudy?: ProjectCaseStudy;
+  faq?: ProjectFaqItem[];
 }
 export interface LlmsCorpusPost {
   slug: string;
@@ -254,6 +257,8 @@ export const getLlmsCorpus = (): LlmsCorpus => {
       primaryMetric: project.primaryMetricValue,
       datePublished: project.datePublished,
       dateModified: project.dateModified,
+      ...(project.caseStudy?.sections?.length ? { caseStudy: project.caseStudy } : {}),
+      ...(project.faq?.length ? { faq: project.faq } : {}),
     }))
   );
 

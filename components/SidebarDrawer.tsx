@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
 import type { Project, ProjectYear } from '../types';
+import { projectCanonicalPath } from '../constants/seo';
 import { SignInIcon } from './icons/SignInIcon';
 import { ChevronDown } from 'lucide-react';
 import { authService, type AuthState } from '../services/auth';
@@ -225,7 +226,7 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                               >
                                 {projects.map((project, idx) => {
                                   const isActive = selectedProject?.id === project.id;
-                                  const targetPath = project.link ?? `/project/${project.id}`;
+                                  const targetPath = projectCanonicalPath(project.canonicalId ?? project.id);
                                   return (
                                     <motion.li
                                       key={project.id}
@@ -235,7 +236,7 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                                     >
                                       <Link
                                         to={targetPath}
-                                        reloadDocument={isFullPageLink(project.link)}
+                                        reloadDocument={isFullPageLink(targetPath)}
                                         onClick={() => handleProjectClick(project)}
                                         onMouseEnter={() => {
                                           setHoveredProject(project);

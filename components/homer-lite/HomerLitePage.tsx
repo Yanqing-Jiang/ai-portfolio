@@ -10,8 +10,12 @@ import Architecture from './sections/Architecture';
 import Lessons from './sections/Lessons';
 import Roadmap from './sections/Roadmap';
 import CTA from './sections/CTA';
+import ProjectExtras from '../ProjectExtras';
+import { PROJECT_DATA } from '../../constants';
 import { buildPersonSchema } from '../../constants/structuredData';
 import { DEFAULT_TWITTER_HANDLE, PERSON_REF, projectOgImage } from '../../constants/seo';
+
+const HOMER_PROJECT = PROJECT_DATA.flatMap((y) => y.projects).find((p) => p.id === 'homer');
 
 // Function: HomerLitePage — entry point for the /homer route.
 // Section flow (live-product framing, not case study):
@@ -190,6 +194,7 @@ const HomerLitePage: React.FC = () => {
           <Architecture />
           <Lessons />
           <Roadmap />
+          {HOMER_PROJECT && <ProjectExtras project={HOMER_PROJECT} hideFacts hideCta variant="homer" />}
           <CTA />
 
           <footer

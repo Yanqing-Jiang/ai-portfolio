@@ -11,6 +11,7 @@ import {
 import Sidebar from './components/SidebarV2';
 
 import { PROJECT_DATA } from './constants';
+import { projectCanonicalPath } from './constants/seo';
 import type { Project } from './types';
 import { fortuneIntakeRoute, fortuneResultRoute } from './lib/fortuneRoutes';
 // @ts-ignore
@@ -197,9 +198,9 @@ const Layout: React.FC = () => {
   };
 
   // Function: goProject - used by SidebarV2 and LandingPageFlow; navigates to the requested project and treats repeat clicks as a full refresh; exists to centralize project navigation semantics.
-  // Honors `project.link` override so a project (e.g. Homer) can route to a custom path like `/homer`.
+  // Routes to each project's canonical path (e.g. /homer for Homer, /project/supreme-metric for Supreme Metric).
   const goProject = (p: Project) => {
-    const targetPath = p.link ?? `/project/${p.id}`;
+    const targetPath = projectCanonicalPath(p.canonicalId ?? p.id);
     if (isFullPageLink(targetPath)) {
       window.location.assign(targetPath); // static or external page: leave the SPA
       return;

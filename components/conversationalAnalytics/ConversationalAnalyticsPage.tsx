@@ -451,7 +451,7 @@ const WelcomeScreen: React.FC<{
             <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold tracking-tight">
               <span className="bg-gradient-to-r from-white via-blue-100 to-white bg-clip-text text-transparent">
                 Next Gen Analytics
-              </span>
+              </span>{' '}
               <br />
               <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-amber-400 bg-clip-text text-transparent text-2xl sm:text-4xl md:text-5xl block mt-2 pb-2">
                 Agent + Skills.md
@@ -741,12 +741,12 @@ const ConversationalAnalyticsPage: React.FC = () => {
             ⚡
           </div>
           <div>
-            <h1
+            <p
               className="text-base font-semibold"
               style={{ color: theme.colors.text.primary }}
             >
               Next Gen Analytics
-            </h1>
+            </p>
             <p
               className="text-xs"
               style={{

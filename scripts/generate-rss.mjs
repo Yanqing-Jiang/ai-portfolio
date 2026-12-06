@@ -55,6 +55,25 @@ function absolutizeHtml(html) {
 }
 
 /**
+ * Return the newest valid timestamp across all entries (checking both updatedAt
+ * and publishedAt so updating an older post advances lastBuildDate without ever
+ * faking it with the build date).
+ */
+export function computeLastBuildDate(entries) {
+  let newestMs = -Infinity;
+  for (const entry of entries ?? []) {
+    for (const candidate of [entry?.updatedAt, entry?.publishedAt]) {
+      if (!candidate) continue;
+      const ms = new Date(candidate).getTime();
+      if (!Number.isNaN(ms) && ms > newestMs) {
+        newestMs = ms;
+      }
+    }
+  }
+  return Number.isFinite(newestMs) ? new Date(newestMs).toISOString() : new Date().toISOString();
+}
+
+/**
  * @param entries Array<RssEntry> from entry-server.getRssEntries()
  * @param distDir absolute path to /dist (where build output lives)
  * @param rootDir absolute path to repo root (so we can also write public/rss.xml)
@@ -65,7 +84,7 @@ export async function writeRssFeed(entries, distDir, rootDir) {
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt))
     .slice(0, 50);
 
-  const lastBuild = sorted[0]?.updatedAt ?? sorted[0]?.publishedAt ?? new Date().toISOString();
+  const lastBuild = computeLastBuildDate(sorted);
 
   const items = sorted
     .map((entry) => {

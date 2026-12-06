@@ -148,8 +148,6 @@ const BlogHelmet: React.FC<Props> = ({ post }) => {
       <meta name="keywords" content={frontmatter.tags.join(', ')} />
       <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
       <link rel="canonical" href={canonical} />
-      {/* Discoverable RSS for crawlers + readers */}
-      <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} — Field Notes`} href={`${SITE}/rss.xml`} />
 
       {/* Open Graph */}
       <meta property="og:type" content="article" />

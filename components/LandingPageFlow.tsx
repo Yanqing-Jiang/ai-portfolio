@@ -12,6 +12,7 @@ import {
     LANDING_NAV,
     LANDING_SEO,
     SITE_NAME,
+    projectCanonicalPath,
 } from '../constants/seo';
 import { buildLandingSchemas, buildPersonSchema } from '../constants/structuredData';
 import { isFullPageLink } from '../lib/links';
@@ -180,7 +181,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
         () => projectData.filter((g) => !g.hiddenOnLanding),
         [projectData]
     );
-    const allProjects = useMemo(() => displayYears.flatMap((y) => y.projects), [displayYears]);
+    const catalogProjects = useMemo(() => projectData.flatMap((y) => y.projects), [projectData]);
     // Pre-AI era pulled out by label/year (mirrors the legacy landing memo).
     const preAiGroup = useMemo(
         () =>
@@ -191,10 +192,11 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
     );
     const preAiProjects = preAiGroup?.projects ?? [];
     // SiteNavigation schema mirrors the visible commercial nav, not the legacy
-    // project chronology (which stays in WebSite.hasPart via buildWebsiteSchema).
+    // project chronology (which stays in WebSite.hasPart via buildWebsiteSchema,
+    // including Pre-AI projects so the entire catalog is linked in structured data).
     const landingSchemas = useMemo(
-        () => buildLandingSchemas(allProjects, LANDING_NAV),
-        [allProjects]
+        () => buildLandingSchemas(catalogProjects, LANDING_NAV),
+        [catalogProjects]
     );
     const personSchema = useMemo(() => buildPersonSchema(), []);
     const landingKeywords = useMemo(() => LANDING_SEO.keywords.join(', '), []);
@@ -281,7 +283,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                     >
                         <span className="hero-line">
                             <span className="hero-line-inner">AI agent</span>
-                        </span>
+                        </span>{' '}
                         <span className="hero-line">
                             <span className="hero-line-inner">
                                 <span className="inline-block">system</span>{' '}
@@ -590,7 +592,7 @@ const ProjectCard: React.FC<{
     variant?: 'work' | 'pre';
 }> = ({ project, year, onSelect, variant = 'work' }) => {
     const isPre = variant === 'pre';
-    const to = project.link ?? `/project/${project.id}`;
+    const to = projectCanonicalPath(project.canonicalId ?? project.id);
     const techs = project.technologies.slice(0, isPre ? 2 : 3);
     // Same cursorless problem as WorkRow (see the note there on why these are
     // conditional classes): these sit in a swipeable track, so a card lights as
@@ -681,7 +683,7 @@ const WorkRow: React.FC<{
     align: 'left' | 'right';
     onSelect: (project: Project) => void;
 }> = ({ project, year, align, onSelect }) => {
-    const to = project.link ?? `/project/${project.id}`;
+    const to = projectCanonicalPath(project.canonicalId ?? project.id);
     const techs = project.technologies.slice(0, 3);
     const right = align === 'right';
     // Below lg there is no cursor, so group-hover never fires and every row would
