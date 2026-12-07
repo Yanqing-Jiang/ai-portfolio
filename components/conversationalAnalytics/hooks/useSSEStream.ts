@@ -324,6 +324,15 @@ export function useSSEStream(apiUrl: string = '/api/conv-analytics/stream'): Use
                     }
                 }
             }
+
+            if (buffer.startsWith('data: ')) {
+                try {
+                    const event: SSEEvent = JSON.parse(buffer.slice(6));
+                    handleEvent(event);
+                } catch {
+                    // Ignore trailing parse errors
+                }
+            }
         } catch (err) {
             if ((err as Error).name !== 'AbortError') {
                 setError((err as Error).message);

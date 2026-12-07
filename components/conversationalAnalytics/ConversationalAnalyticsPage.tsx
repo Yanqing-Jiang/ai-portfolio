@@ -7,11 +7,12 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSSEStream, ThinkingStep, NewsResult, HtmlArtifact, SkillInfo, ProcessNode, ProcessEdge, AgentInfo, DebugLog } from './hooks/useSSEStream';
+import { useSSEStream, ThinkingStep, PlanStep, NewsResult, HtmlArtifact, SkillInfo, ProcessNode, ProcessEdge, AgentInfo, DebugLog } from './hooks/useSSEStream';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import SelectionCard from './SelectionCard';
 import { theme } from './styles';
+import { PROJECT_CHAT_DETAILS } from '../../constants/projectChatDetails';
 
 // Deterministic hash in [0, 1) so SSR and client hydration produce identical particle coordinates.
 const seededUnit = (seed: number): number => {
@@ -544,6 +545,7 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   thinkingSteps?: ThinkingStep[];
+  planSteps?: PlanStep[];
   chartConfig?: Record<string, unknown> | null;
   dataResult?: { rows: unknown[]; columns: string[]; sql?: string } | null;
   newsResult?: NewsResult | null;
@@ -557,26 +559,123 @@ interface ChatMessage {
   debugLogs?: DebugLog[];
 }
 
+export interface ConversationalAnalyticsPageProps {
+  /** 'agent' (default) renders Next Gen Analytics (Agent + Skills.md); 'sql-copilot' renders the live SQL Copilot workspace. */
+  variant?: 'agent' | 'sql-copilot';
+  /** Heading label used in the sql-copilot variant workspace bar/intro. */
+  title?: string;
+  /** Short intro sentence shown in the sql-copilot variant welcome panel. */
+  intro?: string;
+  /** Starter prompts shown in the sql-copilot variant (clicking runs immediately). */
+  starterPrompts?: string[];
+  /** Default backend agent mode ('single' by default). */
+  defaultAgentMode?: 'single' | 'multi';
+  /** Optional callback fired once when the user sends their first prompt (e.g. collapses ProjectView hero). */
+  onFirstMessage?: () => void;
+}
+
+const DEFAULT_SQL_INTRO =
+  'Query live PostgreSQL semiconductor financials (AMD, AVGO, INTC, MU, NVDA, QCOM, TXN) — returns a chart, result table, SQL, and written insight.';
+
+/**
+ * Compact welcome panel for the SQL Copilot variant — keeps the surrounding
+ * ProjectView hero/H1 visible while surfacing live starter queries immediately.
+ */
+const SqlCopilotWelcome: React.FC<{
+  title: string;
+  intro: string;
+  starterPrompts: string[];
+  onRunPrompt: (prompt: string) => void;
+}> = ({ title, intro, starterPrompts, onRunPrompt }) => {
+  return (
+    <div
+      data-testid="sql-copilot-welcome"
+      className="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-col justify-center min-h-full"
+    >
+      <div className="mb-3">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span
+            className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"
+            aria-hidden="true"
+          />
+          <h2 className="text-sm sm:text-base font-bold tracking-[-0.02em] text-[#F1EADF]">
+            {title}
+          </h2>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2 py-0.5 rounded-[4px] border border-[#37332E] bg-[#191816] text-[#F04A32]">
+            Live SQL · comp_financials
+          </span>
+        </div>
+        <p className="mt-1 text-xs sm:text-sm text-[#A8A096] leading-snug max-w-3xl">
+          {intro}
+        </p>
+      </div>
+
+      {starterPrompts.length > 0 && (
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-2"
+          aria-label="Starter SQL queries"
+        >
+          {starterPrompts.map((prompt, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => onRunPrompt(prompt)}
+              className="group text-left rounded-xl border border-[#37332E] bg-[#191816] hover:bg-[#23211E] hover:border-[#F04A32]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F04A32] px-3 py-2.5 min-h-[44px] transition-colors flex flex-col justify-between gap-1.5"
+            >
+              <span className="text-xs sm:text-[13px] text-[#F1EADF] leading-snug">
+                {prompt}
+              </span>
+              <span className="font-mono text-[11px] text-[#A8A096] group-hover:text-[#F04A32] transition-colors flex items-center gap-1">
+                <span>Run SQL query</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /**
  * Function: ConversationalAnalyticsPage - orchestrates chat layout, streaming state, and agent controls
- * Called from: ProjectView route for conversational analytics
+ * Called from: ProjectView route for conversational analytics and next-gen-analytics-sql
  * Invokes: useSSEStream for backend interaction; renders ProcessPanel (dynamic steps), MessageBubble, SelectionCard, ChatInput
  * Purpose: Central hub connecting UI, agent selection, and streaming data flow
  */
 // Main Page Component
-const ConversationalAnalyticsPage: React.FC = () => {
+const ConversationalAnalyticsPage: React.FC<ConversationalAnalyticsPageProps> = ({
+  variant = 'agent',
+  title = 'Next Gen Analytics (SQL)',
+  intro = DEFAULT_SQL_INTRO,
+  starterPrompts,
+  defaultAgentMode = 'single',
+  onFirstMessage,
+}) => {
+  const isSqlCopilot = variant === 'sql-copilot';
+  const resolvedStarterPrompts =
+    starterPrompts && starterPrompts.length > 0
+      ? starterPrompts
+      : PROJECT_CHAT_DETAILS['next-gen-analytics-sql']?.defaultPrompts ?? [];
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [sessionId] = useState(() => `session-${Date.now()}`);
-  const [agentMode, setAgentMode] = useState<'single' | 'multi'>('single'); // Default to single agent
+  const [agentMode, setAgentMode] = useState<'single' | 'multi'>(
+    isSqlCopilot ? 'single' : defaultAgentMode
+  );
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
+  const latestTurnRef = useRef<HTMLDivElement>(null);
+  const hasNotifiedFirstMessageRef = useRef(false);
+  const wasStreamingRef = useRef(false);
 
   const {
     isStreaming,
     isPaused,
     content,
     thinkingSteps,
+    planSteps,
     chartConfig,
     dataResult,
     newsResult,
@@ -596,6 +695,7 @@ const ConversationalAnalyticsPage: React.FC = () => {
     resumeLast,
     submitSelection,
     cancelSelection,
+    reset,
   } = useSSEStream();
   const activeAgentLabel = activeAgent?.name || lastAgentLabel || (agentMode === 'single' ? 'Single Agent' : 'Assistant');
 
@@ -606,6 +706,19 @@ const ConversationalAnalyticsPage: React.FC = () => {
    * Purpose: Keep assistant proactive with context-aware prompts without manual typing
    */
   const buildDynamicSuggestions = (): { label: string; prompt: string; icon: string }[] => {
+    if (isSqlCopilot) {
+      return resolvedStarterPrompts.map((prompt, idx) => ({
+        label:
+          idx === 0
+            ? 'NVDA vs AMD revenue'
+            : idx === 1
+              ? 'Semiconductor margins'
+              : 'Intel cash flow vs peers',
+        prompt,
+        icon: idx === 0 ? '📈' : idx === 1 ? '📊' : '💵',
+      }));
+    }
+
     const lastUser = [...messages].reverse().find((m) => m.role === 'user');
     const text = lastUser?.content || '';
     const tickers = Array.from(
@@ -638,26 +751,44 @@ const ConversationalAnalyticsPage: React.FC = () => {
     return suggestions.slice(0, 3);
   };
 
-  // Auto-scroll to bottom
+  // Auto-scroll behavior:
+  // - Agent variant: keep original smooth auto-scroll to bottom.
+  // - SQL Copilot variant: keep the latest turn's top (Chart + Result Table) visible instead of scrolling past the chart to the end of the insight.
   useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTo({
-        top: messagesContainerRef.current.scrollHeight,
+    const container = messagesContainerRef.current;
+    if (!container) return;
+
+    if (!isSqlCopilot) {
+      container.scrollTo({
+        top: container.scrollHeight,
+        behavior: 'smooth',
+      });
+      return;
+    }
+
+    if (latestTurnRef.current) {
+      const targetTop = Math.max(0, latestTurnRef.current.offsetTop - 16);
+      container.scrollTo({
+        top: targetTop,
         behavior: 'smooth',
       });
     }
-  }, [messages, content, thinkingSteps]);
+  }, [isSqlCopilot, messages.length, isStreaming]);
 
-  // Handle streaming completion
+  // Handle streaming completion (guarded so each completed stream commits once)
   useEffect(() => {
+    const wasStreaming = wasStreamingRef.current;
+    wasStreamingRef.current = isStreaming;
+
     const hasPayload = content || chartConfig || dataResult || newsResult || htmlArtifact;
-    if (!isStreaming && hasPayload) {
+    if (wasStreaming && !isStreaming && !isPaused && hasPayload) {
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
           content,
-          thinkingSteps,
+          thinkingSteps: [...thinkingSteps],
+          planSteps: [...planSteps],
           chartConfig,
           dataResult,
           newsResult,
@@ -672,7 +803,27 @@ const ConversationalAnalyticsPage: React.FC = () => {
         },
       ]);
     }
-  }, [isStreaming, content, thinkingSteps, chartConfig, dataResult, newsResult, htmlArtifact, activeAgentLabel, skillInfo, processNodes, processEdges, activeAgent, debugLogs]);
+  }, [isStreaming, isPaused, content, thinkingSteps, planSteps, chartConfig, dataResult, newsResult, htmlArtifact, activeAgentLabel, skillInfo, processNodes, processEdges, activeAgent, debugLogs]);
+
+  const submitPrompt = (rawText: string) => {
+    const trimmed = rawText.trim();
+    if (!trimmed || (isStreaming && !isPaused)) return;
+
+    if (!hasNotifiedFirstMessageRef.current && onFirstMessage) {
+      hasNotifiedFirstMessageRef.current = true;
+      onFirstMessage();
+    }
+
+    setMessages((prev) => [...prev, { role: 'user', content: trimmed }]);
+    // SQL copilot always uses single-agent mode (fastest complete SQL + ECharts path without specialist row truncation).
+    const backendMode = isSqlCopilot
+      ? 'single'
+      : agentMode === 'multi'
+        ? 'auto'
+        : agentMode;
+    sendMessage(trimmed, sessionId, backendMode);
+    setInputValue('');
+  };
 
   /**
    * Function: handleSubmit - dispatches the typed prompt to the SSE pipeline
@@ -681,26 +832,25 @@ const ConversationalAnalyticsPage: React.FC = () => {
    * Purpose: Central guard preventing empty submissions or overlapping sends
    */
   const handleSubmit = () => {
-    if (!inputValue.trim() || (isStreaming && !isPaused)) return;
-
-    setMessages((prev) => [...prev, { role: 'user', content: inputValue }]);
-    // Map frontend 'multi' mode to backend 'auto' for supervisor orchestration
-    const backendMode = agentMode === 'multi' ? 'auto' : agentMode;
-    sendMessage(inputValue, sessionId, backendMode);
-    setInputValue('');
+    submitPrompt(inputValue);
   };
 
   /**
-   * Function: handleSuggestionClick - stages a suggested prompt for the user
-   * Called from: WelcomeScreen suggestion buttons
-   * Invokes: setInputValue to prefill ChatInput
+   * Function: handleSuggestionClick - stages a suggested prompt for the user (or runs immediately in sql-copilot)
+   * Called from: WelcomeScreen / SqlCopilotWelcome suggestion buttons
+   * Invokes: setInputValue (agent) or submitPrompt (sql-copilot)
    * Purpose: Simplifies prompt entry from curated examples
    */
   const handleSuggestionClick = (prompt: string) => {
-    setInputValue(prompt);
+    if (isSqlCopilot) {
+      submitPrompt(prompt);
+    } else {
+      setInputValue(prompt);
+    }
   };
 
   const handleNewChat = () => {
+    reset();
     setMessages([]);
     setInputValue('');
   };
@@ -717,114 +867,171 @@ const ConversationalAnalyticsPage: React.FC = () => {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
+  // Index of the latest user message so sql-copilot can anchor scroll to the top of the newest turn.
+  let lastUserIdx = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === 'user') {
+      lastUserIdx = i;
+      break;
+    }
+  }
+
   return (
     <div
-      className="flex flex-col h-full"
-      style={{ backgroundColor: theme.colors.bg.primary }}
+      className="flex flex-col h-full min-w-0"
+      style={{ backgroundColor: isSqlCopilot ? '#12110F' : theme.colors.bg.primary }}
     >
-      {/* Header - Always visible */}
-      <header
-        className="flex items-center justify-between px-6 py-4 shrink-0"
-        style={{
-          backgroundColor: theme.colors.bg.secondary,
-          borderBottom: `1px solid ${theme.colors.border.subtle}`,
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center text-lg"
-            style={{
-              background: theme.colors.accent.muted,
-              color: theme.colors.accent.primary,
-            }}
-          >
-            ⚡
-          </div>
-          <div>
-            <p
-              className="text-base font-semibold"
-              style={{ color: theme.colors.text.primary }}
+      {/* Header - Always visible in agent mode; shown in sql-copilot once a query is active so welcome stays compact */}
+      {isSqlCopilot ? (
+        !showWelcome && (
+          <div className="flex items-center justify-between gap-3 px-3 sm:px-5 py-2 shrink-0 border-b border-[#37332E] bg-[#161513]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-xs sm:text-sm font-semibold text-[#F1EADF] truncate">
+                {title}
+              </span>
+              <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.12em] px-2 py-0.5 rounded-[4px] border border-[#37332E] bg-[#191816] text-[#A8A096] shrink-0">
+                comp_financials · Live SQL
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleNewChat}
+              className="text-xs font-mono px-3 py-1.5 min-h-[32px] rounded-[4px] border border-[#37332E] bg-[#191816] text-[#D6CFC4] hover:text-[#F1EADF] hover:border-[#A8A096] transition-colors shrink-0"
             >
-              Next Gen Analytics
-            </p>
-            <p
-              className="text-xs"
+              New Query
+            </button>
+          </div>
+        )
+      ) : (
+        <header
+          className="flex items-center justify-between px-6 py-4 shrink-0"
+          style={{
+            backgroundColor: theme.colors.bg.secondary,
+            borderBottom: `1px solid ${theme.colors.border.subtle}`,
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-lg"
               style={{
-                background: 'linear-gradient(to right, rgb(96, 165, 250), rgb(167, 139, 250), rgb(251, 191, 36))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
+                background: theme.colors.accent.muted,
+                color: theme.colors.accent.primary,
               }}
             >
-              Agent + Skills.md
-            </p>
+              ⚡
+            </div>
+            <div>
+              <p
+                className="text-base font-semibold"
+                style={{ color: theme.colors.text.primary }}
+              >
+                Next Gen Analytics
+              </p>
+              <p
+                className="text-xs"
+                style={{
+                  background: 'linear-gradient(to right, rgb(96, 165, 250), rgb(167, 139, 250), rgb(251, 191, 36))',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                }}
+              >
+                Agent + Skills.md
+              </p>
+            </div>
           </div>
-        </div>
-        {messages.length > 0 && (
-          <motion.button
-            onClick={handleNewChat}
-            className="text-xs px-3 py-1.5 rounded-lg transition-colors"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              color: theme.colors.text.secondary,
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-            }}
-            whileHover={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
-            whileTap={{ scale: 0.95 }}
-          >
-            New Chat
-          </motion.button>
-        )}
-      </header>
+          {messages.length > 0 && (
+            <motion.button
+              onClick={handleNewChat}
+              className="text-xs px-3 py-1.5 rounded-lg transition-colors"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                color: theme.colors.text.secondary,
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+              }}
+              whileHover={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
+              whileTap={{ scale: 0.95 }}
+            >
+              New Chat
+            </motion.button>
+          )}
+        </header>
+      )}
 
       {/* Messages area */}
       <div
         ref={messagesContainerRef}
-        className="flex-1 overflow-y-auto"
-        style={{ backgroundColor: theme.colors.bg.primary }}
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden relative"
+        style={{ backgroundColor: isSqlCopilot ? '#12110F' : theme.colors.bg.primary }}
       >
         <AnimatePresence mode="wait">
           {showWelcome ? (
-            <WelcomeScreen
-              key="welcome"
-              onSuggestionClick={handleSuggestionClick}
-              agentMode={agentMode}
-              onModeChange={setAgentMode}
-              isMobile={isMobile}
-            />
+            isSqlCopilot ? (
+              <SqlCopilotWelcome
+                key="sql-welcome"
+                title={title}
+                intro={intro}
+                starterPrompts={resolvedStarterPrompts}
+                onRunPrompt={handleSuggestionClick}
+              />
+            ) : (
+              <WelcomeScreen
+                key="welcome"
+                onSuggestionClick={handleSuggestionClick}
+                agentMode={agentMode}
+                onModeChange={setAgentMode}
+                isMobile={isMobile}
+              />
+            )
           ) : (
             <motion.div
               key="messages"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="max-w-4xl mx-auto px-4 py-6"
+              className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-6 min-w-0"
             >
               {/* Message thread */}
               {messages.map((msg, idx) => (
-                <MessageBubble
+                <div
                   key={idx}
-                  role={msg.role}
-                  content={msg.content}
-                  thinkingSteps={msg.thinkingSteps}
-                  chartConfig={msg.chartConfig}
-                  dataResult={msg.dataResult}
-                  newsResult={msg.newsResult}
-                  agentLabel={msg.agentLabel}
-                  htmlArtifact={msg.htmlArtifact}
-                  skillInfo={msg.skillInfo}
-                  processNodes={msg.processNodes}
-                  processEdges={msg.processEdges}
-                  activeAgent={msg.activeAgent}
-                  agentMode={agentMode}
-                  debugLogs={msg.debugLogs}
-                />
+                  ref={idx === lastUserIdx ? latestTurnRef : undefined}
+                  className="min-w-0"
+                >
+                  <MessageBubble
+                    variant={variant}
+                    isMobile={isMobile}
+                    role={msg.role}
+                    content={msg.content}
+                    thinkingSteps={msg.thinkingSteps}
+                    planSteps={msg.planSteps}
+                    chartConfig={msg.chartConfig}
+                    dataResult={msg.dataResult}
+                    newsResult={msg.newsResult}
+                    agentLabel={msg.agentLabel}
+                    htmlArtifact={msg.htmlArtifact}
+                    skillInfo={msg.skillInfo}
+                    processNodes={msg.processNodes}
+                    processEdges={msg.processEdges}
+                    activeAgent={msg.activeAgent}
+                    agentMode={agentMode}
+                    debugLogs={msg.debugLogs}
+                  />
+                </div>
               ))}
 
               {/* Streaming message */}
-              {isStreaming && (content || chartConfig || dataResult || newsResult || htmlArtifact || processNodes.length > 0) && (
+              {isStreaming && (isSqlCopilot || content || chartConfig || dataResult || newsResult || htmlArtifact || processNodes.length > 0) && (
                 <MessageBubble
+                  variant={variant}
+                  isMobile={isMobile}
                   role="assistant"
                   content={content}
+                  thinkingSteps={thinkingSteps}
+                  planSteps={planSteps}
                   chartConfig={chartConfig}
                   dataResult={dataResult}
                   newsResult={newsResult}
@@ -853,7 +1060,11 @@ const ConversationalAnalyticsPage: React.FC = () => {
                     if (messages.length > 0) {
                       const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
                       if (lastUserMsg) {
-                        const resumeMode = agentMode === 'multi' ? 'auto' : agentMode;
+                        const resumeMode = isSqlCopilot
+                          ? 'single'
+                          : agentMode === 'multi'
+                            ? 'auto'
+                            : agentMode;
                         sendMessage(lastUserMsg.content, sid, resumeMode);
                       }
                     }
@@ -893,6 +1104,8 @@ const ConversationalAnalyticsPage: React.FC = () => {
 
       {/* Input area - Always visible */}
       <ChatInput
+        variant={variant}
+        deferUsageFetch={isSqlCopilot}
         value={inputValue}
         onChange={setInputValue}
         onSubmit={handleSubmit}
@@ -902,7 +1115,9 @@ const ConversationalAnalyticsPage: React.FC = () => {
         isPaused={isPaused}
         placeholder={isMobile
           ? "Ask about NVDA, AMD, INTC..."
-          : "Available tickers: NVDA, AMD, INTC, AVGO, QCOM, MU, TXN..."}
+          : isSqlCopilot
+            ? "Ask a SQL question about NVDA, AMD, INTC, AVGO, QCOM, MU, TXN..."
+            : "Available tickers: NVDA, AMD, INTC, AVGO, QCOM, MU, TXN..."}
         suggestionsOverride={buildDynamicSuggestions()}
       />
     </div>

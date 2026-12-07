@@ -5,15 +5,23 @@
  * Purpose: Prevent runtime crashes during streaming while presenting rich agent responses inside the Next Gen Analytics experience.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { ThinkingStep, NewsResult, HtmlArtifact, SkillInfo, ProcessNode, ProcessEdge, AgentInfo, DebugLog } from './hooks/useSSEStream';
+import { ThinkingStep, PlanStep, NewsResult, HtmlArtifact, SkillInfo, ProcessNode, ProcessEdge, AgentInfo, DebugLog } from './hooks/useSSEStream';
 import { configService } from '../../services/config';
 import { theme, motionVariants } from './styles';
 import ProcessPanel from './ProcessPanel';
 import LazyECharts from '../shared/LazyECharts';
+import {
+  DEFAULT_SQL_PLAN_STEPS,
+  SqlValueMeta,
+  adaptEChartsForDarkTheme,
+  cleanSqlCopilotNarrative,
+  formatSqlForDisplay,
+  normalizeResultTable,
+} from './sqlResultUtils';
 
 type ValueMeta = {
   unit?: string;
@@ -400,11 +408,255 @@ const SkillPreview: React.FC<{ skill: SkillInfo }> = ({ skill }) => {
   );
 };
 
+// ---------------- SQL Copilot Variant Subcomponents ----------------
+
+const SqlPlanProgress: React.FC<{
+  steps: PlanStep[];
+  thinkingSteps?: ThinkingStep[];
+  isStreaming: boolean;
+}> = ({ steps, thinkingSteps, isStreaming }) => {
+  const [elapsedSec, setElapsedSec] = useState(0);
+
+  useEffect(() => {
+    if (!isStreaming) return;
+    setElapsedSec(0);
+    const id = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [isStreaming]);
+
+  const effectiveSteps = steps.length > 0 ? steps : DEFAULT_SQL_PLAN_STEPS;
+  const activeStep = effectiveSteps.find((s) => s.status === 'running');
+  const latestThinking = thinkingSteps && thinkingSteps.length > 0
+    ? thinkingSteps[thinkingSteps.length - 1]
+    : null;
+  const completedCount = effectiveSteps.filter((s) => s.status === 'completed').length;
+
+  if (!isStreaming) {
+    if (steps.length === 0) return null;
+    const sqlSummary = steps.find((s) => s.id === 'sql')?.summary;
+    return (
+      <div
+        data-testid="sql-plan-summary"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-[#A8A096]"
+      >
+        <span className="inline-flex items-center gap-1.5 text-emerald-400">
+          <span aria-hidden="true">✓</span>
+          <span>{completedCount}/{effectiveSteps.length} steps completed</span>
+        </span>
+        {sqlSummary && (
+          <>
+            <span className="text-[#37332E]" aria-hidden="true">·</span>
+            <span>{sqlSummary}</span>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-testid="sql-plan-progress"
+      role="status"
+      aria-live="polite"
+      className="rounded-xl border border-[#37332E] bg-[#191816] p-3.5 sm:p-4 space-y-3"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className="h-2 w-2 rounded-full bg-[#F04A32] animate-pulse shrink-0"
+            aria-hidden="true"
+          />
+          <span className="text-xs sm:text-sm font-semibold text-[#F1EADF] truncate">
+            {activeStep?.label || latestThinking?.message || 'Running SQL analytics agent...'}
+          </span>
+        </div>
+        <span className="font-mono text-[11px] text-[#A8A096] tabular-nums shrink-0">
+          {elapsedSec > 0 ? `Working · ${elapsedSec}s` : 'Working...'}
+        </span>
+      </div>
+
+      <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+        {effectiveSteps.map((step) => {
+          const isRunning = step.status === 'running';
+          const isCompleted = step.status === 'completed';
+          const isError = step.status === 'error';
+          return (
+            <li
+              key={step.id}
+              data-step-status={step.status}
+              className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${
+                isRunning
+                  ? 'border-[#F04A32]/60 bg-[#F04A32]/10 text-[#F1EADF]'
+                  : isCompleted
+                    ? 'border-emerald-500/30 bg-emerald-500/5 text-[#D6CFC4]'
+                    : isError
+                      ? 'border-red-500/40 bg-red-500/10 text-red-300'
+                      : 'border-[#37332E] bg-[#12110F]/60 text-[#A8A096]'
+              }`}
+            >
+              <span className="mt-0.5 shrink-0 font-mono text-[11px]" aria-hidden="true">
+                {isCompleted ? '✓' : isRunning ? '●' : isError ? '✕' : '○'}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="font-medium leading-snug truncate">{step.label}</div>
+                {step.summary && (
+                  <div className="text-[11px] text-[#A8A096] truncate mt-0.5">
+                    {step.summary}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {latestThinking?.message && (
+        <p className="text-[11px] font-mono text-[#A8A096] truncate">
+          {latestThinking.message}
+        </p>
+      )}
+    </div>
+  );
+};
+
+const SqlResultTableCard: React.FC<{
+  data: { rows: unknown[]; columns: string[] };
+  valueMeta?: SqlValueMeta;
+}> = ({ data, valueMeta }) => {
+  const normalized = useMemo(
+    () => normalizeResultTable(data, valueMeta),
+    [data, valueMeta]
+  );
+
+  if (normalized.columns.length === 0 || normalized.rows.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      data-testid="sql-result-table"
+      aria-label="Query results table"
+      className="rounded-xl border border-[#37332E] bg-[#191816] overflow-hidden min-w-0"
+    >
+      <div className="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-[#37332E]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A096]">
+          Query Results
+        </span>
+        <span className="font-mono text-[11px] px-2 py-0.5 rounded-[4px] border border-[#37332E] bg-[#12110F] text-[#D6CFC4] tabular-nums">
+          {normalized.rows.length} {normalized.rows.length === 1 ? 'row' : 'rows'}
+        </span>
+      </div>
+      <div className="max-h-[280px] overflow-auto">
+        <table className="w-full min-w-[280px] text-xs border-collapse">
+          <thead className="sticky top-0 z-10 bg-[#22201D] border-b border-[#37332E]">
+            <tr>
+              {normalized.columns.map((col) => (
+                <th
+                  key={col.key}
+                  scope="col"
+                  className={`px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#F1EADF] whitespace-nowrap ${
+                    col.align === 'right' ? 'text-right' : 'text-left'
+                  }`}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#37332E]/60">
+            {normalized.rows.map((row, idx) => (
+              <tr
+                key={idx}
+                className={idx % 2 === 0 ? 'bg-[#191816]' : 'bg-[#151412]'}
+              >
+                {normalized.columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={`px-3 py-1.5 whitespace-nowrap ${
+                      col.align === 'right'
+                        ? 'text-right font-mono tabular-nums text-[#F1EADF]'
+                        : 'text-left text-[#D6CFC4]'
+                    }`}
+                  >
+                    {row[col.key]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+};
+
+const SqlCollapsibleCodeBlock: React.FC<{ sql: string }> = ({ sql }) => {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const formattedSql = useMemo(() => formatSqlForDisplay(sql), [sql]);
+
+  const handleCopy = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(sql).then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      }).catch(() => {});
+    }
+  };
+
+  return (
+    <section
+      data-testid="sql-code-block"
+      aria-label="Generated SQL query"
+      className="rounded-xl border border-[#37332E] bg-[#191816] overflow-hidden min-w-0"
+    >
+      <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex-1 flex items-center justify-between gap-3 text-left min-h-[32px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F04A32] rounded-[4px]"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A096]">
+              Generated SQL
+            </span>
+            <span className="hidden sm:inline font-mono text-[11px] text-[#7D766D] truncate max-w-[320px]">
+              comp_financials
+            </span>
+          </span>
+          <span className="font-mono text-[11px] text-[#F04A32] shrink-0">
+            {open ? 'Hide SQL ▲' : 'Show SQL ▼'}
+          </span>
+        </button>
+        {open && (
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="ml-2 px-2.5 py-1 rounded-[4px] border border-[#37332E] bg-[#12110F] font-mono text-[11px] text-[#D6CFC4] hover:text-[#F1EADF] hover:border-[#A8A096] transition-colors shrink-0"
+          >
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        )}
+      </div>
+      {open && (
+        <pre className="px-4 py-3 text-xs font-mono leading-relaxed text-[#D6CFC4] bg-[#12110F] border-t border-[#37332E] overflow-x-auto whitespace-pre">
+          <code>{formattedSql}</code>
+        </pre>
+      )}
+    </section>
+  );
+};
+
 // Main MessageBubble component
 interface MessageBubbleProps {
   role: 'user' | 'assistant';
   content: string;
   thinkingSteps?: ThinkingStep[];
+  planSteps?: PlanStep[];
   chartConfig?: Record<string, unknown> | null;
   dataResult?: { rows: unknown[]; columns: string[]; sql?: string } | null;
   newsResult?: NewsResult | null;
@@ -412,6 +664,8 @@ interface MessageBubbleProps {
   agentLabel?: string | null;
   htmlArtifact?: HtmlArtifact | null;
   skillInfo?: SkillInfo | null;
+  variant?: 'agent' | 'sql-copilot';
+  isMobile?: boolean;
 
   // Agent Process Props
   processNodes?: ProcessNode[];
@@ -425,12 +679,15 @@ interface MessageBubbleProps {
 
 /**
  * Function: MessageBubble — Called from ConversationalAnalyticsPage message history and active stream.
- * Invokes: ProcessPanel (inline mode) plus TradingViewWidget/NewsCard/SQLPreview/DataPreview/SkillPreview renderers.
+ * Invokes: ProcessPanel (inline mode) plus TradingViewWidget/NewsCard/SQLPreview/DataPreview/SkillPreview renderers,
+ *          or the ordered Chart -> Result Table -> Collapsible SQL -> Written Insight layout for `sql-copilot`.
  * Purpose: Render rich assistant/user bubbles without crashing when new agent payloads stream in.
  */
 const MessageBubble: React.FC<MessageBubbleProps> = ({
   role,
   content,
+  thinkingSteps,
+  planSteps,
   chartConfig,
   dataResult,
   newsResult,
@@ -438,6 +695,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   agentLabel: _agentLabel,
   htmlArtifact,
   skillInfo,
+  variant = 'agent',
+  isMobile = false,
   processNodes,
   processEdges,
   activeAgent,
@@ -447,15 +706,15 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   permissionState,
 }) => {
   const isUser = role === 'user';
+  const isSqlCopilot = variant === 'sql-copilot';
   const isTradingView = (chartConfig as any)?.widget_type === 'tradingview';
 
-  const chartOptions = useMemo(
-    () =>
-      chartConfig && !isTradingView
-        ? enhanceEChartsConfig(chartConfig as Record<string, unknown>)
-        : chartConfig,
-    [chartConfig, isTradingView],
-  );
+  const chartOptions = useMemo(() => {
+    if (!chartConfig || isTradingView) return chartConfig;
+    return isSqlCopilot
+      ? adaptEChartsForDarkTheme(chartConfig as Record<string, unknown>, isMobile)
+      : enhanceEChartsConfig(chartConfig as Record<string, unknown>);
+  }, [chartConfig, isTradingView, isSqlCopilot, isMobile]);
 
   const resolvedHtmlUrl = useMemo(() => {
     if (!htmlArtifact?.url) return null;
@@ -468,9 +727,128 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   // Remove [SKILL: xxx] pattern from content since skill info is shown separately in SkillPreview bubble
   const cleanedContent = useMemo(() => {
     if (!content) return content;
+    if (isSqlCopilot) {
+      return cleanSqlCopilotNarrative(content);
+    }
     // Remove patterns like [SKILL: margins_vs_peers] or [SKILL: some_skill_name]
     return content.replace(/\[SKILL:\s*[\w_-]+\]\s*/gi, '').trim();
-  }, [content]);
+  }, [content, isSqlCopilot]);
+
+  if (isSqlCopilot) {
+    const valueMeta = (chartConfig as { value_meta?: SqlValueMeta } | null)?.value_meta;
+    const unitBadge =
+      valueMeta?.unit === 'billions_usd'
+        ? 'USD · Billions'
+        : valueMeta?.unit === 'millions_usd'
+          ? 'USD · Millions'
+          : valueMeta?.unit === 'percentage'
+            ? 'Percentage'
+            : null;
+
+    return (
+      <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-5 min-w-0`}>
+        <div className={isUser ? 'max-w-[90%] sm:max-w-[78%] min-w-0' : 'w-full min-w-0'}>
+          {isUser ? (
+            <div className="px-4 py-2.5 rounded-2xl rounded-br-sm border border-[#F04A32]/40 bg-[#23211E] text-[#F1EADF]">
+              <p className="text-sm leading-relaxed break-words">{content}</p>
+            </div>
+          ) : (
+            <div className="space-y-4 min-w-0" data-testid="sql-assistant-response">
+              {/* Streaming progress / completed step summary */}
+              <SqlPlanProgress
+                steps={planSteps || []}
+                thinkingSteps={thinkingSteps}
+                isStreaming={!!isStreaming}
+              />
+
+              {/* 1. Chart (ECharts adapted for dark background) */}
+              {chartConfig && isTradingView && <TradingViewWidget config={chartConfig} />}
+              {chartOptions && !isTradingView && (
+                <section
+                  data-testid="sql-chart-card"
+                  aria-label="Query visualization"
+                  className="rounded-xl border border-[#37332E] bg-[#191816] overflow-hidden min-w-0"
+                >
+                  <div className="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-[#37332E]">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A096]">
+                      Chart
+                    </span>
+                    {unitBadge && (
+                      <span className="font-mono text-[11px] text-[#A8A096]">
+                        {unitBadge}
+                      </span>
+                    )}
+                  </div>
+                  <div className="p-2 sm:p-3 min-w-0">
+                    <LazyECharts
+                      option={chartOptions as Record<string, unknown>}
+                      style={{ height: isMobile ? '280px' : '340px', width: '100%' }}
+                      opts={{ renderer: 'canvas' }}
+                      fallbackHeight={isMobile ? 280 : 340}
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* 2. Compact Result Table of returned rows */}
+              {dataResult && dataResult.rows && dataResult.rows.length > 0 && (
+                <SqlResultTableCard data={dataResult} valueMeta={valueMeta} />
+              )}
+
+              {/* 3. Generated SQL in a collapsible code block */}
+              {dataResult && dataResult.sql && (
+                <SqlCollapsibleCodeBlock sql={dataResult.sql} />
+              )}
+
+              {/* 4. Written Insight */}
+              {cleanedContent && (
+                <section
+                  data-testid="sql-insight"
+                  aria-label="Written insight"
+                  className="rounded-xl border border-[#37332E] bg-[#191816] p-4 sm:p-5 min-w-0 overflow-hidden"
+                >
+                  <div className="mb-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#A8A096]">
+                    Insight
+                  </div>
+                  <div
+                    className="prose prose-sm max-w-none prose-invert break-words
+                      prose-headings:text-[#F1EADF] prose-headings:font-semibold prose-headings:mt-4 prose-headings:mb-2
+                      prose-p:text-[#D6CFC4] prose-p:leading-relaxed prose-p:my-2
+                      prose-strong:text-[#F1EADF] prose-strong:font-semibold
+                      prose-ul:my-2 prose-li:text-[#D6CFC4] prose-li:my-0.5
+                      prose-a:text-[#F04A32] prose-a:no-underline hover:prose-a:underline
+                      prose-code:text-[#F04A32] prose-code:bg-[#12110F] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-xs
+                      prose-pre:bg-[#12110F] prose-pre:rounded-lg prose-pre:p-3 prose-pre:overflow-x-auto
+                      prose-th:text-[#F1EADF] prose-td:text-[#D6CFC4] prose-thead:border-[#37332E] prose-tr:border-[#37332E]/60
+                    "
+                  >
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        table: ({ children }) => (
+                          <div className="overflow-x-auto my-3">
+                            <table className="w-full text-xs">{children}</table>
+                          </div>
+                        ),
+                      }}
+                    >
+                      {cleanedContent}
+                    </ReactMarkdown>
+                    {isStreaming && (
+                      <span
+                        className="inline-block w-1.5 h-4 ml-1 align-middle bg-[#F04A32] animate-pulse"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.div

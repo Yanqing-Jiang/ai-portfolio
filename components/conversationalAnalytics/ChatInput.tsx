@@ -28,6 +28,8 @@ interface ChatInputProps {
   isPaused: boolean;
   placeholder?: string;
   suggestionsOverride?: SuggestionItem[];
+  variant?: 'agent' | 'sql-copilot';
+  deferUsageFetch?: boolean;
 }
 
 const baseSuggestions: SuggestionItem[] = [
@@ -52,13 +54,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
   isPaused,
   placeholder = 'Ask about semiconductor financials...',
   suggestionsOverride,
+  variant = 'agent',
+  deferUsageFetch = false,
 }) => {
+  const isSqlCopilot = variant === 'sql-copilot';
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const usageFetchedRef = useRef(false);
   const [authState, setAuthState] = useState<AuthState>({ user: null, loading: true, error: null });
   const [usageStats, setUsageStats] = useState<UsageStats | null>(null);
-  const [isUsageLoading, setIsUsageLoading] = useState(true);
+  const [isUsageLoading, setIsUsageLoading] = useState(!deferUsageFetch);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const suggestions = suggestionsOverride && suggestionsOverride.length > 0 ? suggestionsOverride : baseSuggestions;
 
@@ -75,6 +81,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
     return unsubscribe;
   }, []);
 
+  const loadUsageStats = async () => {
+    setIsUsageLoading(true);
+    const result = await apiService.getUsageStats(RATE_LIMIT_SCOPE);
+    if (result.success && result.data) {
+      setUsageStats(result.data);
+    } else {
+      setUsageStats(null);
+    }
+    setIsUsageLoading(false);
+  };
+
   useEffect(() => {
     let isMounted = true;
     const fetchUsage = async () => {
@@ -90,13 +107,24 @@ const ChatInput: React.FC<ChatInputProps> = ({
     };
 
     if (!authState.loading) {
-      fetchUsage();
+      if (!deferUsageFetch || authState.user) {
+        usageFetchedRef.current = true;
+        void fetchUsage();
+      } else {
+        setIsUsageLoading(false);
+      }
     }
 
     return () => {
       isMounted = false;
     };
-  }, [authState.loading, authState.user?.id]);
+  }, [authState.loading, authState.user?.id, deferUsageFetch]);
+
+  const ensureUsageLoaded = () => {
+    if (!deferUsageFetch || usageFetchedRef.current) return;
+    usageFetchedRef.current = true;
+    void loadUsageStats();
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -113,13 +141,28 @@ const ChatInput: React.FC<ChatInputProps> = ({
     inputRef.current?.focus();
   };
 
+  const surfaceBg = isSqlCopilot ? '#161513' : theme.colors.bg.secondary;
+  const surfaceBorder = isSqlCopilot ? '#37332E' : theme.colors.border.subtle;
+  const inputBg = isSqlCopilot ? '#191816' : theme.colors.bg.tertiary;
+  const inputBorder = isSqlCopilot
+    ? isFocused
+      ? '#F04A32'
+      : '#37332E'
+    : isFocused
+      ? theme.colors.accent.primary + '50'
+      : theme.colors.border.medium;
+  const primaryText = isSqlCopilot ? '#F1EADF' : theme.colors.text.primary;
+  const secondaryText = isSqlCopilot ? '#D6CFC4' : theme.colors.text.secondary;
+  const mutedText = isSqlCopilot ? '#A8A096' : theme.colors.text.muted;
+  const accentColor = isSqlCopilot ? '#F04A32' : theme.colors.accent.primary;
+
   return (
     <>
       <div
         className="relative"
         style={{
-          backgroundColor: theme.colors.bg.secondary,
-          borderTop: `1px solid ${theme.colors.border.subtle}`,
+          backgroundColor: surfaceBg,
+          borderTop: `1px solid ${surfaceBorder}`,
         }}
       >
       {/* Suggestions */}
@@ -129,10 +172,13 @@ const ChatInput: React.FC<ChatInputProps> = ({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="absolute bottom-full left-0 right-0 p-4 pb-6"
-            style={{ backgroundColor: theme.colors.bg.secondary }}
+            className="absolute bottom-full left-0 right-0 p-4 pb-6 z-20"
+            style={{
+              backgroundColor: surfaceBg,
+              borderTop: isSqlCopilot ? '1px solid #37332E' : undefined,
+            }}
           >
-            <p className="text-xs mb-2" style={{ color: theme.colors.text.muted }}>
+            <p className="text-xs mb-2" style={{ color: mutedText }}>
               Quick Suggestions
             </p>
             <div className="flex flex-wrap gap-2">
@@ -145,13 +191,13 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   onClick={() => handleSuggestionClick(s.prompt)}
                   className="px-3 py-2 rounded-xl text-sm flex items-center gap-2 transition-all"
                   style={{
-                    backgroundColor: theme.colors.bg.tertiary,
-                    border: `1px solid ${theme.colors.border.subtle}`,
-                    color: theme.colors.text.secondary,
+                    backgroundColor: inputBg,
+                    border: `1px solid ${surfaceBorder}`,
+                    color: secondaryText,
                   }}
                   whileHover={{
-                    backgroundColor: theme.colors.bg.elevated,
-                    borderColor: theme.colors.border.medium,
+                    backgroundColor: isSqlCopilot ? '#23211E' : theme.colors.bg.elevated,
+                    borderColor: isSqlCopilot ? '#A8A096' : theme.colors.border.medium,
                   }}
                 >
                   <span>{s.icon}</span>
@@ -164,13 +210,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
       </AnimatePresence>
 
       {/* Input area */}
-      <div className="p-4">
+      <div className={isSqlCopilot ? 'px-3 sm:px-4 py-3' : 'p-4'}>
         <div
-          className="relative flex items-end gap-3 rounded-2xl transition-all duration-200"
+          className={`relative flex items-end gap-3 rounded-2xl transition-all duration-200 ${isSqlCopilot ? 'max-w-4xl mx-auto' : ''}`}
           style={{
-            backgroundColor: theme.colors.bg.tertiary,
-            border: `1px solid ${isFocused ? theme.colors.accent.primary + '50' : theme.colors.border.medium}`,
-            boxShadow: isFocused ? `0 0 0 3px ${theme.colors.accent.primary}15` : 'none',
+            backgroundColor: inputBg,
+            border: `1px solid ${inputBorder}`,
+            boxShadow: isFocused
+              ? isSqlCopilot
+                ? '0 0 0 2px rgba(240, 74, 50, 0.18)'
+                : `0 0 0 3px ${theme.colors.accent.primary}15`
+              : 'none',
           }}
         >
           {/* Textarea */}
@@ -182,6 +232,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             onFocus={() => {
               setIsFocused(true);
               setShowSuggestions(true);
+              ensureUsageLoaded();
             }}
             onBlur={() => {
               setIsFocused(false);
@@ -189,11 +240,12 @@ const ChatInput: React.FC<ChatInputProps> = ({
               setTimeout(() => setShowSuggestions(false), 200);
             }}
             placeholder={placeholder}
+            aria-label={isSqlCopilot ? 'Ask a SQL analytics question' : undefined}
             disabled={isStreaming && !isPaused}
             rows={1}
             className="flex-1 px-4 py-3 bg-transparent resize-none outline-none text-sm leading-relaxed"
             style={{
-              color: theme.colors.text.primary,
+              color: primaryText,
               minHeight: '48px',
               maxHeight: '150px',
             }}
@@ -202,6 +254,16 @@ const ChatInput: React.FC<ChatInputProps> = ({
           {/* Send button */}
           <div className="p-2">
             <motion.button
+              type="button"
+              aria-label={
+                isStreaming && !isPaused
+                  ? 'Pause stream'
+                  : isPaused
+                    ? 'Resume stream'
+                    : isSqlCopilot
+                      ? 'Run SQL query'
+                      : 'Send message'
+              }
               onClick={() => {
                 if (isStreaming && !isPaused) {
                   onPause();
@@ -215,11 +277,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
               className="w-10 h-10 rounded-xl flex items-center justify-center transition-all"
               style={{
                 background: (isStreaming && !isPaused) || isPaused || value.trim()
-                  ? theme.colors.user.bg
-                  : theme.colors.bg.elevated,
+                  ? isSqlCopilot
+                    ? '#F04A32'
+                    : theme.colors.user.bg
+                  : isSqlCopilot
+                    ? '#23211E'
+                    : theme.colors.bg.elevated,
                 color: (isStreaming && !isPaused) || isPaused || value.trim()
-                  ? theme.colors.user.text
-                  : theme.colors.text.muted,
+                  ? isSqlCopilot
+                    ? '#12110F'
+                    : theme.colors.user.text
+                  : mutedText,
                 cursor: (!isPaused && !isStreaming && !value.trim()) ? 'not-allowed' : 'pointer',
               }}
               whileHover={(isStreaming || isPaused || value.trim()) ? { scale: 1.05 } : {}}
@@ -240,7 +308,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   style={{
-                    opacity: value.trim() ? 1 : 0.35,
+                    opacity: value.trim() ? 1 : 0.45,
                   }}
                 >
                   <line x1="22" y1="2" x2="11" y2="13" />
@@ -253,8 +321,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
         {/* Auth + quota status */}
         <div
-          className="mt-3 flex items-center gap-3 text-xs"
-          style={{ color: theme.colors.text.muted }}
+          className={`mt-2.5 flex flex-wrap items-center gap-3 text-xs ${isSqlCopilot ? 'max-w-4xl mx-auto' : ''}`}
+          style={{ color: mutedText }}
         >
           <div className="flex items-center gap-1.5">
             <span
@@ -281,19 +349,21 @@ const ChatInput: React.FC<ChatInputProps> = ({
           </div>
           {authState.user ? (
             <button
+              type="button"
               onClick={async () => {
                 await authService.signOut();
                 setUsageStats(null);
                 setIsUsageLoading(true);
               }}
-              style={{ color: theme.colors.accent.primary }}
+              style={{ color: accentColor }}
             >
               Sign out
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => setShowAuthModal(true)}
-              style={{ color: theme.colors.accent.primary }}
+              style={{ color: accentColor }}
             >
               Sign in for more
             </button>
