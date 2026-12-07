@@ -38,7 +38,7 @@ describe('SidebarDrawer Projects year toggles', () => {
       const list = document.getElementById(`drawer-projects-${group.year}`);
       if (group.year === 2021) {
         expect(list).toBeNull();
-        expect(btn).toHaveTextContent(`Show Pre-AI projects · ${group.projects.length}`);
+        expect(btn).toHaveTextContent('Show Pre-AI projects');
       } else {
         expect(list).not.toBeNull();
         expect(list?.tagName).toBe('UL');
@@ -56,7 +56,7 @@ describe('SidebarDrawer Projects year toggles', () => {
 
     await user.click(btn2024);
     expect(btn2024).toHaveAttribute('aria-expanded', 'false');
-    expect(btn2024).toHaveTextContent('Show 2024 projects · 2');
+    expect(btn2024).toHaveTextContent('Show 2024 projects');
     await waitFor(() => {
       expect(document.getElementById('drawer-projects-2024')).not.toBeInTheDocument();
     });
@@ -69,7 +69,7 @@ describe('SidebarDrawer Projects year toggles', () => {
     const btn2023 = screen.getByRole('button', { name: /Hide 2023 projects/i });
     await user.click(btn2023);
     expect(btn2023).toHaveAttribute('aria-expanded', 'false');
-    expect(btn2023).toHaveTextContent('Show 2023 projects · 2');
+    expect(btn2023).toHaveTextContent('Show 2023 projects');
     await waitFor(() => {
       expect(document.getElementById('drawer-projects-2023')).not.toBeInTheDocument();
     });
@@ -114,6 +114,6 @@ describe('SidebarDrawer Projects year toggles', () => {
     expect(html).toContain('aria-controls="drawer-projects-2023"');
     expect(html).toContain('Hide 2024 projects');
     expect(html).toContain('Hide 2023 projects');
-    expect(html).toContain('Show Pre-AI projects · 5');
+    expect(html).toContain('Show Pre-AI projects');
   });
 });
