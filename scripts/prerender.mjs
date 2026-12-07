@@ -37,7 +37,6 @@ const LEGACY_PROJECT_IDS = new Set([
 // Projects with generic Chat workspace
 const CHAT_PROJECT_IDS = new Set([
   'agentic-trade-bot',
-  'next-gen-analytics-sql',
   'llm-invoice-processor',
   'ask-my-resume',
   'goggins-gpt',
@@ -84,7 +83,11 @@ function getRouteManifestKeys(route) {
   }
   if (route.startsWith('/project/')) {
     const id = route.slice('/project/'.length);
-    if (id === 'conversational-analytics' || id === 'next-gen-analytics-agent') {
+    if (
+      id === 'conversational-analytics' ||
+      id === 'next-gen-analytics-agent' ||
+      id === 'next-gen-analytics-sql'
+    ) {
       return [
         'components/ProjectView.tsx',
         'components/conversationalAnalytics/ConversationalAnalyticsPage.tsx',

@@ -4,6 +4,7 @@ import type { Project } from '../types';
 import ProjectHelmet from './ProjectHelmet';
 import ProjectMedia from './ProjectMedia';
 import ProjectExtras from './ProjectExtras';
+import { PROJECT_CHAT_DETAILS } from '../constants/projectChatDetails';
 
 const Chat = React.lazy(() => import('./Chat'));
 const LinkedInPhotoPage = React.lazy(() =>
@@ -75,7 +76,8 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
   // Projects with no chat instructions (e.g. Homer, Supreme Metric, whose live
   // experience is a dedicated page) render as a plain document: header + the
   // crawlable extras, no context-free chatbot.
-  const hasChat = Boolean(project.hasChat || project.systemInstruction?.trim());
+  const isSqlCopilotProject = project.id === 'next-gen-analytics-sql';
+  const hasChat = Boolean(isSqlCopilotProject || project.hasChat || project.systemInstruction?.trim());
 
   return (
     <>
@@ -226,9 +228,27 @@ const ProjectView: React.FC<ProjectViewProps> = ({ project }) => {
         )}
       </motion.header>
       {hasChat && (
-        <section className="flex-1 min-h-0 bg-gray-900" aria-label={`${project.title} interactive workspace`}>
-          <Suspense fallback={<div className="h-full min-h-[320px] bg-gray-900" />}>
-            <Chat project={project} onFirstMessage={handleFirstMessage} />
+        <section
+          className={`flex-1 min-h-0 ${isSqlCopilotProject ? 'bg-[#12110F]' : 'bg-gray-900'}`}
+          aria-label={`${project.title} interactive workspace`}
+        >
+          <Suspense
+            fallback={
+              <div
+                className={`h-full min-h-[320px] ${isSqlCopilotProject ? 'bg-[#12110F]' : 'bg-gray-900'}`}
+              />
+            }
+          >
+            {isSqlCopilotProject ? (
+              <ConversationalAnalyticsPage
+                variant="sql-copilot"
+                title={project.title}
+                starterPrompts={PROJECT_CHAT_DETAILS[project.id]?.defaultPrompts}
+                onFirstMessage={handleFirstMessage}
+              />
+            ) : (
+              <Chat project={project} onFirstMessage={handleFirstMessage} />
+            )}
           </Suspense>
         </section>
       )}

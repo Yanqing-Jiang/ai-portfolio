@@ -17,10 +17,14 @@ SQL_TOOL_DEFINITION = {
 The table has these columns:
 - ticker: Stock symbol (AMD, AVGO, INTC, MU, NVDA, QCOM, TXN)
 - calendar_year: Year (e.g., 2023, 2024)
-- calendar_quarter_num: Quarter number (1, 2, 3, 4) - NULL for annual data
-- calendar_quarter: Quarter label (Q1, Q2, Q3, Q4)
+- calendar_quarter_num: Quarter number (1, 2, 3 — fiscal Q4 rows are not in comp_financials) - NULL for annual/FY data
+- calendar_quarter: Quarter label (Q1, Q2, Q3 — fiscal Q4 rows are not in comp_financials)
 - metric: Name of the metric (e.g., 'Revenue', 'Net Income', 'Gross Margin')
 - value: Numeric value
+
+Data coverage note:
+- comp_financials has no fiscal Q4 quarterly rows (only Q1–Q3 per calendar_year plus an annual/FY row where calendar_quarter_num IS NULL).
+- When reporting quarterly results with missing Q4 periods, label the exact periods returned and explicitly state that fiscal Q4 rows are not in the dataset instead of calling them "the last N quarters". Never invent or derive missing Q4 values.
 
 Common metrics available:
 - Revenue, Net Income, Gross Margin, Operating Margin

@@ -46,7 +46,6 @@ const LEGACY_IDS = new Set([
 
 const CHAT_IDS = new Set([
   'agentic-trade-bot',
-  'next-gen-analytics-sql',
   'llm-invoice-processor',
   'ask-my-resume',
   'goggins-gpt',
@@ -151,7 +150,11 @@ export function prefetchRoute(rawPath?: string): void {
   if (pathname.startsWith('/project/')) {
     const id = pathname.slice('/project/'.length);
     runOnce('/project/:id', loadProjectView);
-    if (id === 'next-gen-analytics-agent' || id === 'conversational-analytics') {
+    if (
+      id === 'next-gen-analytics-agent' ||
+      id === 'conversational-analytics' ||
+      id === 'next-gen-analytics-sql'
+    ) {
       runOnce('demo:conv-analytics', () =>
         import('../components/conversationalAnalytics/ConversationalAnalyticsPage')
       );
