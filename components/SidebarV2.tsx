@@ -82,19 +82,13 @@ const SidebarV2: React.FC<SidebarV2Props> = ({
                     {/* Crawlable primary links (real <a href>) — the drawer above is
                         JS-only, so these are what crawlers and no-JS agents follow. */}
                     <div className="flex items-center gap-1 sm:gap-2">
-                        <a
-                            href="/#work"
-                            className="hidden md:inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium text-[#A8A096] transition-colors hover:text-[#F1EADF]"
-                        >
-                            Work
-                        </a>
                         <Link
-                            to="/homer"
-                            onMouseEnter={() => prefetchRoute('/homer')}
-                            onFocus={() => prefetchRoute('/homer')}
-                            className={`hidden sm:inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium transition-colors hover:text-[#F1EADF] ${location.pathname === '/homer' ? 'text-[#F1EADF]' : 'text-[#A8A096]'}`}
+                            to="/"
+                            onMouseEnter={() => prefetchRoute('/')}
+                            onFocus={() => prefetchRoute('/')}
+                            className={`hidden sm:inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium transition-colors hover:text-[#F1EADF] ${location.pathname === '/' ? 'text-[#F1EADF]' : 'text-[#A8A096]'}`}
                         >
-                            Homer
+                            Home
                         </Link>
                         <Link
                             to="/blog"
@@ -102,7 +96,7 @@ const SidebarV2: React.FC<SidebarV2Props> = ({
                             onFocus={() => prefetchRoute('/blog')}
                             className={`inline-flex min-h-[44px] items-center px-2 text-[14px] font-medium transition-colors hover:text-[#F1EADF] ${location.pathname.startsWith('/blog') ? 'text-[#F1EADF]' : 'text-[#A8A096]'}`}
                         >
-                            Writing
+                            Blog
                         </Link>
                         <Link
                             to="/consult"

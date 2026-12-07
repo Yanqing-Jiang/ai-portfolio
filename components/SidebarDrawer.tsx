@@ -225,9 +225,6 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                                 </span>
                               )}
                             </div>
-                            <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A096]">
-                              {projects.length} {projectNoun}
-                            </span>
                           </div>
 
                           <AnimatePresence initial={false}>
@@ -323,7 +320,7 @@ const SidebarDrawer: React.FC<SidebarDrawerProps> = ({
                               />
                               <span className="leading-tight">
                                 {isCollapsed
-                                  ? `Show ${groupLabel} · ${projects.length}`
+                                  ? `Show ${groupLabel}`
                                   : `Hide ${groupLabel}`}
                               </span>
                             </button>
