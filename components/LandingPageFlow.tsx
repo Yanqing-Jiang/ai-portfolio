@@ -87,87 +87,6 @@ const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: ()
 );
 
 // --- Animated proof-rail stat ----------------------------------------------
-// Prerenders the final figure (crawlable, no-JS visible); on the client the
-// number counts up from 0 the first time it scrolls into view, staggered per
-// column. The non-numeric unit (+, M) pops in vermilion once the count lands,
-// echoing the hero period. Clicking replays the count. Reduced motion: static.
-const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
-
-const AnimatedStat: React.FC<{ n: string; l: string; index: number; className?: string }> = ({
-    n,
-    l,
-    index,
-    className = '',
-}) => {
-    const reduce = usePrefersReducedMotion();
-    const [ref, inView] = useInViewOnce<HTMLDivElement>(0.3);
-    // '4,000+' → ['', '4,000', '+'] · '$150M' → ['$', '150', 'M']
-    const [, prefix = '', digits = '0', suffix = ''] = n.match(/^([^\d]*)([\d,]+)([^\d]*)$/) ?? [];
-    const target = parseInt(digits.replace(/,/g, ''), 10);
-    const [value, setValue] = useState(target);
-    const [done, setDone] = useState(true);
-    const rafRef = useRef(0);
-
-    const play = React.useCallback(
-        (delay: number) => {
-            cancelAnimationFrame(rafRef.current);
-            setValue(0);
-            setDone(false);
-            const start = performance.now() + delay;
-            const duration = 1400;
-            const tick = (now: number) => {
-                const t = Math.min(Math.max((now - start) / duration, 0), 1);
-                setValue(Math.round(target * easeOutExpo(t)));
-                if (t < 1) {
-                    rafRef.current = requestAnimationFrame(tick);
-                } else {
-                    setDone(true);
-                }
-            };
-            rafRef.current = requestAnimationFrame(tick);
-        },
-        [target]
-    );
-
-    // First play, staggered per column; SSR/no-JS keeps the static figure.
-    useEffect(() => {
-        if (reduce || !inView) return;
-        play(index * 150);
-        return () => cancelAnimationFrame(rafRef.current);
-    }, [reduce, inView, index, play]);
-
-    return (
-        <div
-            ref={ref}
-            onClick={() => !reduce && play(0)}
-            onKeyDown={(e) => {
-                if (!reduce && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault();
-                    play(0);
-                }
-            }}
-            tabIndex={reduce ? undefined : 0}
-            role={reduce ? undefined : 'button'}
-            aria-label={reduce ? undefined : `Replay stat: ${n} ${l}`}
-            className={`min-h-[44px] py-1 ${reduce ? '' : 'cursor-pointer select-none rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F04A32]'} ${className}`}
-        >
-            <dt className="text-[34px] min-[390px]:text-[38px] font-black tracking-[-0.03em] text-[#F1EADF] sm:text-[48px] leading-none">
-                {prefix}
-                {value.toLocaleString('en-US')}
-                {suffix && (
-                    <span
-                        className="inline-block text-[#F04A32] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                        style={done ? undefined : { opacity: 0, transform: 'translateY(0.15em) scale(0.6)' }}
-                    >
-                        {suffix}
-                    </span>
-                )}
-            </dt>
-            <dd className="mt-2 text-[14px] sm:text-[15px] leading-snug text-[#A8A096] break-words">{l}</dd>
-        </div>
-    );
-};
-
 interface LandingPageFlowProps {
     projectData: ProjectYear[];
     onSelectProject: (project: Project) => void;
@@ -382,26 +301,6 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                         </div>
                     </div>
 
-                    {/* Proof rail — numbers count up on first scroll-in; the unit
-                        marks (+, M) pop in vermilion after the count, echoing the
-                        hero period. Click a number to replay its count. */}
-                    <div className="mt-12 sm:mt-16 border-t border-[#37332E] pt-8">
-                        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-8" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                            {[
-                                { n: '4,000+', l: 'hours automated' },
-                                { n: '$150M', l: 'in decisions influenced' },
-                                { n: '3', l: 'cloud AI stacks — Azure, GCP, AWS' },
-                            ].map((m, i) => (
-                                <AnimatedStat
-                                    key={m.l}
-                                    n={m.n}
-                                    l={m.l}
-                                    index={i}
-                                    className={i === 2 ? 'col-span-2 sm:col-span-1' : ''}
-                                />
-                            ))}
-                        </dl>
-                    </div>
                 </section>
                 </div>
 
