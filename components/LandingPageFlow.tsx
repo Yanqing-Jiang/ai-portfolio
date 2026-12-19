@@ -173,31 +173,35 @@ interface LandingPageFlowProps {
     onSelectProject: (project: Project) => void;
 }
 
-/* Hero backdrop — text-free, charcoal/ember re-render of the Homer poster.
+/* Hero backdrop — text-free, charcoal/ember re-render of the Homer poster,
+   mirrored so the portrait faces LEFT, toward the headline.
    The face must never sit under the headline:
-   - < lg: a portrait band across the top of the hero (phones: 9:16 art, bottom
-     crop shows face + sun; sm+: 16:9 art, right/top crop); the section's top
-     padding pushes the headline below the face, onto the band's faded bottom.
-   - lg+: the 16:9 art right-anchored behind the hero; the headline is sized
-     (lg:text-[clamp(72px,7vw,128px)]) to stay in the left column, clear of the
-     face. Scrims fade both into the page colour. */
+   - phones: a full-width portrait band above the headline (9:16 art, bottom
+     crop: sun and skyline left, face right).
+   - sm+: the 16:9 art in a right-anchored panel, cropped from its left edge so
+     sun/skyline lead into the face; lg+ keeps the headline in the left column
+     (lg:text-[clamp(72px,7vw,104px)]). The section's top padding (< lg) pushes
+     the headline below the band. Scrims fade everything into the page colour. */
 const HeroBackdrop: React.FC = () => (
     <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(100vw,440px)] lg:h-[min(100svh,960px)] lg:min-h-[720px]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-[min(100vw,440px)] lg:h-[min(48vw,700px)] lg:max-w-[1440px]"
     >
-        <picture>
-            <source media="(min-width: 640px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
-            <img
-                src="/hero/landing-bg-mobile.webp"
-                alt=""
-                decoding="async"
-                fetchPriority="high"
-                className="h-full w-full object-cover object-bottom opacity-90 sm:object-[right_top] lg:opacity-85"
-            />
-        </picture>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/40 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#12110F] lg:via-[#12110F]/50 lg:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#12110F] via-[#12110F]/75 to-transparent lg:h-1/3" />
+        <div className="absolute inset-y-0 left-0 right-0 sm:left-auto sm:w-[78%] lg:w-[54%]">
+            <picture>
+                <source media="(min-width: 640px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
+                <img
+                    src="/hero/landing-bg-mobile.webp"
+                    alt=""
+                    decoding="async"
+                    fetchPriority="high"
+                    className="h-full w-full object-cover object-bottom opacity-90 sm:object-[left_top] lg:opacity-85"
+                />
+            </picture>
+            <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/40 via-transparent to-transparent sm:bg-gradient-to-r sm:from-[#12110F] sm:from-0% sm:via-[#12110F]/20 sm:via-20% sm:to-transparent sm:to-45%" />
+            <div className="absolute inset-y-0 right-0 hidden w-1/4 bg-gradient-to-l from-[#12110F] to-transparent lg:block" />
+            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#12110F] via-[#12110F]/75 to-transparent lg:h-1/3" />
+        </div>
     </div>
 );
 
@@ -309,7 +313,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 <HeroBackdrop />
                 <section className="relative mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-[calc(min(100vw,440px)-64px)] pb-16 sm:pb-24 lg:px-10 lg:pt-28 lg:pb-32">
                     <h1
-                        className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] lg:text-[clamp(72px,7vw,128px)]"
+                        className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] lg:text-[clamp(72px,7vw,104px)]"
                     >
                         <span className="hero-line">
                             <span className="hero-line-inner">AI agent</span>
@@ -336,7 +340,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                     </div>
 
                     {/* Three offers — directly linked to consultation paths */}
-                    <div className="mt-10 sm:mt-14">
+                    <div className="mt-10 sm:mt-14 lg:mt-20">
                         <div className="grid gap-4 sm:grid-cols-3">
                             {[
                                 {
