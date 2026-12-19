@@ -3,24 +3,30 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it } from 'vitest';
 import OfferCard from '@/components/landing/OfferCard';
 
-const values = {
-    enterprise: ['4,000+', '$150M', '3'],
-    personal: ['4,600', '4,100', '25'],
-    training: ['6', '4'],
+const expected = {
+    enterprise: [['800+', 'active enterprise users'], ['Azure Databricks', 'deployed'], ['AWS AgentCore', 'deployed']],
+    personal: [['4,600', 'automated runs / month'], ['1M+', 'conversations remembered'], ['25', 'daily jobs']],
+    training: [['100+', 'audience members'], ['40+', 'trainings and counting'], ['4.8', 'star rating']],
 };
 
-it.each(['a', 'b', 'c'])('prerenders final figures outside the accessible link name for %s', variant => {
-    for (const offer of ['enterprise', 'personal', 'training'] as const) {
+it.each(Object.keys(expected) as (keyof typeof expected)[])(
+    '%s card prerenders three ledger rows outside the link name',
+    (offer) => {
         const root = document.createElement('div');
         root.innerHTML = renderToString(
-            <MemoryRouter initialEntries={['/?proof=' + variant]}>
+            <MemoryRouter>
                 <OfferCard offer={offer} to="/consult" title="Offer" description="Details" />
             </MemoryRouter>,
         );
-        const proof = root.querySelector(`[data-proof="${variant}"] .proof-layer[aria-hidden="true"]`)!;
-        expect(Array.from(proof.querySelectorAll('strong'), el => el.textContent)).toEqual(values[offer]);
-        expect(proof.querySelector('.proof-digits')?.textContent).toBe(values[offer][0].replace('+', ''));
-        expect(proof.querySelector('small')?.textContent).toBe(offer === 'enterprise' ? 'Azure, GCP, AWS' : undefined);
+        const layer = root.querySelector('.proof-layer[aria-hidden="true"]')!;
+        const rows = Array.from(layer.querySelectorAll('.proof-figure'), (row) => [
+            row.querySelector('strong')!.textContent,
+            row.querySelector(':scope > span')!.textContent,
+        ]);
+        expect(rows).toEqual(expected[offer]);
+        // Units are accented; digits and platform names are not.
+        const units = Array.from(layer.querySelectorAll('.proof-unit'), (u) => u.textContent);
+        expect(units.every((u) => /^[^\d]+$/.test(u ?? ''))).toBe(true);
         expect(root.querySelector('a')).toHaveAccessibleName('Offer Details');
-    }
-});
+    },
+);

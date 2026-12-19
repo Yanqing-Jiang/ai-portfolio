@@ -1,16 +1,19 @@
+/* Offer-card hover ledger (desktop with a fine pointer only; see OfferCard).
+   The ledger occupies the description's grid row, so every card reveals three
+   equal rows in the same box: titles, rows and rules line up across the row. */
 .offer-card {
     container-type: inline-size;
 }
-.proof-layer {
+.offer-card > .proof-layer {
     position: absolute;
     inset: 0;
+    grid-row: 2 / 3;
     pointer-events: none;
     opacity: 0;
     transition: opacity 130ms;
 }
-[data-proof="c"] > .proof-layer { grid-row: 2 / 3; }
 .proof-description {
-    transition: opacity 150ms, transform 180ms;
+    transition: opacity 150ms;
 }
 .offer-card[data-active="true"] {
     z-index: 1;
@@ -18,139 +21,45 @@
 [data-active="true"] > .proof-layer {
     opacity: 1;
 }
-[data-active="true"]:is([data-proof="a"], [data-proof="c"]) .proof-description {
+[data-active="true"] .proof-description {
     opacity: 0;
-}
-.proof-figure {
-    color: #A8A096;
-    font-size: 12px;
-    line-height: 1.25;
-}
-.proof-figure strong {
-    display: block;
-    color: #F1EADF;
-    font-weight: 900;
-    letter-spacing: -.05em;
-    line-height: 1.1;
-    white-space: nowrap;
-}
-.proof-figure .proof-digits { color: #F1EADF; }
-.proof-figure .proof-unit { color: #F04A32; }
-.proof-figure small { display: block; font-size: 10px; }
-.proof-rule {
-    position: absolute;
-    inset: -1px 5px auto;
-    height: 1px;
-    background: #F04A32;
-    transform-origin: left;
-}
-.proof-swap {
-    position: absolute;
-    inset: 50px 19px 14px;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    align-content: center;
-    gap: 6px;
-}
-.proof-swap strong {
-    font-size: clamp(21px, 8.4cqw, 30px);
-    margin-bottom: 4px;
-    font-variant-numeric: tabular-nums;
-}
-.proof-swap .proof-figure > div { max-width: 112px; }
-.proof-panel {
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: -1px;
-    width: calc(100% + 2px);
-    height: 56px;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    align-items: center;
-    background: #201E1B;
-    border: 1px solid #49423B;
-    border-radius: 6px;
-    box-shadow: 0 6px 16px #0003;
-}
-.proof-panel .proof-figure {
-    text-align: center;
-    padding: 0 4px;
-    font-size: clamp(10px, 3.4cqw, 11px);
-    line-height: 1.15;
-    text-wrap: balance;
-}
-.proof-panel .proof-figure + .proof-figure { border-left: 1px solid #49423B; }
-.proof-panel strong { font-size: clamp(18px, 6cqw, 21px); }
-.proof-panel small { font-size: 9px; }
-@media (max-width: 1023px) {
-    .proof-panel {
-        height: 40px;
-        bottom: calc(100% + 5px);
-        grid-auto-flow: row;
-        grid-auto-rows: 1fr;
-        padding: 1px 4px;
-    }
-    .proof-panel .proof-figure {
-        display: flex;
-        align-items: baseline;
-        gap: 6px;
-        font-size: 10px;
-        line-height: 1;
-    }
-    .proof-panel .proof-figure + .proof-figure { border: none; }
-    .proof-panel strong { font-size: 11px; line-height: 1; min-width: 40px; text-align: right; }
-    .proof-panel small { display: inline; margin-left: 4px; }
 }
 .proof-ledger {
     position: absolute;
     inset: 5px 20px -9px;
     display: grid;
-    grid-auto-rows: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 .proof-ledger > div { overflow: hidden; }
 .proof-ledger > div + div { border-top: 1px solid #37332E; }
-.proof-ledger .proof-figure {
+.proof-figure {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     height: 100%;
-    text-align: right;
+    color: #A8A096;
     font-size: 13px;
+    line-height: 1.2;
+    text-align: right;
 }
-.proof-ledger strong { font-size: clamp(19px, 6cqw, 22px); }
+.proof-figure strong {
+    flex: none;
+    color: #F1EADF;
+    font-size: clamp(16px, 5.2cqw, 20px);
+    font-weight: 900;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.proof-unit { color: #F04A32; }
 @container (max-width: 293px) {
-    .proof-swap {
-        inset: 48px 16px 10px;
-        grid-auto-flow: row;
-        grid-template-columns: 1fr;
-        gap: 4px;
-    }
-    .proof-swap .proof-figure { display: flex; align-items: center; justify-content: space-between; text-align: right; }
-    .proof-swap strong { margin: 0; }
-    .proof-swap .proof-figure > div { max-width: 65%; }
-    .proof-ledger .proof-figure { font-size: 12px; }
-}
-@container (max-width: 210px) {
-    .proof-swap { top: 69px; }
+    .proof-figure { font-size: 12px; gap: 6px; }
+    .proof-figure strong { font-size: 15px; letter-spacing: -.03em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    [data-active="true"][data-proof="a"] .proof-description { transform: translateY(-6px); }
-    .proof-rule {
-        transform: scaleX(0);
-        transition: transform 130ms;
-    }
-    [data-active="true"] .proof-rule {
-        transform: scaleX(1);
-        transition: transform 720ms ease-out;
-    }
-    .proof-swap .proof-figure, .proof-panel, .proof-panel .proof-figure {
-        opacity: 0;
-        transform: translateY(9px);
-        transition: opacity 110ms, transform 160ms;
-    }
-    .proof-ledger .proof-figure {
+    .proof-figure {
         transform: translateY(105%);
         transition: transform 160ms;
     }
@@ -162,15 +71,10 @@
         clip-path: inset(0);
         transition: clip-path 580ms ease 120ms;
     }
-    [data-active="true"] .proof-figure,
-    [data-active="true"] .proof-panel {
-        opacity: 1;
+    [data-active="true"] .proof-figure {
         transform: translateY(0);
-        transition: opacity 340ms, transform 500ms cubic-bezier(.22,.8,.25,1);
+        transition: transform 500ms cubic-bezier(.22,.8,.25,1) 140ms;
     }
-    [data-active="true"] .proof-figure { transition-delay: 140ms; }
-    [data-active="true"] :is(.proof-swap,.proof-panel) .proof-figure:nth-child(2),
     [data-active="true"] .proof-ledger > div:nth-child(2) .proof-figure { transition-delay: 240ms; }
-    [data-active="true"] :is(.proof-swap,.proof-panel) .proof-figure:nth-child(3),
     [data-active="true"] .proof-ledger > div:nth-child(3) .proof-figure { transition-delay: 340ms; }
 }

@@ -87,7 +87,6 @@ const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: ()
     </Link>
 );
 
-// --- Animated proof-rail stat ----------------------------------------------
 interface LandingPageFlowProps {
     projectData: ProjectYear[];
     onSelectProject: (project: Project) => void;
@@ -230,7 +229,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
             {/* Nav lives in the shared top header (SidebarV2 in App.tsx Layout):
                 "Yanqing Jiang" returns home, "Menu" opens the Projects/Blog drawer. */}
             <div id="top">
-                {/* ── Section 1 — Hero + proof rail ───────────────────── */}
+                {/* ── Section 1 — Hero + offers ──────────────────────── */}
                 <div className="relative isolate overflow-hidden">
                 <HeroBackdrop />
                 <section className="relative mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-[calc(min(100vw,560px)-64px)] pb-16 sm:pb-24 md:pt-24 lg:px-10 lg:pt-28 lg:pb-32">

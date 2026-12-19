@@ -1,29 +1,23 @@
-// Each figure is sourced (Yanqing's track record; Homer's own records for
-// Personal Agent OS). Never invent figures — this is public, prospect-facing copy.
-export type OfferFigure = {
-    value: number;
-    prefix?: '$';
-    suffix?: '+' | 'M';
-    label: string;
-    detail?: string;
-};
+// Public, prospect-facing figures. Enterprise and training figures were supplied
+// by Yanqing (2026-12-18); "automated runs / month" comes from Homer's own job
+// log. Never invent or inflate these.
+export type OfferFigure = { value: string; label: string };
 
 export const offerFigures = {
     enterprise: [
-        { value: 4000, suffix: '+', label: 'hours automated' },
-        { value: 150, prefix: '$', suffix: 'M', label: 'decisions influenced' },
-        { value: 3, label: 'cloud AI stacks', detail: 'Azure, GCP, AWS' },
+        { value: '800+', label: 'active enterprise users' },
+        { value: 'Azure Databricks', label: 'deployed' },
+        { value: 'AWS AgentCore', label: 'deployed' },
     ],
-    // Homer, last 30 days.
     personal: [
-        { value: 4600, label: 'automated runs / month' },
-        { value: 4100, label: 'conversations remembered' },
-        { value: 25, label: 'recurring jobs' },
+        { value: '4,600', label: 'automated runs / month' },
+        { value: '1M+', label: 'conversations remembered' },
+        { value: '25', label: 'daily jobs' },
     ],
     training: [
-        { value: 6, label: 'agent tools covered' },
-        { value: 4, label: 'session series delivered' },
-        // TODO(Yanqing): third verified training figure
+        { value: '100+', label: 'audience members' },
+        { value: '40+', label: 'trainings and counting' },
+        { value: '4.8', label: 'star rating' },
     ],
 } satisfies Record<string, OfferFigure[]>;
 
