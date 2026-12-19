@@ -173,6 +173,30 @@ interface LandingPageFlowProps {
     onSelectProject: (project: Project) => void;
 }
 
+/* Hero backdrop — text-free, charcoal/ember re-render of the Homer poster.
+   Phones get a 9:16 crop with the portrait in the lower half (headline sits on
+   the quiet top); md+ gets the 16:9 crop with the portrait on the right. Scrims
+   keep the headline and offer cards legible and fade into the page colour. */
+const HeroBackdrop: React.FC = () => (
+    <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[100svh] min-h-[640px] md:h-[min(100svh,960px)] md:min-h-[720px]"
+    >
+        <picture>
+            <source media="(min-width: 768px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
+            <img
+                src="/hero/landing-bg-mobile.webp"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-bottom opacity-90 md:object-[right_center] md:opacity-80"
+            />
+        </picture>
+        <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/80 via-[#12110F]/25 to-[#12110F]/40 md:bg-gradient-to-r md:from-[#12110F] md:via-[#12110F]/55 md:to-[#12110F]/5" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#12110F] via-[#12110F]/70 to-transparent" />
+    </div>
+);
+
 const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelectProject }) => {
     // Pre-AI heading lights up (muted → bone) the first time it scrolls in.
     const [preAiRef, preAiLit] = useInViewOnce<HTMLHeadingElement>(0.5);
@@ -277,7 +301,9 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 "Yanqing Jiang" returns home, "Menu" opens the Projects/Blog drawer. */}
             <div id="top">
                 {/* ── Section 1 — Hero + proof rail ───────────────────── */}
-                <section className="mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-8 pb-16 sm:pt-16 sm:pb-24 lg:px-10 lg:pt-24 lg:pb-32">
+                <div className="relative isolate overflow-hidden">
+                <HeroBackdrop />
+                <section className="relative mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-8 pb-16 sm:pt-16 sm:pb-24 lg:px-10 lg:pt-24 lg:pb-32">
                     <h1
                         className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] lg:text-[clamp(92px,12vw,190px)]"
                     >
@@ -294,11 +320,6 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                         </span>
                     </h1>
 
-                    {/* Short factual value proposition */}
-                    <p className="mt-4 max-w-[52ch] text-[15px] leading-[1.6] text-[#A8A096] sm:mt-6 sm:text-[17px] sm:leading-[1.5]">
-                        I build AI agent systems for enterprise workflows and personal productivity.
-                    </p>
-
                     {/* Quick actions ahead of long offers — directly in first phone screen */}
                     <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
                         <PrimaryCTA to="/consult">Start a booking</PrimaryCTA>
@@ -307,15 +328,6 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                             className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-[#37332E] bg-[#191816] px-5 py-2.5 text-[15px] font-semibold text-[#F1EADF] transition-colors duration-200 hover:border-[#A8A096] hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                         >
                             See the work ↓
-                        </a>
-                        <a
-                            href="mailto:hi@yanqing.app"
-                            className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] border border-[#37332E] bg-[#191816] px-5 py-2.5 text-[15px] font-semibold text-[#A8A096] transition-colors duration-200 hover:border-[#A8A096] hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
-                        >
-                            <span>Email me</span>
-                            <span className="font-mono text-[13px] text-[#A8A096]/70 transition-colors group-hover:text-[#F1EADF]">
-                                hi@yanqing.app
-                            </span>
                         </a>
                     </div>
 
@@ -344,7 +356,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                     to={o.to}
                                     onMouseEnter={() => prefetchRoute(o.to)}
                                     onFocus={() => prefetchRoute(o.to)}
-                                    className="group block rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F04A32]/60 hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
+                                    className="group block rounded-[6px] border border-[#37332E] bg-[#191816]/75 p-5 backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F04A32]/60 hover:bg-[#191816]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
                                 >
                                     <div className="flex items-start justify-between gap-2">
                                         <h2 className="text-[17px] font-bold leading-snug text-[#F1EADF]">
@@ -381,6 +393,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                         </dl>
                     </div>
                 </section>
+                </div>
 
                 {/* ── Section 2 — The Work (vertical staggered rows) ──── */}
                 <WorkCarousel displayYears={displayYears} onSelect={onSelectProject} />

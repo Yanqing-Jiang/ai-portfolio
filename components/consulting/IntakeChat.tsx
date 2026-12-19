@@ -85,15 +85,16 @@ const isPath = (v: string): v is Path =>
 // anything that isn't listed.
 const FIRST_TURN: Record<Path, { question: string; ui: UIComponent[] }> = {
     business: {
-        question: 'Which process do you want to cut down? Pick the closest one — or type your own.',
+        question: 'What do you want first? Pick the closest one — or type your own.',
         ui: [{
             kind: 'choice', id: 'desired_outcome', multi: false,
-            label: 'The process',
+            label: 'What you want',
             options: [
-                { value: 'db-to-deliverable', label: 'Database → PowerPoint or dashboard' },
-                { value: 'documents', label: 'Document / invoice processing' },
-                { value: 'research', label: 'Research & analysis' },
-                { value: 'support-ops', label: 'Customer or ops support' },
+                { value: 'db-to-deliverable', label: 'My reports should build themselves' },
+                { value: 'documents', label: 'Get my team off paperwork' },
+                { value: 'research', label: 'Answers, not another dashboard' },
+                { value: 'same-numbers', label: 'Every team sees the same numbers' },
+                { value: 'support-ops', label: 'Customers answered faster' },
             ],
         }],
     },
@@ -433,6 +434,15 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
     const [display, setDisplay] = useState<Msg[]>(() =>
         initialPath ? [firstQuestionMsg(initialPath)] : [pathQuestionMsg()]
     );
+    // The page reads ?path= in a layout effect AFTER this component's first
+    // render, so the landing intent can arrive one render late. Adopt it while
+    // the chat is still untouched (only the fork question shown); never
+    // override a path the visitor already picked in-chat.
+    useEffect(() => {
+        if (!initialPath || path) return;
+        setPath(initialPath);
+        setDisplay((d) => (d.length === 1 && d[0].turnKey === PATH_TURN_KEY ? [firstQuestionMsg(initialPath)] : d));
+    }, [initialPath, path]);
     const [session, setSession] = useState<string | null>(null);
     // `brief` is the editable source of truth (display + notes + persist).
     const [brief, setBrief] = useState<Brief>({});

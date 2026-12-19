@@ -351,9 +351,12 @@ Every turn you MUST call the `submit_turn` tool with: your next `reply`, the upd
 
 _BUSINESS_SCRIPT = """
 This prospect chose the ENTERPRISE WORKFLOW path: cutting the work time out of an
-operating process with an agent workflow — e.g. database to a delivered PowerPoint or
-dashboard, document/invoice processing, research & analysis, or customer/ops support.
-1. `desired_outcome`: ALREADY ASKED by the UI ("Which process do you want to cut down?").
+operating process with an agent workflow. The UI offered these outcomes: "My reports should
+build themselves" (database to a delivered PowerPoint or dashboard), "Get my team off
+paperwork" (document/invoice processing), "Answers, not another dashboard" (research &
+analysis), "Every team sees the same numbers" (one governed set of metrics), and
+"Customers answered faster" (customer/ops support).
+1. `desired_outcome`: ALREADY ASKED by the UI ("What do you want first?").
    Their first message is that answer — record it, do not ask it again.
 2. `current_workflow`: your first question — how is that process handled today (who
    touches it, which tools, roughly how long it takes)?
