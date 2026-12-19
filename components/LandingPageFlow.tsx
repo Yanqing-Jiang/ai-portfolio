@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 // @ts-ignore
 import { Helmet } from 'react-helmet-async';
+import OfferCard from './landing/OfferCard';
 import ProjectMedia from './ProjectMedia';
 import { usePrefersReducedMotion } from '../lib/usePrefersReducedMotion';
 import type { Project, ProjectYear } from '../types';
@@ -265,38 +266,25 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                         <div className="grid gap-4 sm:grid-cols-3">
                             {[
                                 {
+                                    offer: 'enterprise' as const,
                                     t: 'Enterprise workflow',
                                     d: 'Cut 90% of the work time with an AI agent workflow — from the database to the delivered PowerPoint or dashboard.',
                                     to: '/consult?path=enterprise',
                                 },
                                 {
+                                    offer: 'personal' as const,
                                     t: 'Personal Agent OS',
                                     d: 'A personal agent that remembers how you work, or an agent-managed personal website.',
                                     to: '/consult?path=individual',
                                 },
                                 {
+                                    offer: 'training' as const,
                                     t: 'Hands on training',
                                     d: 'Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes.',
                                     to: '/consult?path=training',
                                 },
                             ].map((o) => (
-                                <Link
-                                    key={o.t}
-                                    to={o.to}
-                                    onMouseEnter={() => prefetchRoute(o.to)}
-                                    onFocus={() => prefetchRoute(o.to)}
-                                    className="group block rounded-[6px] border border-[#37332E] bg-[#191816]/75 p-5 backdrop-blur-[3px] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F04A32]/60 hover:bg-[#191816]/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
-                                >
-                                    <div className="flex items-start justify-between gap-2">
-                                        <h2 className="text-[17px] font-bold leading-snug text-[#F1EADF]">
-                                            {o.t}
-                                        </h2>
-                                        <span className="text-[15px] font-semibold text-[#A8A096] transition-transform duration-200 group-hover:translate-x-1 group-hover:text-[#F04A32]" aria-hidden="true">
-                                            →
-                                        </span>
-                                    </div>
-                                    <p className="mt-2 text-[14px] leading-[1.5] text-[#A8A096]">{o.d}</p>
-                                </Link>
+                                <OfferCard key={o.offer} offer={o.offer} to={o.to} title={o.t} description={o.d} />
                             ))}
                         </div>
                     </div>
