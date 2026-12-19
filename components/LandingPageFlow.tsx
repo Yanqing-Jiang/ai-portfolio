@@ -174,33 +174,35 @@ interface LandingPageFlowProps {
 }
 
 /* Hero backdrop — text-free, charcoal/ember re-render of the Homer poster,
-   mirrored so the portrait faces LEFT, toward the headline.
-   The face must never sit under the headline:
-   - phones: a full-width portrait band above the headline (9:16 art, bottom
-     crop: sun and skyline left, face right).
-   - sm+: the 16:9 art in a right-anchored panel, cropped from its left edge so
-     sun/skyline lead into the face; lg+ keeps the headline in the left column
-     (lg:text-[clamp(72px,7vw,104px)]). The section's top padding (< lg) pushes
-     the headline below the band. Scrims fade everything into the page colour. */
+   mirrored so the portrait faces LEFT, toward the headline. The face must
+   never sit under the headline or the offer cards:
+   - < md: a portrait band above the headline (9:16 art, bottom crop: sun and
+     skyline left, face right), capped at 560px and centred with side fades on
+     wider small screens. The section's top padding pushes the headline below it.
+   - md+: the 16:9 art in a right-anchored panel inside a centred 1440px frame,
+     cropped from its left edge so sun/skyline lead into the face. The headline
+     is sized to stay in the left column (md:text-[6.4vw],
+     lg:text-[clamp(72px,7vw,104px)]); checked at 768-2560px. */
 const HeroBackdrop: React.FC = () => (
     <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-[min(100vw,440px)] lg:h-[min(48vw,700px)] lg:max-w-[1440px]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-[min(100vw,560px)] md:h-[min(48vw,700px)] md:max-w-[1440px]"
     >
-        <div className="absolute inset-y-0 left-0 right-0 sm:left-auto sm:w-[78%] lg:w-[54%]">
+        <div className="absolute inset-y-0 left-0 right-0 mx-auto max-w-[560px] md:left-auto md:mx-0 md:w-[54%] md:max-w-none">
             <picture>
-                <source media="(min-width: 640px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
+                <source media="(min-width: 768px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
                 <img
                     src="/hero/landing-bg-mobile.webp"
                     alt=""
                     decoding="async"
                     fetchPriority="high"
-                    className="h-full w-full object-cover object-bottom opacity-90 sm:object-[left_top] lg:opacity-85"
+                    className="h-full w-full object-cover object-bottom opacity-90 md:object-[left_top] lg:opacity-85"
                 />
             </picture>
-            <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/40 via-transparent to-transparent sm:bg-gradient-to-r sm:from-[#12110F] sm:from-0% sm:via-[#12110F]/20 sm:via-20% sm:to-transparent sm:to-45%" />
-            <div className="absolute inset-y-0 right-0 hidden w-1/4 bg-gradient-to-l from-[#12110F] to-transparent lg:block" />
-            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#12110F] via-[#12110F]/75 to-transparent lg:h-1/3" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/40 via-transparent to-transparent md:bg-gradient-to-r md:from-[#12110F] md:from-0% md:via-[#12110F]/20 md:via-20% md:to-transparent md:to-45%" />
+            <div className="absolute inset-y-0 left-0 hidden w-1/5 bg-gradient-to-r from-[#12110F] to-transparent min-[561px]:block md:hidden" />
+            <div className="absolute inset-y-0 right-0 hidden w-1/4 bg-gradient-to-l from-[#12110F] to-transparent min-[561px]:block" />
+            <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#12110F] via-[#12110F]/75 to-transparent md:h-1/3" />
         </div>
     </div>
 );
@@ -311,9 +313,9 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 {/* ── Section 1 — Hero + proof rail ───────────────────── */}
                 <div className="relative isolate overflow-hidden">
                 <HeroBackdrop />
-                <section className="relative mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-[calc(min(100vw,440px)-64px)] pb-16 sm:pb-24 lg:px-10 lg:pt-28 lg:pb-32">
+                <section className="relative mx-auto max-w-[1280px] px-4 min-[390px]:px-6 pt-[calc(min(100vw,560px)-64px)] pb-16 sm:pb-24 md:pt-24 lg:px-10 lg:pt-28 lg:pb-32">
                     <h1
-                        className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] lg:text-[clamp(72px,7vw,104px)]"
+                        className="hero-h1 font-black text-[#F1EADF] leading-[0.94] tracking-[-0.04em] sm:leading-[0.90] sm:tracking-[-0.05em] lg:leading-[0.86] lg:tracking-[-0.06em] text-[clamp(32px,9.2vw,52px)] sm:text-[clamp(54px,10vw,88px)] md:text-[6.4vw] lg:text-[clamp(72px,7vw,104px)]"
                     >
                         <span className="hero-line">
                             <span className="hero-line-inner">AI agent</span>
