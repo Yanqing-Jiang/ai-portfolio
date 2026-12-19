@@ -5,18 +5,18 @@ export type OfferFigure = { value: string; label: string };
 
 export const offerFigures = {
     enterprise: [
+        { value: '4,000+', label: 'hours saved' },
         { value: '800+', label: 'active enterprise users' },
-        { value: 'Azure Databricks', label: 'deployed' },
-        { value: 'AWS AgentCore', label: 'deployed' },
+        { value: 'Azure + AWS', label: 'deployed in production' },
     ],
     personal: [
         { value: '4,600', label: 'automated runs / month' },
         { value: '1M+', label: 'conversations remembered' },
-        { value: '25', label: 'daily jobs' },
+        { value: '25+', label: 'users' },
     ],
     training: [
-        { value: '100+', label: 'audience members' },
-        { value: '40+', label: 'trainings and counting' },
+        { value: '400+', label: 'audience members' },
+        { value: '100+', label: 'hours of training and counting' },
         { value: '4.8', label: 'star rating' },
     ],
 } satisfies Record<string, OfferFigure[]>;

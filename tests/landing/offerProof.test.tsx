@@ -4,9 +4,9 @@ import { expect, it } from 'vitest';
 import OfferCard from '@/components/landing/OfferCard';
 
 const expected = {
-    enterprise: [['800+', 'active enterprise users'], ['Azure Databricks', 'deployed'], ['AWS AgentCore', 'deployed']],
-    personal: [['4,600', 'automated runs / month'], ['1M+', 'conversations remembered'], ['25', 'daily jobs']],
-    training: [['100+', 'audience members'], ['40+', 'trainings and counting'], ['4.8', 'star rating']],
+    enterprise: [['4,000+', 'hours saved'], ['800+', 'active enterprise users'], ['Azure + AWS', 'deployed in production']],
+    personal: [['4,600', 'automated runs / month'], ['1M+', 'conversations remembered'], ['25+', 'users']],
+    training: [['400+', 'audience members'], ['100+', 'hours of training and counting'], ['4.8', 'star rating']],
 };
 
 it.each(Object.keys(expected) as (keyof typeof expected)[])(
