@@ -8,9 +8,10 @@ it('links the business context panel to Supreme Metric and its margin example', 
     const root = document.createElement('div');
     root.innerHTML = renderToString(<MemoryRouter><BusinessShowcase /></MemoryRouter>);
     expect(root.querySelectorAll('details')).toHaveLength(4);
-    expect(root.querySelector('details[open] summary')).toHaveTextContent('I have AI. Why am I still explaining my business to it?');
-    expect(root.querySelector('details[open] a')).toHaveTextContent('Explore Supreme Metric');
-    expect(root.querySelector('details[open] a')).toHaveAttribute('href', '/supreme-metric');
+    expect(root.querySelector('details[open]')).toBeNull();
+    expect(root.querySelector('details:first-of-type summary')).toHaveTextContent('I have AI. Why am I still explaining my business to it?');
+    expect(root.querySelector('details:first-of-type a')).toHaveTextContent('Explore Supreme Metric');
+    expect(root.querySelector('details:first-of-type a')).toHaveAttribute('href', '/supreme-metric');
     const doc = new DOMParser().parseFromString(
         readFileSync('public/embed/supreme-metric/index.html', 'utf8'), 'text/html',
     );

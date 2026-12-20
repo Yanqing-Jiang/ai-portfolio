@@ -27,8 +27,8 @@ export default function BusinessShowcase() {
                 <div>
                     <h2 id="business-heading" className="max-w-[14ch] text-[clamp(36px,4vw,60px)] font-bold leading-[1.04] tracking-[-0.04em]">What’s costing you time or money<span className="text-[#F04A32]">?</span></h2>
                 </div>
-                <div>{problems.map(([title, outcome, benefit, href, label], i) =>
-                    <details key={href} open={i === 0} className="group border-b border-[#45413C]">
+                <div>{problems.map(([title, outcome, benefit, href, label]) =>
+                    <details key={href} className="group border-b border-[#45413C]">
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-xl font-semibold hover:text-white [&::-webkit-details-marker]:hidden">
                             <span>{title}</span>
                             <svg aria-hidden="true" className="size-5 shrink-0 text-[#FA795F]" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

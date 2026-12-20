@@ -76,35 +76,25 @@ interface LandingPageFlowProps {
     onSelectProject: (project: Project) => void;
 }
 
-/* Hero backdrop — text-free, charcoal/ember re-render of the Homer poster,
-   mirrored so the portrait faces LEFT, toward the headline. The face must
-   never sit under the headline or the offer cards:
-   - < md: a portrait band above the headline (9:16 art, bottom crop: sun and
-     skyline left, face right), capped at 560px and centred with side fades on
-     wider small screens. The section's top padding pushes the headline below it.
-   - md+: the 16:9 art in a right-anchored panel inside a centred 1440px frame,
-     cropped from its left edge so sun/skyline lead into the face. The headline
-     is sized to stay in the left column (md:text-[6.4vw],
-     lg:text-[clamp(72px,7vw,104px)]); checked at 768-2560px. */
+/* The hero and offer grid share a frame and horizontal padding. On phones
+   the portrait sits above the headline. On larger screens it ends at the
+   training card’s right edge. */
 const HeroBackdrop: React.FC = () => (
     <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-[min(100vw,560px)] md:h-[min(48vw,700px)] md:max-w-[1440px]"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto max-w-[1280px] px-4 min-[390px]:px-6 lg:px-10"
     >
-        <div className="absolute inset-y-0 left-0 right-0 mx-auto max-w-[560px] md:left-auto md:mx-0 md:w-[54%] md:max-w-none">
-            <picture>
-                <source media="(min-width: 768px)" srcSet="/hero/landing-bg-desktop.webp" type="image/webp" />
-                <img
-                    src="/hero/landing-bg-mobile.webp"
-                    alt=""
-                    decoding="async"
-                    fetchPriority="high"
-                    className="h-full w-full object-cover object-bottom opacity-90 md:object-[left_top] lg:opacity-85"
-                />
-            </picture>
+        <div className="relative mx-auto h-[min(100vw,560px)] max-w-[560px] md:ml-auto md:mr-0 md:h-auto md:w-[46%] md:max-w-none md:aspect-[840/941]">
+            <img
+                src="/hero/landing-portrait.webp"
+                alt=""
+                decoding="async"
+                fetchPriority="high"
+                className="h-full w-full object-cover object-top opacity-90 lg:opacity-85"
+            />
             <div className="absolute inset-0 bg-gradient-to-b from-[#12110F]/40 via-transparent to-transparent md:bg-gradient-to-r md:from-[#12110F] md:from-0% md:via-[#12110F]/20 md:via-20% md:to-transparent md:to-45%" />
-            <div className="absolute inset-y-0 left-0 hidden w-1/5 bg-gradient-to-r from-[#12110F] to-transparent min-[561px]:block md:hidden" />
-            <div className="absolute inset-y-0 right-0 hidden w-1/4 bg-gradient-to-l from-[#12110F] to-transparent min-[561px]:block" />
+            <div className="absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-[#12110F] to-transparent md:hidden" />
+            <div className="absolute inset-y-0 right-0 w-[12%] bg-gradient-to-l from-[#12110F] to-transparent" />
             <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#12110F] via-[#12110F]/75 to-transparent md:h-1/3" />
         </div>
     </div>
