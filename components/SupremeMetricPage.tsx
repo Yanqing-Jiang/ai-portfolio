@@ -5,7 +5,8 @@ import { ProjectHelmet } from './ProjectHelmet';
 import ProjectExtras from './ProjectExtras';
 
 const SUPREME_METRIC = PROJECT_DATA.flatMap((y) => y.projects).find((p) => p.id === 'supreme-metric');
-const EMBED_SRC = '/embed/supreme-metric/index.html';
+// Bump when the embedded film changes so returning visitors bypass cached HTML.
+const EMBED_SRC = '/embed/supreme-metric/index.html?v=e5c8082';
 
 // Component: SupremeMetricPage - the canonical Supreme Metric page, mounted at
 // /supreme-metric inside the site shell (header and project menu stay on top).
