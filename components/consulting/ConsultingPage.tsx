@@ -16,74 +16,20 @@ import { configService } from '@/services/config';
 import { getAttribution } from '@/lib/attribution';
 import { CONTACT_EMAIL } from '@/lib/offers';
 
-/*
- * /consult — Phase 1 "Prices on the door" booking.
- * De-walled: no sign-in required. Visible pricing ($50/$90, kept exactly).
- * The first 30-minute call is FREE for every path. A short REQUIRED context
- * form runs before the calendar; its answers ride in `notes` and are copied
- * to both intake recipients server-side (D5). Locked visual system: charcoal /
- * bone / single vermilion accent — no blue, purple, or amber.
- */
-
-// 'fit' = free first call (30 min). '30'/'60' = paid follow-up working sessions.
-type Offering = 'fit' | '30' | '60';
-
-interface OfferingDef {
-    id: Offering;
-    label: string;
-    duration: string;
-    priceLabel: string;
-    free: boolean;
-    blurb: string;
-    features: string[];
-}
-
-const OFFERINGS: OfferingDef[] = [
-    {
-        id: 'fit',
-        label: 'First call',
-        duration: '30 min',
-        priceLabel: 'Free',
-        free: true,
-        blurb: 'A focused first conversation for any path. We clarify the outcome, current setup, and the right next step.',
-        features: ['Clarify the problem', 'Review the current setup', 'Choose the right next step'],
-    },
-    {
-        id: '30',
-        label: 'Working session',
-        duration: '30 min',
-        priceLabel: '$50',
-        free: false,
-        blurb: 'A focused 1:1 on a specific system — agent OS, memory, or a talk-to-your-data setup.',
-        features: ['Agent OS consultation', 'Short & long-term memory', 'Talk-to-your-DB setup'],
-    },
-    {
-        id: '60',
-        label: 'Strategic deep dive',
-        duration: '60 min',
-        priceLabel: '$90',
-        free: false,
-        blurb: 'A longer session for architecture, roadmap, and a review of what you already have.',
-        features: ['Full agent OS roadmap', '24/7 agent assistant build', 'Memory + code review'],
-    },
-];
-
 const FAQ = [
     {
         q: 'What happens after I book?',
-        a: "You'll receive a confirmation email with a Google Meet link and a calendar invitation. Your first 30-minute call is free; follow-up working sessions are paid at booking.",
+        a: "You'll receive a confirmation email with a Google Meet link and a calendar invitation. Your first call is free and lasts 30 minutes.",
     },
     {
         q: 'Can I reschedule or cancel?',
-        a: 'Just reply to your confirmation email. You can reschedule up to 2 hours before your session. Cancellations more than 24 hours before receive a full refund.',
+        a: 'Reply to your confirmation email to cancel or reschedule. You can reschedule up to 2 hours before your call.',
     },
     {
-        q: 'What about a full build?',
-        a: 'Builds receive a fixed proposal after scoping — no hourly meter. Start with the free 30-minute call and we size the next step from the actual problem.',
+        q: 'When will I receive a quote?',
+        a: 'If we agree on a next step during the free call, I’ll send a proposal covering the scope, deliverables, and price.',
     },
 ];
-
-const slotSessionType = (offering: Offering): '30' | '60' => (offering === '60' ? '60' : '30');
 
 // Buyer intent carried from the landing offer CTAs (?offer=...).
 const OFFER_LABELS: Record<string, string> = {
@@ -106,21 +52,7 @@ const readIntent = (): { path: string | null; offer: string | null; context: str
     return { path: p.get('path'), offer: p.get('offer'), context: p.get('context') };
 };
 
-// Every recognized landing intent starts with the same free 30-minute call.
-// Returns null when nothing was specified (generic entry).
-const intentToOffering = (path: string | null, offer: string | null): Offering | null => {
-    if (
-        offer === 'personal-agent' || offer === 'website' ||
-        offer === 'pipeline' || offer === 'delivery-team' ||
-        path === 'individual' || path === 'personal' ||
-        path === 'enterprise' || path === 'business' || path === 'training'
-    ) return 'fit';
-    return null;
-};
-
 export const ConsultingPage: React.FC = () => {
-    const [selected, setSelected] = useState<Offering | null>(null);
-
     // Required context form
     const [improve, setImprove] = useState('');
     const [today, setToday] = useState('');
@@ -135,8 +67,6 @@ export const ConsultingPage: React.FC = () => {
 
     useIsomorphicLayoutEffect(() => {
         const intent = readIntent();
-        const initialSelected = intentToOffering(intent.path, intent.offer);
-        if (initialSelected) setSelected(initialSelected);
         if (intent.path) setPathIntent(intent.path);
         if (intent.offer) setOfferIntent(intent.offer);
         if (intent.context === 'invoice-reconciliation') {
@@ -181,11 +111,10 @@ export const ConsultingPage: React.FC = () => {
         if (status === 'success' && sessionId) setConfirmationSessionId(sessionId);
     }, []);
 
-    const activeOffering = OFFERINGS.find((o) => o.id === selected) ?? null;
     const offerLabel = offerIntent ? OFFER_LABELS[offerIntent] ?? null : null;
     const { slots, loading: slotsLoading, error: slotsError, bookable } = useAvailableSlots(
         selectedDate,
-        selected ? slotSessionType(selected) : '30'
+        '30'
     );
 
     const emailValid = EMAIL_RE.test(email.trim());
@@ -201,7 +130,7 @@ export const ConsultingPage: React.FC = () => {
     // the auto-book effect, which fires without a click.
     const timeStillOffered = !!selectedTime && slots.some((s) => s.start === selectedTime);
     const canSubmit = !!(
-        selected && contextValid && timeStillOffered &&
+        contextValid && timeStillOffered &&
         bookable && !slotsLoading && !slotsError
     );
 
@@ -248,13 +177,13 @@ export const ConsultingPage: React.FC = () => {
         // Brief mode: the AI intake brief is the context; append call + company.
         if (briefNotes) {
             const extra = [
-                `Call: ${activeOffering?.label ?? selected}`,
+                'Call: Free 30-minute first call',
                 company.trim() ? `Company: ${company.trim()}` : null,
             ].filter(Boolean).join('\n');
             return `${extra}\n\n${briefNotes}`.slice(0, 1990);
         }
         const lines = [
-            `Call: ${activeOffering?.label ?? selected}`,
+            'Call: Free 30-minute first call',
             pathIntent ? `Buyer path: ${pathIntent}` : null,
             offerLabel ? `Interested in: ${offerLabel}` : (offerIntent ? `Interested in: ${offerIntent}` : null),
             company.trim() ? `Company: ${company.trim()}` : null,
@@ -266,27 +195,24 @@ export const ConsultingPage: React.FC = () => {
         return lines.join('\n').slice(0, 1990);
     };
 
-    // Chat completed: attach the reviewed brief + its signed session and preselect
-    // the universal free first call. Persistence happens at book time (once
+    // Chat completed: attach the reviewed brief and its signed session. Persistence happens at book time (once
     // name/email exist) so the stored row can carry contact + booking id.
     const handleBriefReady = (notes: string, _recommendedNextStep: string, brief: Brief, session: string | null) => {
         setBriefNotes(notes);
         setBriefObj(brief);
         setBriefSession(session);
-        setSelected('fit');
         setUseChat(false);
     };
 
     // A2UI calendar handoff: every intake path is a free 30-minute first call.
     // Attach the brief and flow the picked slot into the normal confirm step.
     const handleCalendarPick = ({ date, time, notes, brief, session }: {
-        date: string; time: string; sessionType: 'fit' | '30' | '60';
+        date: string; time: string; sessionType: 'fit';
         notes: string; brief: Brief; session: string | null;
     }) => {
         setBriefNotes(notes);
         setBriefObj(brief);
         setBriefSession(session);
-        setSelected('fit');
         setSelectedDate(date);
         setSelectedTime(time);
         setUseChat(false);
@@ -327,7 +253,7 @@ export const ConsultingPage: React.FC = () => {
                     brief: briefObj,
                     name: name.trim() || null,
                     email: email.trim() || null,
-                    recommended_next_step: selected === 'fit' || selected === '30' || selected === '60' ? selected : null,
+                    recommended_next_step: 'fit',
                     booking_id: bookingId || null,
                     ...getAttribution(),
                 }),
@@ -341,7 +267,7 @@ export const ConsultingPage: React.FC = () => {
     };
 
     const handleBook = async () => {
-        if (!canSubmit || !selected || !selectedTime) return;
+        if (!canSubmit || !selectedTime) return;
         setIsSubmitting(true);
         setError(null);
         try {
@@ -351,39 +277,23 @@ export const ConsultingPage: React.FC = () => {
             // reference it and the stored row carries contact info.
             const intakeBriefId = await persistBrief(backendUrl);
 
-            if (selected === 'fit') {
-                // Free first call — direct booking, no payment.
-                const res = await fetch(`${backendUrl}/api/booking/free`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId, ...getAttribution() }),
-                });
-                if (!res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    throw new Error(data.detail || `Booking failed (${res.status})`);
-                }
-                const data = await res.json();
-                setFreeConfirmed({
-                    slot: selectedTime,
-                    meetLink: data.meet_link,
-                    // Older responses have no notification_status; absent means
-                    // "unknown", which we treat as sent rather than alarming.
-                    emailSent: data.notification_status?.requestor_email !== 'failed',
-                });
-            } else {
-                // Paid working session — Stripe checkout (guest, no sign-in).
-                const res = await fetch(`${backendUrl}/api/booking/checkout`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ session_type: selected, slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId, ...getAttribution() }),
-                });
-                if (!res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    throw new Error(data.detail || `Booking failed (${res.status})`);
-                }
-                const { url } = await res.json();
-                if (url) window.location.href = url;
+            const res = await fetch(`${backendUrl}/api/booking/free`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ slot_start: selectedTime, name, email, notes, intake_brief_id: intakeBriefId, ...getAttribution() }),
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.detail || `Booking failed (${res.status})`);
             }
+            const data = await res.json();
+            setFreeConfirmed({
+                slot: selectedTime,
+                meetLink: data.meet_link,
+                // Older responses have no notification_status; absent means
+                // "unknown", which we treat as sent rather than alarming.
+                emailSent: data.notification_status?.requestor_email !== 'failed',
+            });
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Booking failed. Please try again.');
         } finally {
@@ -439,10 +349,10 @@ export const ConsultingPage: React.FC = () => {
             {/* Hero */}
             <section className="mx-auto max-w-[1080px] px-6 pt-16 pb-10 sm:pt-24">
                 <h1 className="font-black tracking-[-0.045em] text-[#F1EADF]" style={{ fontSize: 'clamp(40px, 8vw, 84px)' }}>
-                    Book the right conversation<span className="text-[#F04A32]">.</span>
+                    Book a free 30-minute call<span className="text-[#F04A32]">.</span>
                 </h1>
                 <p className="mt-6 max-w-[54ch] text-[18px] leading-[1.5] text-[#A8A096]">
-                    Answer 2 quick questions to book time with me — my intake agent handles the booking.
+                    Tell me what you want to improve and how it works today. On the call, we’ll review the problem and decide on a next step. I’ll send a proposal and quote after the call if we find a fit.
                 </p>
                 <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.6] text-[#A8A096]">
                     Prefer email? Write to{' '}
@@ -471,79 +381,36 @@ export const ConsultingPage: React.FC = () => {
                         path={chatPath}
                         onComplete={handleBriefReady}
                         onFallback={handleChatFallback}
-                        onPathSelect={(p) => { setPathIntent(p); setSelected('fit'); setSelectedTime(null); setFreeConfirmed(null); }}
+                        onPathSelect={setPathIntent}
                         onCalendarPick={handleCalendarPick}
                         onContact={handleContact}
                     />
                     <p className="mt-6 text-[14px] text-[#A8A096]">
-                        <button onClick={() => { setSelected(selected ?? 'fit'); setUseChat(false); }} className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4">
+                        <button onClick={() => setUseChat(false)} className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4">
                             Rather not chat? Use the quick form →
                         </button>
                     </p>
                 </section>
             )}
 
-            {/* Offering cards */}
-            {!showChat && (
-            <section className="mx-auto max-w-[1080px] px-6 pb-4">
-                {fallbackNotice && (
-                    <p className="mb-6 inline-block rounded-[4px] border border-[#37332E] bg-[#191816] px-4 py-2 text-[13px] text-[#A8A096]">
-                        The intake agent is temporarily unavailable — use the quick form below. Anything you already told the agent is carried over.
-                    </p>
-                )}
-                {briefNotes && (
-                    <p className="mb-6 inline-block rounded-[4px] border border-[#F04A32]/40 bg-[#191816] px-4 py-2 text-[13px] text-[#F1EADF]">
-                        ✓ Your brief is ready and will be attached to the booking. Choose a call and time below.
-                    </p>
-                )}
-                {!briefNotes && offerLabel && (
-                    <p className="mb-6 inline-block rounded-[4px] border border-[#37332E] bg-[#191816] px-4 py-2 text-[13px] text-[#A8A096]">
-                        You're here about <span className="font-semibold text-[#F1EADF]">{offerLabel}</span>. Pick a call below — I'll have the context.
-                    </p>
-                )}
-                <div className="grid gap-5 sm:grid-cols-3">
-                    {OFFERINGS.map((o) => {
-                        const active = selected === o.id;
-                        return (
-                            <button
-                                key={o.id}
-                                onClick={() => {
-                                    setSelected(o.id);
-                                    setSelectedTime(null);
-                                    setFreeConfirmed(null);
-                                }}
-                                className={`text-left rounded-[6px] border p-6 transition-colors ${
-                                    active
-                                        ? 'border-[#F04A32] bg-[#191816]'
-                                        : 'border-[#37332E] bg-[#191816]/40 hover:border-[#A8A096]/50'
-                                }`}
-                            >
-                                <div className="flex items-baseline justify-between">
-                                    <p className="text-[12px] uppercase tracking-[0.2em] text-[#A8A096]">{o.duration}</p>
-                                    {active && <CheckCircle2 className="h-5 w-5 text-[#F04A32]" />}
-                                </div>
-                                <h3 className="mt-3 text-[20px] font-bold text-[#F1EADF]">{o.label}</h3>
-                                <p className="mt-2 text-[28px] font-black tracking-[-0.02em] text-[#F1EADF]">
-                                    {o.priceLabel}
-                                    {!o.free && <span className="ml-1 text-[13px] font-normal text-[#A8A096]">USD</span>}
-                                </p>
-                                <p className="mt-3 text-[14px] leading-[1.5] text-[#A8A096]">{o.blurb}</p>
-                                <ul className="mt-4 space-y-1.5">
-                                    {o.features.map((f) => (
-                                        <li key={f} className="text-[13px] text-[#A8A096]">— {f}</li>
-                                    ))}
-                                </ul>
-                            </button>
-                        );
-                    })}
-                </div>
-                <p className="mt-5 text-[14px] text-[#A8A096]">Builds receive a fixed proposal after scoping.</p>
-            </section>
+            {!showChat && !freeConfirmed && (
+                <section className="mx-auto max-w-[1080px] px-6">
+                    {fallbackNotice && (
+                        <p className="mb-4 rounded-[4px] border border-[#37332E] bg-[#191816] px-4 py-2 text-[13px] text-[#A8A096]">
+                            The intake agent is temporarily unavailable. Use the quick form below. Your existing answers are carried over.
+                        </p>
+                    )}
+                    {!briefNotes && offerLabel && (
+                        <p className="rounded-[4px] border border-[#37332E] bg-[#191816] px-4 py-2 text-[13px] text-[#A8A096]">
+                            You’re here about <span className="font-semibold text-[#F1EADF]">{offerLabel}</span>.
+                        </p>
+                    )}
+                </section>
             )}
 
             {/* Context form + scheduling */}
             <AnimatePresence>
-                {activeOffering && !freeConfirmed && !showChat && (
+                {!freeConfirmed && !showChat && (
                     <motion.section
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -687,17 +554,8 @@ export const ConsultingPage: React.FC = () => {
                                         <span className="flex items-center justify-center gap-2">
                                             <Loader2 className="h-5 w-5 animate-spin" /> Processing…
                                         </span>
-                                    ) : selected === 'fit' ? (
-                                        'Book the free 30-min call'
-                                    ) : (
-                                        `Confirm & pay ${activeOffering?.priceLabel}`
-                                    )}
+                                    ) : 'Book the free 30-min call'}
                                 </button>
-                                <p className="text-center text-[12px] text-[#A8A096]">
-                                    {selected === 'fit'
-                                        ? 'Free — no payment required.'
-                                        : 'Guest checkout · secured by Stripe. Reschedule up to 2h before; full refund >24h out.'}
-                                </p>
                             </div>
                         </div>
                     </motion.section>

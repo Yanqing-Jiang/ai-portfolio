@@ -29,7 +29,7 @@ export interface Brief {
 }
 
 // --- Generative UI (A2UI) component contract — mirrors the server whitelist ---
-export type SessionType = 'fit' | '30' | '60';
+export type SessionType = 'fit';
 export interface UIChoiceOption { value: string; label: string }
 export type UIComponent =
     | { kind: 'choice'; id: string; label: string; options: UIChoiceOption[]; multi: boolean }
@@ -42,7 +42,7 @@ interface TurnResult {
     brief: Brief;
     quick_replies: string[];
     complete: boolean;
-    recommended_next_step: string; // 'fit' | '30' | '60' | ''
+    recommended_next_step: string; // 'fit' or ''
     ui: UIComponent[];
     session?: string;
     capped?: boolean;
@@ -94,6 +94,7 @@ const FIRST_TURN: Record<Path, { question: string; ui: UIComponent[] }> = {
                 { value: 'documents', label: 'Get my team off paperwork' },
                 { value: 'research', label: 'Answers, not another dashboard' },
                 { value: 'same-numbers', label: 'Every team sees the same numbers' },
+                { value: 'profitability', label: 'Understand why margins are falling' },
                 { value: 'support-ops', label: 'Customers answered faster' },
             ],
         }],
@@ -220,7 +221,7 @@ const coerceUI = (raw: unknown): UIComponent[] => {
             if (c.session_type !== 'fit' && c.session_type !== '30' && c.session_type !== '60') {
                 throw new Error('intake: malformed calendar component');
             }
-            out.push({ kind: 'calendar', session_type: c.session_type });
+            out.push({ kind: 'calendar', session_type: 'fit' });
         } else if (kind === 'contact') {
             out.push({ kind: 'contact' });
         } else {
@@ -337,11 +338,10 @@ export const InChatCalendar: React.FC<{
     disabled?: boolean;
     onPick: (date: string, time: string) => void;
     onClearPick: () => void;
-}> = ({ sessionType, disabled, onPick, onClearPick }) => {
+}> = ({ disabled, onPick, onClearPick }) => {
     const [date, setDate] = useState<string | null>(null);
     const [picked, setPicked] = useState<string | null>(null);
-    const slotType: '30' | '60' = sessionType === '60' ? '60' : '30';
-    const { slots, loading, error, bookable } = useAvailableSlots(date, slotType);
+    const { slots, loading, error, bookable } = useAvailableSlots(date, '30');
 
     // A pick only stands while the latest response still offers it. Otherwise
     // changing the date left the parent holding the old slot: no time appeared
@@ -689,6 +689,7 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
     const clearCalendarPick = useCallback(() => setPendingCalendarPick(null), []);
 
     const count = briefCount(brief);
+    const showBrief = count > 0 || complete;
     // The completing turn carries the calendar, so booking finishes inside the
     // chat; the full booking page becomes the secondary route, not the next step.
     const bookingInChat = !!display[display.length - 1]?.ui?.some((c) => c.kind === 'calendar');
@@ -802,9 +803,7 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
                                     className="mt-1 inline-flex min-h-[40px] items-center rounded-[4px] bg-[#F04A32] px-4 text-[13px] font-semibold text-[#12110F] transition-colors hover:bg-[#D63B27] disabled:opacity-40">
                                     {/* This click books — the page confirms it on
                                         handoff, so the label must say so. */}
-                                    {pendingCalendarPick.sessionType === 'fit'
-                                        ? 'Book the free 30-min call'
-                                        : 'Continue to booking'}
+                                    Book the free 30-min call
                                 </button>
                             )}
                         </div>
@@ -873,7 +872,7 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
     );
 
     return (
-        <div className="grid gap-8 lg:grid-cols-[7fr_5fr]">
+        <div className={showBrief ? "grid gap-8 lg:grid-cols-[7fr_5fr]" : "mx-auto max-w-[760px]"}>
             {/* Conversation */}
             <div className="flex min-h-[520px] flex-col rounded-[6px] border border-[#37332E] bg-[#191816]/40">
                 <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto p-5" style={{ maxHeight: 560 }}>
@@ -935,7 +934,7 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
                             </>
                         ) : (
                             <>
-                                <p className="text-[14px] text-[#A8A096]">Your project brief is ready. Correct anything I misread on the right, then book.</p>
+                                <p className="text-[14px] text-[#A8A096]">Review your project brief, then pick a time for the free call.</p>
                                 <button
                                     onClick={finishWithBrief}
                                     className="mt-3 inline-flex min-h-[48px] items-center gap-2 rounded-[4px] bg-[#F04A32] px-6 text-[15px] font-semibold text-[#12110F] transition-colors hover:bg-[#D63B27]"
@@ -970,33 +969,37 @@ export const IntakeChat: React.FC<IntakeChatProps> = ({
                 )}
             </div>
 
-            {/* Live editable brief pane — sticky on desktop */}
-            <div className="hidden lg:block">
-                <div className="sticky top-24 rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5">{BriefPane}</div>
-            </div>
-
-            {/* Mobile brief bottom-sheet */}
-            <button
-                onClick={() => setBriefOpen(true)}
-                className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full border border-[#37332E] bg-[#191816] px-5 py-3 text-[14px] font-semibold text-[#F1EADF] shadow-lg lg:hidden"
-            >
-                View brief · {count} {count === 1 ? 'item' : 'items'}
-            </button>
-            {briefOpen && (
-                <div
-                    className="fixed inset-0 z-50 flex items-end bg-black/50 lg:hidden"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label="Your project brief"
-                    onClick={() => setBriefOpen(false)}
-                >
-                    <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-[12px] border-t border-[#37332E] bg-[#12110F] p-6" onClick={(e) => e.stopPropagation()}>
-                        <div className="mb-4 flex justify-end">
-                            <button onClick={() => setBriefOpen(false)} autoFocus className="text-[14px] font-semibold text-[#A8A096]">Close</button>
-                        </div>
-                        {BriefPane}
+            {showBrief && (
+                <>
+                    {/* Live editable brief pane — sticky on desktop */}
+                    <div className="hidden lg:block">
+                        <div className="sticky top-24 rounded-[6px] border border-[#37332E] bg-[#191816]/40 p-5">{BriefPane}</div>
                     </div>
-                </div>
+
+                    {/* Mobile brief bottom-sheet */}
+                    <button
+                        onClick={() => setBriefOpen(true)}
+                        className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full border border-[#37332E] bg-[#191816] px-5 py-3 text-[14px] font-semibold text-[#F1EADF] shadow-lg lg:hidden"
+                    >
+                        View brief · {count} {count === 1 ? 'item' : 'items'}
+                    </button>
+                    {briefOpen && (
+                        <div
+                            className="fixed inset-0 z-50 flex items-end bg-black/50 lg:hidden"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Your project brief"
+                            onClick={() => setBriefOpen(false)}
+                        >
+                            <div className="max-h-[80vh] w-full overflow-y-auto rounded-t-[12px] border-t border-[#37332E] bg-[#12110F] p-6" onClick={(e) => e.stopPropagation()}>
+                                <div className="mb-4 flex justify-end">
+                                    <button onClick={() => setBriefOpen(false)} autoFocus className="text-[14px] font-semibold text-[#A8A096]">Close</button>
+                                </div>
+                                {BriefPane}
+                            </div>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

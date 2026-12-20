@@ -1,3 +1,4 @@
+import BusinessShowcase from './landing/BusinessShowcase';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 // @ts-ignore
@@ -251,7 +252,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
 
                     {/* Quick actions ahead of long offers — directly in first phone screen */}
                     <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 sm:gap-4">
-                        <PrimaryCTA to="/consult">Start a booking</PrimaryCTA>
+                        <PrimaryCTA to="/consult">Book a free 30-minute call</PrimaryCTA>
                         <a
                             href="#work"
                             className="inline-flex min-h-[44px] items-center justify-center rounded-[4px] border border-[#37332E] bg-[#191816] px-5 py-2.5 text-[15px] font-semibold text-[#F1EADF] transition-colors duration-200 hover:border-[#A8A096] hover:bg-[#191816]/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32]"
@@ -267,7 +268,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 {
                                     offer: 'enterprise' as const,
                                     t: 'Enterprise workflow',
-                                    d: 'Cut 90% of the work time with an AI agent workflow — from the database to the delivered PowerPoint or dashboard.',
+                                    d: 'Find where margins are slipping, automate recurring reports and flag costly errors early.',
                                     to: '/consult?path=enterprise',
                                 },
                                 {
@@ -278,7 +279,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 },
                                 {
                                     offer: 'training' as const,
-                                    t: 'Hands on training',
+                                    t: 'Hands-on training',
                                     d: 'Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes.',
                                     to: '/consult?path=training',
                                 },
@@ -292,6 +293,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                 </div>
 
                 {/* ── Section 2 — The Work (vertical staggered rows) ──── */}
+                <BusinessShowcase />
                 <WorkCarousel displayYears={displayYears} onSelect={onSelectProject} />
 
                 {/* ── Section 2b — Pre-AI projects ────────────────────── */}
@@ -367,7 +369,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 <div className="flex flex-col">
                                     <Link to="/consult?path=enterprise" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Enterprise workflow</Link>
                                     <Link to="/consult?path=individual" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Personal Agent OS</Link>
-                                    <Link to="/consult?path=training" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Hands on training</Link>
+                                    <Link to="/consult?path=training" className="inline-flex min-h-[44px] items-center text-[15px] text-[#A8A096] transition-colors hover:text-[#F1EADF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] rounded-[2px]">Hands-on training</Link>
                                 </div>
                             </div>
                             <div className="space-y-2">

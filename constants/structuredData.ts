@@ -199,7 +199,7 @@ export const buildPersonSchema = () => ({
   name: sanitizeText(LANDING_SEO.author),
   jobTitle: 'AI Agent System Builder',
   description:
-    'AI Agent System Builder. Builds enterprise agent workflows that cut up to 90% of the work time from database to delivered dashboard or deck, personal agent systems with durable memory, and hands-on training on the agentic stack (Claude Code, Codex, Copilot). Covers the full AI service stack on Azure, GCP and AWS. Senior Advanced Analytics Manager at P&G.',
+    'AI Agent System Builder. Builds enterprise agent workflows for margin analysis and automated reporting, personal agent systems with durable memory, and hands-on training on the agentic stack (Claude Code, Codex, Copilot). Covers the full AI service stack on Azure, GCP and AWS. Senior Advanced Analytics Manager at P&G.',
   url: `${SITE_BASE_URL}/`,
   image: DEFAULT_OG_IMAGE,
   sameAs: DEFAULT_SAME_AS,

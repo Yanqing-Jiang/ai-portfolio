@@ -470,36 +470,26 @@ def test_a_failed_hold_promotion_is_not_reported_as_confirmed(monkeypatch, slot)
     assert removed == ["evt_ghost"]
 
 
-def test_paid_checkout_refuses_without_a_database_in_production(monkeypatch):
-    """It used to fall through and take a PAYMENT for a slot nothing was holding."""
-    async def no_pool():
-        return None
+def test_public_paid_checkout_has_been_retired(monkeypatch, slot):
+    def unexpected_checkout(**_kw):
+        pytest.fail("Public paid booking must never create a Stripe session.")
 
-    async def no_slot_check(_slot_start, _session_type="30"):
-        return None
+    class CheckoutSession:
+        create = staticmethod(unexpected_checkout)
 
-    monkeypatch.setenv("ENVIRONMENT", "production")
-    monkeypatch.setattr(main, "_get_booking_pool", no_pool)
-    monkeypatch.setattr(main, "_assert_slot_offered", no_slot_check)
-    monkeypatch.setattr(main, "STRIPE_SECRET_KEY", "sk_test_x")
-    monkeypatch.setattr(main, "BOOKING_PRICE_MAP", {"30": "price_x", "60": "price_y"})
+    class Checkout:
+        Session = CheckoutSession
 
-    class _Boom:
-        class checkout:
-            class Session:
-                @staticmethod
-                def create(**_kw):
-                    raise AssertionError("Stripe must not be called without a hold")
+    class Stripe:
+        checkout = Checkout
 
-    monkeypatch.setattr(main, "stripe", _Boom)
+    monkeypatch.setattr(main, "stripe", Stripe)
 
-    future = (datetime.now(timezone.utc) + timedelta(days=3)).replace(microsecond=0)
     with TestClient(main.app) as client:
-        res = client.post("/api/booking/checkout", json={
-            "session_type": "30", "slot_start": future.isoformat(),
-            "name": "T", "email": "t@example.com",
-            "success_url": "https://x/s", "cancel_url": "https://x/c",
-        })
-
-    assert res.status_code == 503
-    assert "unavailable" in res.json()["detail"].lower()
+        for duration in ("30", "60"):
+            res = client.post("/api/booking/checkout", json={
+                "session_type": duration, "slot_start": slot,
+                "name": "T", "email": "t@example.com",
+            })
+            assert res.status_code == 410
+            assert "free 30-minute call" in res.json()["detail"]

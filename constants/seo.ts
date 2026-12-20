@@ -102,7 +102,7 @@ export const LANDING_SERVICE_SUMMARY = [
   {
     name: 'Enterprise workflow',
     description:
-      'Cut up to 90% of the work time out of an operating process with an AI agent workflow - from the database through to the delivered PowerPoint or dashboard. Every build starts from a baseline (hours, cost, cycle time, error rate) and ships with telemetry around the result.',
+      'Find where margins are slipping, automate recurring reports and flag costly errors early. Every build starts from a baseline (hours, cost, cycle time, error rate) and ships with telemetry around the result.',
     serviceType: 'AI Workflow Automation',
     keywords: ['Agentic Pipelines', 'Workflow Automation', 'Reporting Automation', 'Telemetry', 'Function Calling'],
     areaServed: 'Global',
@@ -126,7 +126,7 @@ export const LANDING_SERVICE_SUMMARY = [
   {
     name: 'Free 30-minute intro call',
     description:
-      'A free first call to scope the work: what should change, what happens today, and whether an agent system is the right answer. Booked directly at /consult - no sign-in, no payment.',
+      'A free first call to scope the work: what should change, what happens today, and whether an agent system is the right answer. Booked directly at /consult - no sign-in, no payment. Quotes follow the call.',
     serviceType: 'Consultation',
     keywords: ['Free Consultation', 'AI Scoping Call', 'Discovery Call'],
     areaServed: 'Global',
@@ -138,7 +138,7 @@ export const LANDING_SERVICE_SUMMARY = [
 export const LANDING_SEO = {
   title: 'AI Agent System Builder · Book with me | Yanqing Jiang',
   description:
-    'AI agent system builder. Cut up to 90% of the work time in an enterprise workflow, build a personal agent OS, or train your team. Free 30-minute call.',
+    'I build AI systems for margin analysis, reporting and personal workflows, and train teams to use them. Free 30-minute call.',
   // Social share framing (overrides title/description for og: and twitter:).
   ogTitle: 'What It Takes to Make Agents Work in Production',
   ogDescription:

@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex, indexifembedded">
 <link rel="canonical" href="https://yanqing.app/supreme-metric">
 <title>Supreme Metric</title>
-<meta name="description" content="Content management for AI-native companies, with a standard and an owner behind every AI answer.">
+<meta name="description" content="Content management for AI-native companies, with a standard and an owner behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@700&family=Manrope:wght@600;800&display=swap">
 <style>
 :root{
   --white:#fff;--gray:#f5f5f7;--black:#000;
@@ -115,6 +117,76 @@ a:hover{text-decoration:underline}
   [data-reveal]{opacity:1;transform:none;transition:none}
   .wordmark{animation:none}
 }
+#margin{background:#07090d;color:#f2efe8;min-height:100svh;display:grid;place-items:center;padding:12px;font:600 15px Manrope,system-ui,sans-serif}
+.mg{background:radial-gradient(ellipse at 50% 33%,#19222c,transparent 62%),#0e1218;border:1px solid #222834;border-radius:16px;width:min(1180px,100%);padding:clamp(16px,3vh,30px) clamp(14px,4vw,48px);text-align:center;overflow:hidden}
+
+.mg{max-width:1050px;--red:#ff9178;--mint:#7de0c8}
+
+.mg{position:relative}
+#mg-replay{position:absolute;left:18px;bottom:16px;z-index:9;border:1px solid #222834;background:rgba(0,0,0,.35);color:#a8a59c;padding:6px 12px;border-radius:99px;font:800 12px Manrope,system-ui,sans-serif;cursor:pointer}
+#mg-replay:focus-visible{outline-color:var(--mint)}
+.mg h2{font:italic 400 clamp(26px,3.4vw,46px)/1.05 "Instrument Serif",Georgia,serif;text-wrap:balance;margin:7px auto 12px}
+.mg h2{display:flex;align-items:baseline;justify-content:center;gap:clamp(12px,3vw,40px);font-size:clamp(25px,3.8vw,46px);line-height:1.12}
+.mg h2 span{color:var(--mint);white-space:nowrap}
+.mg h2 span+span{color:var(--loss)}
+.tree{max-width:790px;margin:auto}
+.branch{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.branch.two{grid-template-columns:1fr 1fr}
+.node{width:94%;max-width:260px;justify-self:center;background:#141a22;color:#b8c1ce;font-size:clamp(12px,1.25vw,16px);border-radius:10px;border:1px solid #303948;padding:6px 2px;display:grid;align-content:center;line-height:1.35}
+.node b{display:block;color:#eee;font:700 clamp(16px,1.5vw,21px)/1.3 "Space Mono",monospace;letter-spacing:-.05em}
+.node small{font-size:clamp(10px,1vw,13px)}
+.node.hit{background:#2b1d1b;border-color:var(--red);color:var(--red);box-shadow:0 0 22px #ff785c14}
+.node.hit b{color:inherit}.node:not(.hit) b{color:#c8ced6}.two small{line-height:1.4}
+.tree svg{display:block;width:100%;height:clamp(18px,2.8vh,32px);fill:none;stroke:#56677b;stroke-width:1.65}
+.tree .focus{stroke:var(--red);stroke-width:2.5}
+.tree .pulse{stroke:#ffe1c9;stroke-width:4;stroke-linecap:round;stroke-dasharray:.06 1;opacity:0}
+.verdict{grid-column:2;margin:12px auto 0;color:var(--mint);font:italic 400 34px/1.15 "Instrument Serif",serif;white-space:nowrap}
+#margin{--loss:#ff636a;--gain:#81e5ac}
+#margin .hit b,#margin .loss{color:var(--loss)}
+#margin .gain{color:var(--gain)}
+#margin .prior{color:var(--gain)}
+#margin .change-arrow{color:#e4dcd4}
+
+.action-owner{grid-column:2;position:relative;justify-self:center;width:122px;height:134px;margin-top:8px}
+.action-owner .fig{position:absolute;width:122px;height:172px;--c:#7de0c8}
+.action-owner .fig .torso{position:absolute;top:90px;left:50%;transform:translateX(-50%);width:38px;height:44px;background:var(--c);filter:brightness(.55);border-radius:12px}
+.action-owner .fig .legs{position:absolute;top:130px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.action-owner .fig .legs span{display:block;width:9px;height:30px;background:var(--c);filter:brightness(.4);border-radius:4px;transform-origin:50% 4px}
+.action-owner .fig .head{position:absolute;left:50%;top:0;width:122px;height:92px;background:var(--c);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:translateX(-50%);transform-origin:50% 108%;box-shadow:0 6px 18px rgba(0,0,0,.45);z-index:2}
+@keyframes bobble{0%,100%{transform:translateX(-50%) rotate(-3.5deg)}50%{transform:translateX(-50%) rotate(3.5deg)}}
+.action-owner .fig .nm{font:800 18px Manrope,system-ui;letter-spacing:.03em;color:#0B0D11;text-align:center;line-height:1.08;padding:0 10px}
+.action-owner .fig .face{display:flex;align-items:center;gap:9px}
+.action-owner .fig .face i{width:7px;height:7px;border-radius:50%;background:#0B0D11}
+
+.action-owner .fig{transform:scale(.82);transform-origin:top center}
+@media(max-width:700px),(max-height:760px){
+ .action-owner{height:113px}
+ .action-owner .fig{transform:scale(.7)}
+ #margin .verdict{font-size:clamp(21px,6.3vw,30px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mg.run .action-owner .head{animation:bobble 1.5s ease-in-out 16.6s 3}
+}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes spark{0%{stroke-dashoffset:.06;opacity:0}18%,80%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(-12px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes selectNode{0%{color:#b8c1ce;background:#141a22;border-color:#303948;box-shadow:none}55%{transform:scale(1.045);box-shadow:0 0 35px #ff785c55}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:no-preference){
+ .mg.run .action-owner{animation:arrive .8s ease 16.6s both}
+
+ .mg.wait .tree,.mg.wait h2{opacity:0}
+ .mg.run h2>*,.mg.run .verdict,.mg.run .node{animation:arrive .85s ease-out var(--at,0s) both}
+ .mg.run .node.hit{animation:arrive .85s ease-out var(--at) backwards,selectNode 1.05s ease-in-out calc(var(--at) + 1s) backwards}
+ .mg.run .tree path:not(.pulse){stroke-dasharray:1;animation:trace 1.05s ease-in-out var(--draw) both}
+ .mg.run .pulse{animation:spark 1.2s ease-in-out var(--draw) both}
+}
+@media(max-width:700px){
+ #margin{padding:6px}.mg{padding:12px 6px}
+ .mg h2{font-size:clamp(17px,5.45vw,34px);margin:10px auto;gap:2.6vw}
+ .node{font-size:clamp(10px,3vw,14px);padding:7px 1px}.node b{font-size:clamp(13px,3.65vw,18px)}.node small{font-size:clamp(9px,2.55vw,12px)}
+ .tree svg{height:26px}.two .node small{font-size:clamp(11px,3vw,13px)}.branch[aria-label="Media funnel"] .node{line-height:1.18;text-wrap:balance}.hero-links{flex-wrap:wrap}
+}
+@media(max-height:740px){.mg{padding-block:9px}.tree svg{height:19px}.mg h2{font-size:min(5.45vw,4.6vh,35px)}.node{padding-block:4px}.verdict{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -123,11 +195,11 @@ a:hover{text-decoration:underline}
 <!-- ================= HERO ================= -->
 <section class="hero" id="overview">
   <span class="wordmark" data-reveal>Supreme Metric</span>
-  <h1 class="h1 grad" data-reveal="scale" style="--d:.08s">The Standard<br class="d"> before AI answer.</h1>
+  <h1 class="h1 grad" data-reveal="scale" style="--d:.08s">The standard<br class="d"> before AI answer.</h1>
   <p class="lede" data-reveal style="--d:.2s">Content management for AI-native companies,<br class="d"> with a standard and an owner behind it.</p>
   <div class="hero-links" data-reveal style="--d:.3s">
     <a class="more" href="#question">How it works</a>
-    <a class="more" href="https://github.com/Yanqing-Jiang/supreme-metric" target="_blank" rel="noopener">See the repo</a>
+    <a class="more" href="#margin">Margin review Example</a>
   </div>
 </section>
 
@@ -142,46 +214,88 @@ a:hover{text-decoration:underline}
   </div>
 </section>
 
-<!-- ================= THE ANSWER ================= -->
-<section class="chapter dark fill" id="answer">
-  <div class="wide">
-    <div class="chapter-head">
-      <h2 class="h2" data-reveal>Manage business questions with ease.</h2>
+<section id="margin" aria-labelledby="margin-title">
+ <div class="mg">
+  <button id="mg-replay">↻ Replay</button>
+  <h2 id="margin-title" aria-label="Why did profit fall by $8,000 when sales rose by $100,000?">
+    <span>Sales ↑ $100K</span><span style="--at:.55s">Profit ↓ $8K</span><em style="--at:1.1s">Why?</em>
+  </h2>
+  <div class="tree">
+   <svg aria-hidden="true" viewBox="0 0 600 36" preserveAspectRatio="none" style="--draw:1.6s">
+    <path pathLength="1" d="M300 0V12Q300 18 294 18H106Q100 18 100 24V36 M300 0V12Q300 18 306 18H494Q500 18 500 24V36"/>
+    <path class="focus" pathLength="1" d="M300 0V36"/>
+    <path class="pulse" pathLength="1" d="M300 0V36"/>
+   </svg>
+   <div class="branch" role="group" aria-label="Brand margin" style="--at:2.6s">
+    <div class="node">Brand A Profit %<b class="gain">22%</b></div>
+    <div class="node hit">Brand X Profit %<b><span class="prior">22%</span> <span class="change-arrow">→</span> 15%</b><small>20 SKUs</small></div>
+    <div class="node">Brand B Profit %<b class="gain">22%</b></div>
+   </div>
+   <svg aria-hidden="true" viewBox="0 0 600 36" preserveAspectRatio="none" style="--draw:5.0s">
+    <path pathLength="1" d="M300 0V36 M300 0V12Q300 18 306 18H494Q500 18 500 24V36"/>
+    <path class="focus" pathLength="1" d="M300 0V12Q300 18 294 18H106Q100 18 100 24V36"/>
+    <path class="pulse" pathLength="1" d="M300 0V12Q300 18 294 18H106Q100 18 100 24V36"/>
+   </svg>
+   <div class="branch" role="group" aria-label="Cost change" style="--at:6.0s">
+    <div class="node hit">Paid media<b>+33.3%</b></div>
+    <div class="node">Product cost<b>Flat</b></div>
+    <div class="node">Fulfillment<b>Flat</b></div>
+   </div>
+   <svg aria-hidden="true" viewBox="0 0 600 36" preserveAspectRatio="none" style="--draw:8.4s">
+    <path pathLength="1" d="M100 0V36 M100 0V12Q100 18 106 18H494Q500 18 500 24V36"/>
+    <path class="focus" pathLength="1" d="M100 0V12Q100 18 106 18H294Q300 18 300 24V36"/>
+    <path class="pulse" pathLength="1" d="M100 0V12Q100 18 106 18H294Q300 18 300 24V36"/>
+   </svg>
+   <div class="branch" role="group" aria-label="Media funnel" style="--at:9.4s">
+    <div class="node">Upper funnel budget<b>Flat</b><small>Google · Facebook</small></div>
+    <div class="node hit">Lower funnel budget<b>+120%</b><small>Keyword bids</small></div>
+    <div class="node">Middle funnel budget<b>Flat</b><small>Amazon DSP</small></div>
+   </div>
+   <svg aria-hidden="true" viewBox="0 0 600 36" preserveAspectRatio="none" style="--draw:11.8s">
+    <path pathLength="1" d="M300 0V12Q300 18 294 18H156Q150 18 150 24V36"/>
+    <path class="focus" pathLength="1" d="M300 0V12Q300 18 306 18H444Q450 18 450 24V36"/>
+    <path class="pulse" pathLength="1" d="M300 0V12Q300 18 306 18H444Q450 18 450 24V36"/>
+   </svg>
+   <div class="branch two" role="group" aria-label="Keywords" style="--at:12.8s">
+    <div class="node">Branded<b>$15K</b><small>8% conversion<br>640 new customers</small></div>
+    <div class="node hit">Generic<b>$40K (+300%)</b><small>0.5% conversion<br>5 new customers</small></div>
+    <p class="verdict" style="--at:15.4s">Who to contact?</p>
+    <div class="action-owner" role="img" aria-label="Action owner: Campaign Manager">
+     <div class="fig"><div class="torso"></div><div class="legs"><span></span><span></span></div>
+      <div class="head"><strong class="nm">Campaign Manager</strong><div class="face"><i></i><i></i></div></div>
+     </div>
     </div>
-    <div class="stage-frame" data-reveal="scale" style="--d:.1s">
-      <div class="iframe-scaler" data-height="700" data-reserve="300">
-        <iframe data-file="metric-film.html" title="Three steps" loading="lazy"></iframe>
-      </div>
-    </div>
+   </div>
   </div>
+ </div>
 </section>
 
 <!-- ================= THE RULES ================= -->
 <section class="chapter" id="rules">
   <div class="wide">
     <div class="chapter-head">
-      <h2 class="h2" data-reveal>Three rules, enforced<br class="d"> before anything ships.</h2>
+      <h2 class="h2" data-reveal>Three rules for every decision.</h2>
     </div>
     <div class="rules">
       <div class="rule-list">
         <div class="rule" data-reveal style="--d:0s">
           <div class="n">RULE 01</div>
-          <div><div class="t">Every question has <em>one standard</em> to answer it.</div><div class="s">Sub-questions bring their own metrics. All of them answer under the same standard.</div></div>
+          <div><div class="t">Define <em>one outcome.</em></div><div class="s">Finance measures profit margin after ad spend.</div></div>
         </div>
         <div class="rule" data-reveal style="--d:.08s">
           <div class="n">RULE 02</div>
-          <div><div class="t">Every answer goes through <em>one process</em>.</div><div class="s">A metric is reviewed against the standard before it can answer anything.</div></div>
+          <div><div class="t">Trace <em>the change.</em></div><div class="s">Reconcile every margin point to a cost or revenue driver.</div></div>
         </div>
         <div class="rule" data-reveal style="--d:.16s">
           <div class="n">RULE 03</div>
-          <div><div class="t">Every metric has <em>one</em> owning team.</div><div class="s">Somebody signs the definition and explains the number.</div></div>
+          <div><div class="t">Name <em>the owner.</em></div><div class="s">The campaign manager reviews generic bids.</div></div>
         </div>
       </div>
       <div class="review" data-reveal style="--d:.2s">
-        <div class="rv-h">Automatic review · before anything ships</div>
-        <div class="rv"><span class="pill no">Blocked</span><div><b>“Units sold”</b> proposed as the answer to <i>Are we growing?</i><small>Units are not a leadership metric.</small></div></div>
-        <div class="rv"><span class="pill no">Blocked</span><div><b>“Sales growth”</b> added to <i>Are we growing?</i> without review<small>Nothing answers a question until it passes the standard.</small></div></div>
-        <div class="rv"><span class="pill ok">Shipped</span><div><b>14 answers</b> reviewed<small>Every one on standard. Every one owned.</small></div></div>
+        <div class="rv-h">Brand X · Decision review · Synthetic data</div>
+        <div class="rv"><span class="pill ok">Metric</span><div>Profit margin <b><span style="color:#81e5ac">22%</span> → <span style="color:#ff636a">15%</span></b><small>Brand X lost $30K on roughly $429K in sales. Other brands earned $22K more.</small></div></div>
+        <div class="rv"><span class="pill no">Driver</span><div><b>+$30K</b> on generic search<small>5 new customers vs. 640 from branded terms at 10,000 clicks each.</small></div></div>
+        <div class="rv"><span class="pill ok">Owner</span><div><b>Campaign Manager</b><small>Cut wasteful bids and track new customers and profit.</small></div></div>
       </div>
     </div>
   </div>
@@ -218,7 +332,7 @@ a:hover{text-decoration:underline}
   loadFilms();
   WIDE_FILM.addEventListener('change', loadFilms);
 
-  /* The question film lays out in its own viewport; the answer keeps its fixed canvas. */
+  /* Fit the question film to its viewport. */
   function scaleFrames(){
     $$('.iframe-scaler').forEach(s => {
       const f = s.querySelector('iframe'); if (!f) return;
@@ -248,6 +362,24 @@ a:hover{text-decoration:underline}
   addEventListener('resize', scaleFrames, {passive:true});
   scaleFrames();
 
+  const film = document.querySelector('.mg');
+  const replay = document.getElementById('mg-replay');
+  function startFilm(){
+    film.classList.remove('run', 'wait');
+    void film.offsetWidth;
+    film.classList.add('run');
+  }
+  replay.onclick = startFilm;
+  if (RM) replay.hidden = true;
+  else if ('IntersectionObserver' in window) {
+    film.classList.add('wait');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .42) return;
+      observer.disconnect();
+      startFilm();
+    }, {threshold:.42});
+    observer.observe(film);
+  }
   const revealEls = $$('[data-reveal]');
   if (RM || !('IntersectionObserver' in window)) {
     revealEls.forEach(el => el.classList.add('in'));

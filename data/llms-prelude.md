@@ -1,6 +1,6 @@
 # Yanqing Jiang — AI Agent System Builder
 
-> Yanqing Jiang builds AI agent systems and takes on client work: enterprise agent workflows that cut up to 90% of the work time out of an operating process, personal agent systems ("Personal Agent OS") with durable memory, and hands-on training on the agentic stack. First call is free and bookable at https://yanqing.app/consult. Currently Senior Advanced Analytics Manager at P&G (Amazon team).
+> Yanqing Jiang builds AI agent systems and takes on client work: enterprise agent workflows for margin analysis and automated reporting, personal agent systems ("Personal Agent OS") with durable memory, and hands-on training on the agentic stack. First call is free and bookable at https://yanqing.app/consult. Currently Senior Advanced Analytics Manager at P&G (Amazon team).
 
 ## Identity
 
@@ -19,7 +19,7 @@
 
 Three offers, all starting from the same free 30-minute call at https://yanqing.app/consult:
 
-1. **Enterprise workflow.** Cut up to 90% of the work time with an AI agent workflow — from the database through to the delivered PowerPoint or dashboard. Every build starts from a measured baseline (hours, cost, cycle time, error rate) and ships with telemetry.
+1. **Enterprise workflow.** Find where margins are slipping, automate recurring reports and flag costly errors early. Every build starts from a measured baseline (hours, cost, cycle time, error rate) and ships with telemetry.
 2. **Personal Agent OS.** A personal agent that remembers how you work — short-term context, long-term memory, scheduled work, controlled tool access, on infrastructure you own. Includes agent-managed personal websites.
 3. **Hands on training.** Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes — solo, as a team, or across an org.
 
@@ -30,7 +30,7 @@ the free intro call: Mon–Fri 9am–4pm PT (selected windows) and Sat–Sun 1�
 
 - **Online:** open https://yanqing.app/consult, pick a path (enterprise workflow, Personal Agent OS, or training), answer two short questions in the intake chat, then choose a time. The first 30-minute call is free; no sign-in. Deep links: https://yanqing.app/consult?path=enterprise, https://yanqing.app/consult?path=individual, https://yanqing.app/consult?path=training. The online flow needs JavaScript.
 - **By email (no JavaScript needed):** send hi@yanqing.app (1) what you want to improve, (2) what happens today, and (3) two or three times that work in Pacific Time. Yanqing replies with a calendar invite for the free first call.
-- **Paid follow-ups:** 30-minute working session $50, 60-minute deep dive $90, booked on the same page. Reschedule up to 2 hours before; full refund for cancellations more than 24 hours out. Full builds get a fixed proposal after scoping.
+- **Pricing.** All follow-up sessions and builds are quoted individually after the free 30-minute call.
 
 ## What Yanqing Builds
 

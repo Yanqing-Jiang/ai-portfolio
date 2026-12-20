@@ -25,5 +25,7 @@ describe('IntakeChat landing intent', () => {
         expect(await screen.findByText(/What do you want first\?/)).toBeTruthy();
         expect(screen.queryByText(/What are you trying to improve\?/)).toBeNull();
         expect(screen.getByText('Every team sees the same numbers')).toBeTruthy();
+        expect(screen.getByText('Understand why margins are falling')).toBeTruthy();
+        expect(screen.queryByText('Your project brief')).toBeNull();
     });
 });

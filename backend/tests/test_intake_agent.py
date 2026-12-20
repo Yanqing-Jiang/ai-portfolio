@@ -106,6 +106,8 @@ def test_system_prompts_enforce_two_core_questions_and_one_clarifier():
     for name in ("GitHub Copilot", "Claude Code / Cowork", "Codex", "Pi", "OpenClaw", "Hermes"):
         assert name in training
     assert "first 30-minute call is FREE for every path" in training
+    assert "work after the first call" in training
+    assert "$" not in training
 
 
 def test_validate_output_clamps_enum_and_length():
@@ -750,13 +752,15 @@ def test_validate_ui_at_most_one_calendar_and_contact():
         [
             {"kind": "calendar", "session_type": "30"},
             {"kind": "calendar", "session_type": "60"},
+            {"kind": "calendar", "session_type": "fit"},
+            {"kind": "calendar", "session_type": "fit"},
             {"kind": "contact"},
             {"kind": "contact"},
         ],
         brief={}, min_ok=True, asked_ids=[],
     )
     kinds = [c["kind"] for c in out]
-    assert kinds.count("calendar") == 1
+    assert [c for c in out if c["kind"] == "calendar"] == [{"kind": "calendar", "session_type": "fit"}]
     assert kinds.count("contact") == 1
 
 

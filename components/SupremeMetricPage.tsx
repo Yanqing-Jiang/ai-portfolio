@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import React from 'react';
 import { PROJECT_DATA } from '../constants';
 import { ProjectHelmet } from './ProjectHelmet';
@@ -19,7 +20,7 @@ const SupremeMetricPage: React.FC = () => (
     <h1 className="sr-only">Supreme Metric — governed metric topology</h1>
     <div className="h-full w-full bg-black">
       <iframe
-        src={EMBED_SRC}
+        src={EMBED_SRC + (useLocation().hash === '#margin' ? '#margin' : '')}
         title="Supreme Metric"
         className="block h-full w-full border-0"
         allow="fullscreen"

@@ -77,19 +77,9 @@ PAYPAL_ENV = os.getenv("PAYPAL_ENV", "sandbox").lower()
 PAYPAL_TOKEN_UNITS = int(os.getenv("PAYPAL_TOKEN_UNITS", "100"))
 
 # Booking / consulting configuration
-STRIPE_PRICE_30MIN = os.getenv("STRIPE_PRICE_30MIN", "")
-STRIPE_PRICE_60MIN = os.getenv("STRIPE_PRICE_60MIN", "")
 STRIPE_BOOKING_WEBHOOK_SECRET = os.getenv("STRIPE_BOOKING_WEBHOOK_SECRET", "")
 SITE_ORIGIN = os.getenv("SITE_ORIGIN", "https://yanqing.app")
 SUPABASE_DB_URL = os.getenv("SUPABASE_DB_URL", "")
-BOOKING_PRICE_MAP = {
-    "30": STRIPE_PRICE_30MIN,
-    "60": STRIPE_PRICE_60MIN,
-}
-BOOKING_AMOUNT_CENTS = {
-    "30": 5000,   # $50
-    "60": 9000,   # $90
-}
 
 from calendar_service import (
     get_available_slots,
@@ -589,15 +579,6 @@ class TokenSpendRequest(BaseModel):
 
 
 # Booking / consulting models
-class BookingCheckoutRequest(AttributionFields):
-    session_type: Literal["30", "60"]
-    slot_start: str  # ISO 8601 with timezone
-    name: str = Field(..., min_length=1, max_length=100)
-    email: EmailStr
-    notes: Optional[str] = Field(None, max_length=2000)
-    intake_brief_id: Optional[str] = Field(None, max_length=64)
-
-
 class IntakeMessageRequest(BaseModel):
     # The next user reply only. History is server-owned inside the signed
     # `session` token; the client cannot forge past turns or the turn count.
@@ -621,8 +602,7 @@ class IntakeBriefRequest(AttributionFields):
 
 
 class FreeConsultRequest(AttributionFields):
-    """Free first-call booking (no payment). Mirrors the paid checkout
-    request but skips Stripe — the 30-minute slot is confirmed directly."""
+    """Request to book a free 30-minute first call."""
     slot_start: str  # ISO 8601 with timezone
     name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
@@ -1430,178 +1410,13 @@ async def get_booking_slots(date: str, request: Request, session_type: str = "30
 
 
 @app.post("/api/booking/checkout")
-async def create_booking_checkout(req: BookingCheckoutRequest, request: Request):
-    """Create a Stripe Checkout Session for a consulting booking.
-
-    Server-side pricing: maps session_type to Stripe Price ID.
-    Revalidates slot availability against the published offer before holding.
-    Inserts hold row into Supabase bookings table.
-    Returns Stripe Checkout redirect URL.
-    """
-    if stripe is None or not STRIPE_SECRET_KEY:
-        raise HTTPException(status_code=503, detail="Stripe payments not configured.")
-
-    _check_rate(request, "checkout", 900, 5,
-                "Too many checkout attempts. Please wait a few minutes and try again.")
-
-    price_id = BOOKING_PRICE_MAP.get(req.session_type)
-    if not price_id:
-        raise HTTPException(status_code=503, detail=f"Stripe price not configured for {req.session_type}min sessions.")
-
-    amount_cents = BOOKING_AMOUNT_CENTS.get(req.session_type, 0)
-
-    # Parse and validate slot_start
-    try:
-        slot_start = _DateTime.fromisoformat(req.slot_start)
-        if slot_start.tzinfo is None:
-            raise ValueError("Timezone required")
-    except (ValueError, TypeError) as exc:
-        raise HTTPException(status_code=400, detail=f"Invalid slot_start: {exc}")
-
-    # Validate slot is in the future
-    if slot_start <= _DateTime.now(timezone.utc):
-        raise HTTPException(status_code=400, detail="Cannot book a slot in the past.")
-
-    # Revalidate against the published offer. Without this the docstring's promise
-    # was false: this endpoint took ANY future instant, so a hand-rolled POST could
-    # buy 3am Sunday, or a date years out, and get a real Stripe session for it.
-    await _assert_slot_offered(slot_start, req.session_type)
-
-    # Compute slot_end
-    duration_minutes = 30 if req.session_type == "30" else 60
-    from datetime import timedelta
-    slot_end = slot_start + timedelta(minutes=duration_minutes)
-
-    # Generate booking ID
-    booking_id = str(uuid.uuid4())
-
-    # Insert hold row into Supabase (with conflict check)
-    pool = await _get_booking_pool()
-    stripe_session_id_placeholder = f"pending_{booking_id}"
-
-    if pool is not None:
-        try:
-            async with pool.acquire() as conn:
-                # Expire stale holds first
-                await conn.execute(EXPIRE_STALE_HOLDS_SQL)
-
-                # Same overlap-safe insert the free path uses. Previously this was a
-                # plain INSERT relying on a unique index over identical slot_start,
-                # so a 60-min checkout at 13:30 landed cleanly on top of an existing
-                # 13:00-14:00 booking — no concurrency needed. Migration 012's
-                # exclusion constraint is the backstop; this gives the friendly 409.
-                try:
-                    insert_status = await conn.execute(
-                        """
-                        INSERT INTO bookings (
-                            id, stripe_session_id, session_type,
-                            slot_start, slot_end, client_name, client_email,
-                            notes, status, amount_cents,
-                            referrer, utm_source, utm_medium, utm_campaign,
-                            utm_term, utm_content, landing_path
-                        )
-                        SELECT $1, $2, $3, $4, $5, $6, $7, $8, 'hold', $9,
-                               $11, $12, $13, $14, $15, $16, $17
-                        WHERE NOT EXISTS (
-                            SELECT 1 FROM bookings
-                            WHERE status = ANY($10::text[])
-                              AND slot_start < $5
-                              AND slot_end > $4
-                        )
-                        """,
-                        uuid.UUID(booking_id),
-                        stripe_session_id_placeholder,
-                        req.session_type,
-                        slot_start,
-                        slot_end,
-                        req.name,
-                        req.email,
-                        req.notes,
-                        amount_cents,
-                        list(BLOCKING_STATUSES),
-                        *req.attribution_values(),
-                    )
-                except Exception as db_exc:
-                    logger.warning("[BOOKING] Slot conflict: %s", db_exc)
-                    raise HTTPException(
-                        status_code=409,
-                        detail="This time slot is no longer available. Please choose another.",
-                    )
-
-                # "INSERT 0 0" => the NOT EXISTS guard blocked it. Without this
-                # check the caller got a Stripe session for a slot never held.
-                if insert_status.strip().endswith(" 0"):
-                    raise HTTPException(
-                        status_code=409,
-                        detail="This time slot is no longer available. Please choose another.",
-                    )
-        except HTTPException:
-            raise
-        except Exception as exc:
-            logger.error("[BOOKING] DB insert failed: %s", exc)
-            raise HTTPException(status_code=500, detail="Booking system error. Please try again.")
-    elif os.getenv("ENVIRONMENT") == "production":
-        # The free path already refuses here; this one used to fall through and
-        # take a PAYMENT for a slot nothing was holding — worse, because money
-        # changes hands and the webhook then has no row to confirm.
-        logger.error("[BOOKING] Refusing paid checkout: database unavailable in production")
-        raise HTTPException(
-            status_code=503,
-            detail="Booking is temporarily unavailable. Please email "
-                   "hi@yanqing.app and Yanqing will set up the call directly.",
-        )
-    else:
-        logger.warning("[BOOKING] No database — proceeding without hold (dev mode)")
-
-    # Create Stripe Checkout Session
-    try:
-        session = stripe.checkout.Session.create(
-            mode="payment",
-            line_items=[{"price": price_id, "quantity": 1}],
-            expires_at=int(time.time()) + 1800,  # 30 minutes
-            metadata={
-                "booking_id": booking_id,
-                "session_type": req.session_type,
-                "slot_start": req.slot_start,
-                "client_name": req.name,
-                "client_email": req.email,
-                "intake_brief_id": req.intake_brief_id or "",
-            },
-            customer_email=req.email,
-            success_url=f"{SITE_ORIGIN}/consult?status=success&session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{SITE_ORIGIN}/consult?cancelled=true",
-        )
-    except Exception as exc:
-        logger.error("[BOOKING] Stripe session creation failed: %s", exc)
-        # Clean up hold if Stripe fails
-        if pool is not None:
-            try:
-                async with pool.acquire() as conn:
-                    await conn.execute(
-                        "UPDATE bookings SET status = 'expired', updated_at = NOW() WHERE id = $1",
-                        uuid.UUID(booking_id),
-                    )
-            except Exception:
-                pass
-        raise HTTPException(status_code=500, detail="Payment session creation failed.")
-
-    # Update hold with actual Stripe session ID
-    if pool is not None:
-        try:
-            async with pool.acquire() as conn:
-                await conn.execute(
-                    """
-                    UPDATE bookings
-                    SET stripe_session_id = $1, updated_at = NOW()
-                    WHERE id = $2
-                    """,
-                    session.id,
-                    uuid.UUID(booking_id),
-                )
-        except Exception as exc:
-            logger.error("[BOOKING] Failed to update stripe_session_id: %s", exc)
-
-    return JSONResponse(content={"url": session.url})
+async def create_booking_checkout():
+    """Retire public paid bookings while honoring existing Stripe sessions."""
+    raise HTTPException(
+        status_code=410,
+        detail="Start with a free 30-minute call at yanqing.app/consult. "
+               "Yanqing will discuss scope on the call and quote any follow-up afterward.",
+    )
 
 
 # In-process anti-automation for the de-walled unauthenticated endpoints.
@@ -2147,7 +1962,7 @@ async def intake_store_brief(req: IntakeBriefRequest, request: Request):
 
     # Re-validate + clamp the (client-edited) brief server-side.
     brief = intake_clamp_brief(req.brief)
-    step = req.recommended_next_step if req.recommended_next_step in ("fit", "30", "60") else None
+    step = req.recommended_next_step if req.recommended_next_step == "fit" else None
 
     ip_hash = hashlib.sha256(_guest_ip(request).encode("utf-8")).hexdigest()[:32]
 

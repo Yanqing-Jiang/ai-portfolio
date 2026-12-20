@@ -19,7 +19,7 @@ export const OFFERS: Record<OfferPath, OfferDef> = {
     path: 'enterprise',
     name: 'Enterprise workflow',
     heading: 'Want this on your own workflow?',
-    body: 'Cut 90% of the work time with an AI agent workflow — from the database to the delivered PowerPoint or dashboard.',
+    body: 'Find where margins are slipping, automate recurring reports and flag costly errors early.',
     href: '/consult?path=enterprise',
   },
   individual: {
