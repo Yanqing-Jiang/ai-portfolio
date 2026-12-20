@@ -4,11 +4,13 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it } from 'vitest';
 import BusinessShowcase from '@/components/landing/BusinessShowcase';
 
-it('links the open margin example to the existing Supreme Metric review and its margin drivers', () => {
+it('links the business context panel to Supreme Metric and its margin example', () => {
     const root = document.createElement('div');
     root.innerHTML = renderToString(<MemoryRouter><BusinessShowcase /></MemoryRouter>);
     expect(root.querySelectorAll('details')).toHaveLength(4);
-    expect(root.querySelector('details[open] a')).toHaveAttribute('href', '/supreme-metric#margin');
+    expect(root.querySelector('details[open] summary')).toHaveTextContent('I have AI. Why am I still explaining my business to it?');
+    expect(root.querySelector('details[open] a')).toHaveTextContent('Explore Supreme Metric');
+    expect(root.querySelector('details[open] a')).toHaveAttribute('href', '/supreme-metric');
     const doc = new DOMParser().parseFromString(
         readFileSync('public/embed/supreme-metric/index.html', 'utf8'), 'text/html',
     );

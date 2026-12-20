@@ -1,3 +1,4 @@
+import PrimaryCTA from './landing/PrimaryCTA';
 import BusinessShowcase from './landing/BusinessShowcase';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -70,24 +71,6 @@ const useInViewOnce = <T extends HTMLElement>(threshold = 0.35): [React.RefObjec
 };
 
 // --- Small building blocks -------------------------------------------------
-const PrimaryCTA: React.FC<{ to: string; children: React.ReactNode; onClick?: () => void; className?: string }> = ({
-    to,
-    children,
-    onClick,
-    className = '',
-}) => (
-    <Link
-        to={to}
-        onClick={onClick}
-        onMouseEnter={() => prefetchRoute(to)}
-        onFocus={() => prefetchRoute(to)}
-        className={`group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[4px] bg-[#F04A32] px-6 py-3 text-[15px] font-semibold text-[#12110F] transition-colors duration-200 hover:bg-[#D63B27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F04A32] ${className}`}
-    >
-        <span>{children}</span>
-        <span className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
-    </Link>
-);
-
 interface LandingPageFlowProps {
     projectData: ProjectYear[];
     onSelectProject: (project: Project) => void;
@@ -268,7 +251,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 {
                                     offer: 'enterprise' as const,
                                     t: 'Enterprise workflow',
-                                    d: 'Find where margins are slipping, automate recurring reports and flag costly errors early.',
+                                    d: 'Cut 90% of the work time with an AI agent workflow — from database to automated insight delivery.',
                                     to: '/consult?path=enterprise',
                                 },
                                 {
@@ -280,7 +263,7 @@ const LandingPageFlow: React.FC<LandingPageFlowProps> = ({ projectData, onSelect
                                 {
                                     offer: 'training' as const,
                                     t: 'Hands-on training',
-                                    d: 'Learn the agentic stack on your own toolset — GitHub Copilot, Claude Code, Codex, Pi, OpenClaw, Hermes.',
+                                    d: 'Learn to integrate AI tools in your work and life. Train 1-on-1 or with your team, from small groups to large departments.',
                                     to: '/consult?path=training',
                                 },
                             ].map((o) => (

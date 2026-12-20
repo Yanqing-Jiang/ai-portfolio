@@ -6,18 +6,18 @@ export type OfferFigure = { value: string; label: string };
 export const offerFigures = {
     enterprise: [
         { value: '4,000+', label: 'hours saved' },
-        { value: '800+', label: 'active enterprise users' },
-        { value: 'Azure + AWS', label: 'deployed in production' },
+        { value: '800+', label: 'active users' },
+        { value: 'Azure + AWS', label: 'in production' },
     ],
     personal: [
-        { value: '4,600', label: 'automated runs / month' },
-        { value: '1M+', label: 'conversations remembered' },
+        { value: '4,600', label: 'automation / month' },
+        { value: '1M+', label: 'memory logs' },
         { value: '25+', label: 'users' },
     ],
     training: [
-        { value: '400+', label: 'audience members' },
-        { value: '100+', label: 'hours of training and counting' },
-        { value: '4.8', label: 'star rating' },
+        { value: '400+', label: 'audience' },
+        { value: '100+', label: 'training hours' },
+        { value: '4.8', label: 'stars' },
     ],
 } satisfies Record<string, OfferFigure[]>;
 

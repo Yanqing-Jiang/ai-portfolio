@@ -354,16 +354,6 @@ export const ConsultingPage: React.FC = () => {
                 <p className="mt-6 max-w-[54ch] text-[18px] leading-[1.5] text-[#A8A096]">
                     Tell me what you want to improve and how it works today. On the call, we’ll review the problem and decide on a next step. I’ll send a proposal and quote after the call if we find a fit.
                 </p>
-                <p className="mt-3 max-w-[60ch] text-[15px] leading-[1.6] text-[#A8A096]">
-                    Prefer email? Write to{' '}
-                    <a
-                        href={`mailto:${CONTACT_EMAIL}?subject=Intro%20call`}
-                        className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4"
-                    >
-                        {CONTACT_EMAIL}
-                    </a>{' '}
-                    with what you want to improve, what happens today, and a few times that work (PT).
-                </p>
             </section>
 
             {/* Existing bookings, for signed-in visitors only. Placed above the
@@ -385,11 +375,6 @@ export const ConsultingPage: React.FC = () => {
                         onCalendarPick={handleCalendarPick}
                         onContact={handleContact}
                     />
-                    <p className="mt-6 text-[14px] text-[#A8A096]">
-                        <button onClick={() => setUseChat(false)} className="font-semibold text-[#F1EADF] underline decoration-[#F04A32] decoration-2 underline-offset-4">
-                            Rather not chat? Use the quick form →
-                        </button>
-                    </p>
                 </section>
             )}
 

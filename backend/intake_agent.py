@@ -32,16 +32,11 @@ from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
-# Latest Claude Sonnet — good default for a low-latency structured interviewer.
-# Rollback: INTAKE_MODEL=claude-sonnet-5 (request params adapt via _brief_thinking).
-INTAKE_MODEL = os.getenv("INTAKE_MODEL", "claude-sonnet-5-5")
+# Override INTAKE_MODEL to roll back to claude-sonnet-5-5.
+INTAKE_MODEL = os.getenv("INTAKE_MODEL", "claude-haiku-5-5")
 INTAKE_MAX_TOKENS = int(os.getenv("INTAKE_MAX_TOKENS", "1024"))
 
-# Generative-UI (A2UI) model: a SEPARATE, lightweight second call per turn that
-# emits ONLY the interactive `ui` component array. Kept off the tuned Sonnet
-# brief-extraction path — Haiku is cheaper/faster and the components are strictly
-# server-validated, so a weaker model is safe here. If this call fails, the turn
-# degrades to no-ui (chat still works) — UI generation NEVER fails the turn.
+# A separate, optional UI call keeps component failures from breaking the brief.
 INTAKE_UI_MODEL = os.getenv("INTAKE_UI_MODEL", "claude-haiku-5-5")
 INTAKE_UI_MAX_TOKENS = int(os.getenv("INTAKE_UI_MAX_TOKENS", "512"))
 
@@ -403,8 +398,7 @@ As soon as both fields are filled, wrap up and set recommended_next_step to "fit
 _SUBMIT_TURN_TOOL = {
     "name": "submit_turn",
     "description": "Return the assistant's next reply and the updated structured brief for this turn.",
-    # strict: the API guarantees schema-valid input (forced tool_choice is
-    # rejected on Sonnet 5.5, so validity can no longer come from forcing).
+    # Strict mode constrains the tool input to the schema.
     "strict": True,
     "input_schema": {
         "type": "object",
@@ -440,12 +434,11 @@ _SUBMIT_TURN_TOOL = {
 }
 
 
-# Sonnet 5.5 rejects forced tool_choice ("any"/"tool") and thinking
-# {"type": "disabled"} with a 400. The brief turn therefore uses auto + a strict
-# tool (the prompt already mandates submit_turn; a missing call hits the retry
-# below), and "between_tools" as Sonnet 5.5's thinking-off setting. Every other
-# model rejects "between_tools", so INTAKE_MODEL rollbacks keep "disabled".
-_BRIEF_TOOL_CHOICE = {"type": "auto", "disable_parallel_tool_use": True}
+def _brief_tool_choice(model: str) -> dict:
+    # Haiku supports forcing a single submission. Sonnet 5.5 requires auto.
+    if model.startswith("claude-haiku-5-5"):
+        return {"type": "tool", "name": "submit_turn", "disable_parallel_tool_use": True}
+    return {"type": "auto", "disable_parallel_tool_use": True}
 
 
 def _brief_thinking(model: str) -> dict:
@@ -789,7 +782,7 @@ def run_turn(state: dict, user_message: str) -> dict:
             system=_system_prompt(path),
             messages=convo,
             tools=[_SUBMIT_TURN_TOOL],
-            tool_choice=_BRIEF_TOOL_CHOICE,
+            tool_choice=_brief_tool_choice(INTAKE_MODEL),
             thinking=_brief_thinking(INTAKE_MODEL),
         )
         payload = None

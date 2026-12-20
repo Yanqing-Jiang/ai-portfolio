@@ -142,7 +142,7 @@ def test_validate_output_rejects_type_violations():
 
 def test_run_turn_retries_once_then_fails(monkeypatch):
     # First model output malformed, second valid -> run_turn recovers on retry.
-    # Isolate the sonnet brief-turn retry from the SECOND (haiku) UI model call.
+    # Isolate the brief-turn retry from the SECOND (haiku) UI model call.
     monkeypatch.setattr(ia, "_generate_ui", lambda *a, **k: [])
     calls = {"n": 0}
 
@@ -183,7 +183,7 @@ def test_run_turn_retries_once_then_fails(monkeypatch):
 
 # --- run_turn (model faked) -------------------------------------------------
 
-def test_brief_turn_request_params_are_valid_for_sonnet_5_5(monkeypatch):
+def test_brief_turn_request_params_are_valid_for_haiku_and_sonnet(monkeypatch):
     # Sonnet 5.5 400s on forced tool_choice and on thinking {"type": "disabled"};
     # rollback models 400 on "between_tools". Guard both request shapes.
     monkeypatch.setattr(ia, "_generate_ui", lambda *a, **k: [])
@@ -201,12 +201,18 @@ def test_brief_turn_request_params_are_valid_for_sonnet_5_5(monkeypatch):
         messages = _Msgs()
 
     monkeypatch.setattr(ia, "_get_client", lambda: _Client())
-    for model, thinking in (("claude-sonnet-5-5", "between_tools"), ("claude-sonnet-5", "disabled")):
+    for model, thinking in (("claude-haiku-5-5", "disabled"), ("claude-sonnet-5-5", "between_tools"), ("claude-sonnet-5", "disabled")):
         monkeypatch.setattr(ia, "INTAKE_MODEL", model)
         ia.run_turn(ia.new_state("business"), "hi")
         kw = seen[-1]
         assert kw["model"] == model
-        assert kw["tool_choice"]["type"] == "auto"
+        assert kw["tool_choice"]["disable_parallel_tool_use"] is True
+        if model == "claude-haiku-5-5":
+            assert kw["tool_choice"]["type"] == "tool"
+            assert kw["tool_choice"]["name"] == "submit_turn"
+        else:
+            assert kw["tool_choice"]["type"] == "auto"
+        assert not {"temperature", "top_p", "top_k"}.intersection(kw)
         assert kw["thinking"] == {"type": thinking}
         assert kw["tools"][0]["strict"] is True
 
@@ -824,7 +830,7 @@ class _NamedResp:
 
 def _dual_client(turn_payload, ui_payload, *, ui_raises=False):
     """One fake client serving BOTH model calls: routes by the offered tool name
-    (submit_turn = sonnet brief turn, submit_ui = haiku UI turn)."""
+    (submit_turn = brief turn, submit_ui = UI turn)."""
     class _Msgs:
         @staticmethod
         def create(**kwargs):
