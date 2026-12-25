@@ -26,6 +26,7 @@ import { PROJECT_DATA } from '../../constants';
 import { allPosts, allTags } from '../../lib/blog/mdx';
 import { DEFAULT_SAME_AS, PERSON_ID, PROJECT_CANONICAL_PATHS, SITE_BASE_URL, projectCanonicalUrl } from '../../constants/seo';
 import {
+  buildArticleSchema,
   buildLandingSchemas,
   buildPersonSchema,
   buildProfessionalServiceSchema,
@@ -198,6 +199,41 @@ describe('JSON-LD shape validity', () => {
     for (const b of blocks) {
       expect(b['@context']).toBe('https://schema.org');
       expect(allowedTypes.has(String(b['@type']))).toBe(true);
+    }
+  });
+
+  it('uses zoned video publication times only on projects that show the video', () => {
+    const projects = PROJECT_DATA.flatMap((year) => year.projects);
+    const withVideo = projects.filter((p) => p.videoUrl);
+    expect(withVideo.length).toBeGreaterThan(0);
+    for (const project of withVideo) {
+      const { video, datePublished } = buildArticleSchema(project);
+      expect(datePublished).toBe(project.datePublished);
+      if (['fortune-agent', 'next-gen-analytics-agent'].includes(project.id)) {
+        expect(video, project.id).toBeUndefined();
+        continue;
+      }
+      expect(video?.['@type'], project.id).toBe('VideoObject');
+      expect(video?.uploadDate, project.id).toMatch(
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
+      );
+      expect(Date.parse(video!.uploadDate)).toBeLessThanOrEqual(Date.now());
+      expect(video?.contentUrl).toMatch(/^https:\/\//);
+      expect(video?.thumbnailUrl).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('keeps project sitemap dates consistent with the article and its video', () => {
+    const { projects } = getSitemapEntries();
+    for (const project of PROJECT_DATA.flatMap((year) => year.projects)) {
+      if (PROJECT_CANONICAL_PATHS[project.id]) continue;
+      const article = buildArticleSchema(project);
+      const entry = projects.find((item) => item.loc === article.url);
+      expect(entry?.lastModified, project.id).toBe(new Date(article.dateModified).toISOString());
+      if (article.video) {
+        const uploaded = new Date(article.video.uploadDate).toISOString().slice(0, 10);
+        expect(entry!.lastModified!.slice(0, 10) >= uploaded, project.id).toBe(true);
+      }
     }
   });
 

@@ -1,5 +1,7 @@
 import type { ProjectYear } from './types';
 
+// pageVideo.uploadDate comes from x-ms-creation-time on each original public
+// WebM (URLs in e9ad2f9). Later MP4 conversions retain the first upload date.
 export const PROJECT_DATA: ProjectYear[] = [
   {
     year: 2026,
@@ -146,6 +148,7 @@ Built with the Anthropic Messages API (Claude Haiku 5.5 tool use), FastAPI SSE s
         imageUrl: '/media/a2ui-hero-poster.webp',
         ogImage: '/og/agent-to-ui.jpg',
         videoUrl: '/media/a2ui-hero.mp4',
+        pageVideo: { uploadDate: '2026-03-03T18:20:57Z' },
         posterUrl: '/media/a2ui-hero-poster.webp',
         seoTitle: 'Agent to UI | Agentic UI UX Design | A2UI',
         seoDescription:
@@ -163,7 +166,7 @@ Built with the Anthropic Messages API (Claude Haiku 5.5 tool use), FastAPI SSE s
           'Agentic UI design',
         ],
         datePublished: '2026-01-01',
-        dateModified: '2026-01-05',
+        dateModified: '2026-12-06',
         serviceTags: ['Generative UI', 'Agent UX', 'Financial Analytics'],
         linkText: 'A2UI dashboard demo',
         statHighlights: [
@@ -194,7 +197,7 @@ Built with the Anthropic Messages API (Claude Haiku 5.5 tool use), FastAPI SSE s
         seoDescription: 'Tell your fortune with an agent wrapping traditional Chinese fortune books as harness and the OpenAI Agents SDK as agent runtime.',
         seoKeywords: ['BaZi', 'Four Pillars', 'fortune telling', 'AI agents', 'OpenAI Agents SDK'],
         datePublished: '2026-04-06',
-        dateModified: '2026-04-06',
+        dateModified: '2026-12-06',
         serviceTags: ['Agent Orchestration', 'BaZi', 'Streaming UI'],
         linkText: 'Try Fortune Agent',
         statHighlights: [
@@ -245,6 +248,10 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
         imageUrl: '/media/3-photo-rotate-poster.webp',
         ogImage: '/og/linkedin-photo.jpg',
         videoUrl: '/media/3-photo-rotate.mp4',
+        pageVideo: {
+          uploadDate: '2026-03-03T18:21:03Z',
+          contentUrl: 'https://yanqinghot.blob.core.windows.net/public-access/3-photo-rotate.webm',
+        },
         posterUrl: '/media/3-photo-rotate-poster.webp',
         seoTitle: 'AI LinkedIn Headshot Generator | Gemini Image Editing',
         seoDescription:
@@ -257,7 +264,7 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
           'prompt transparency',
         ],
         datePublished: '2025-06-01',
-        dateModified: '2026-01-05',
+        dateModified: '2026-12-06',
         serviceTags: ['AI Image Editing', 'UX Wizard Design', 'Prompt Engineering'],
         linkText: 'AI headshot generator',
         statHighlights: [
@@ -295,7 +302,7 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
           'Human-in-the-loop',
         ],
         datePublished: '2025-11-01',
-        dateModified: '2026-01-05',
+        dateModified: '2026-12-07',
         serviceTags: ['Analytics Automation', 'AI Agents', 'Decision Intelligence'],
         linkText: 'Analytics agent architecture',
         statHighlights: [
@@ -329,7 +336,7 @@ Step 3 — Generate: FastAPI validates the file, expands the prompt, calls Gemin
           'Multi-agent trading platform',
         ],
         datePublished: '2025-05-10',
-        dateModified: '2025-09-12',
+        dateModified: '2026-12-04',
         serviceTags: ['Agentic Trading', 'Automation', 'Risk Management'],
         linkText: 'Trading bot case study',
         statHighlights: [
@@ -379,7 +386,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'streaming analytics app',
         ],
         datePublished: '2024-11-15',
-        dateModified: '2025-08-20',
+        dateModified: '2026-12-07',
         serviceTags: ['Analytics Automation', 'SQL Generation', 'Visualization'],
         linkText: 'SQL copilot demo',
         statHighlights: [
@@ -405,6 +412,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         gifUrl: '/media/covers/deal-matching-poster-600.webp',
         imageUrl: '/media/covers/deal-matching-poster-600.webp',
         videoUrl: 'https://yanqinghot.blob.core.windows.net/public-access/Deal-Matching.webm',
+        pageVideo: { uploadDate: '2026-03-03T18:21:34Z' },
         posterUrl: '/media/covers/deal-matching-poster-600.webp',
         seoTitle: 'LLM Invoice Processor | Multi-Format Automation Copilot',
         seoDescription:
@@ -417,7 +425,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'finance workflow automation',
         ],
         datePublished: '2024-08-12',
-        dateModified: '2025-07-20',
+        dateModified: '2026-12-06',
         serviceTags: ['Data Automation', 'Document AI', 'Finance Operations'],
         linkText: 'Invoice automation pipeline',
         statHighlights: [
@@ -458,7 +466,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'AI interview copilot',
         ],
         datePublished: '2023-09-01',
-        dateModified: '2025-07-15',
+        dateModified: '2026-12-04',
         serviceTags: ['RAG', 'Talent AI', 'Personal Branding'],
         linkText: 'Resume RAG agent',
         statHighlights: [
@@ -493,7 +501,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'react fastapi voice agent',
         ],
         datePublished: '2023-06-20',
-        dateModified: '2025-07-05',
+        dateModified: '2026-12-04',
         serviceTags: ['Conversational AI', 'Voice Agent', 'Motivation'],
         linkText: 'Motivational voice agent',
         statHighlights: [
@@ -534,7 +542,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'research copilot',
         ],
         datePublished: '2022-10-05',
-        dateModified: '2025-07-10',
+        dateModified: '2026-12-04',
         serviceTags: ['Research Automation', 'Web Browsing', 'LangChain'],
         linkText: 'Research agent demo',
         statHighlights: [
@@ -576,7 +584,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'action card workflow',
         ],
         datePublished: '2021-10-01',
-        dateModified: '2025-07-01',
+        dateModified: '2026-12-06',
         serviceTags: ['Supply Chain Analytics', 'BI Automation', 'Data Governance'],
         linkText: 'Inventory control tower',
         statHighlights: [
@@ -600,6 +608,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/R-Script-1-poster.webp',
         imageUrl: '/media/R-Script-1-poster.webp',
         videoUrl: '/media/R-Script-1.mp4',
+        pageVideo: { uploadDate: '2026-03-03T18:21:14Z' },
         posterUrl: '/media/R-Script-1-poster.webp',
         link: '/project/time-series-forecasting-pre',
         seoTitle: 'R Time Series Forecasting | Power BI + Embedded R Models',
@@ -613,7 +622,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'demand planning automation',
         ],
         datePublished: '2021-05-01',
-        dateModified: '2025-06-20',
+        dateModified: '2026-12-06',
         serviceTags: ['Forecasting', 'Analytics Automation', 'Power BI'],
         linkText: 'R forecasting pipeline',
         statHighlights: [
@@ -637,6 +646,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         imageUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         videoUrl: '/media/Email-PDF-Blurred-pbi.mp4',
+        pageVideo: { uploadDate: '2026-03-03T18:21:19Z' },
         posterUrl: '/media/Email-PDF-Blurred-pbi-poster.webp',
         link: '/project/supplier-review-system',
         seoTitle: 'Supplier Review System | Power BI + Power Platform Workflow',
@@ -650,7 +660,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'procurement analytics',
         ],
         datePublished: '2021-04-10',
-        dateModified: '2025-06-20',
+        dateModified: '2026-12-06',
         serviceTags: ['Procurement Automation', 'Power Platform', 'Collaboration'],
         linkText: 'Supplier scorecard system',
         statHighlights: [
@@ -674,6 +684,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/Capex-Project-poster.webp',
         imageUrl: '/media/Capex-Project-poster.webp',
         videoUrl: '/media/Capex-Project.mp4',
+        pageVideo: { uploadDate: '2026-03-03T18:21:24Z' },
         posterUrl: '/media/Capex-Project-poster.webp',
         link: '/project/capex-project-tracker',
         seoTitle: 'Capex Project Tracker | Power Apps Intake & Approvals',
@@ -687,7 +698,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'finance process automation',
         ],
         datePublished: '2021-02-15',
-        dateModified: '2025-06-20',
+        dateModified: '2026-12-06',
         serviceTags: ['Power Platform', 'Capital Planning', 'Workflow Automation'],
         linkText: 'Capex approval tracker',
         statHighlights: [
@@ -711,6 +722,7 @@ Direct database queries enable intelligent chart generation and detailed financi
         coverUrl: '/media/Engagement-Intake-poster.webp',
         imageUrl: '/media/Engagement-Intake-poster.webp',
         videoUrl: '/media/Engagement-Intake.mp4',
+        pageVideo: { uploadDate: '2026-03-03T18:21:30Z' },
         posterUrl: '/media/Engagement-Intake-poster.webp',
         link: '/project/engagement-intake-pre',
         seoTitle: 'Engagement Intake Portal | Power Platform Business Rules',
@@ -724,7 +736,7 @@ Direct database queries enable intelligent chart generation and detailed financi
           'Power BI dataflows',
         ],
         datePublished: '2021-03-10',
-        dateModified: '2025-06-20',
+        dateModified: '2026-12-06',
         serviceTags: ['Procurement Automation', 'Workflow Platform', 'Business Rules'],
         linkText: 'Engagement intake portal',
         statHighlights: [

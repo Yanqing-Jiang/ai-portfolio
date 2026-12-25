@@ -356,16 +356,16 @@ export const buildArticleSchema = (project: Project) => {
     },
   ];
 
-  const videoUrl = toAbsoluteUrl(project.videoUrl);
+  const videoUrl = toAbsoluteUrl(project.pageVideo?.contentUrl ?? project.videoUrl);
   const videoThumb = toAbsoluteUrl(project.videoThumbnailUrl ?? project.posterUrl) ?? resolvedImage;
-  const videoObject = videoUrl
+  const videoObject = videoUrl && project.pageVideo
     ? {
         '@type': 'VideoObject',
         name: sanitizeText(project.title),
         description,
         thumbnailUrl: videoThumb,
         contentUrl: videoUrl,
-        uploadDate: datePublished,
+        uploadDate: project.pageVideo.uploadDate,
         ...(project.videoDurationISO ? { duration: project.videoDurationISO } : {}),
       }
     : undefined;

@@ -42,6 +42,9 @@ export interface Project {
   // Phase C — VideoObject support. `videoUrl` already exists above; these
   // extend it for the schema.org VideoObject embed in Article markup.
   // Multi-modal content (text + image + video) gets +156% AI selection rate.
+  /** Only for videos shown on the project page. Gallery previews alone don't qualify.
+   * Use a zoned ISO timestamp and override the URL if the page uses a different file. */
+  pageVideo?: { uploadDate: string; contentUrl?: string };
   videoThumbnailUrl?: string;
   videoDurationISO?: string; // ISO 8601 duration, e.g., "PT2M30S"
   // Project template (content pass, 2026-12). All optional; ProjectExtras
